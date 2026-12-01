@@ -120,6 +120,8 @@ NS.guides.frFR = {
     { "row", "|cffffd100/pano blackbars 10|r", "Bandes noires à 10 % de la hauteur de l'écran (0 à 20). |cffffd100off|r les retire" },
     { "row", "|cffffd100/pano grain 10|r", "Grain à 10 (0 à 100). |cffffd100off|r le retire" },
     { "row", "|cffffd100/pano vignette 10|r", "Vignette à 10 (0 à 100). |cffffd100off|r la retire" },
+    { "row", "|cffffd100/pano export|r", "Affiche votre profil en texte à copier et partager" },
+    { "row", "|cffffd100/pano import|r", "Colle un profil. Les réglages qu'il ne contient pas restent tels quels ; |cffffd100/pano undo|r l'annule" },
     { "h2", "9. Réinitialisation" },
     { "li", "Le bouton |cffffd100Défaut|r de chaque ligne réinitialise ce réglage.", "-" },
     { "li", "Le bouton |cffffd100Par défaut|r du menu Graphismes du jeu réinitialise uniquement les réglages que ce menu gère, et Panorama le suit. Utilisez les boutons Défaut de |cffffd100/pano|r pour les autres et pour les filtres.", "-" },

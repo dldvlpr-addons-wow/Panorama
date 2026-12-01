@@ -219,6 +219,8 @@ Ogni riga HDR ha un pulsante Predefinito che ripristina il valore del gioco.
 | `/pano blackbars 10` | Bande nere al 10% dell'altezza dello schermo (da 0 a 20). `off` le toglie |
 | `/pano grain 10` | Grana a 10 (da 0 a 100). `off` la toglie |
 | `/pano vignette 10` | Vignettatura a 10 (da 0 a 100). `off` la toglie |
+| `/pano export` | Mostra il tuo profilo come testo da copiare e condividere |
+| `/pano import` | Incolla un profilo. Le impostazioni che non contiene restano invariate; `/pano undo` lo annulla |
 
 ## 9. Ripristino
 

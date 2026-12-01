@@ -199,6 +199,8 @@ Windows 10：**设置 > 系统 > 显示 > Windows 高清晰度颜色设置（Win
 | `/pano blackbars 10` | 黑边为屏幕高度的 10%（0 到 20）。`off` 移除 |
 | `/pano grain 10` | 胶片颗粒为 10（0 到 100）。`off` 移除 |
 | `/pano vignette 10` | 暗角为 10（0 到 100）。`off` 移除 |
+| `/pano export` | 将配置显示为可复制分享的文本 |
+| `/pano import` | 粘贴配置。配置中没有的设置保持不变；`/pano undo` 可撤销 |
 
 ## 9. 重置
 

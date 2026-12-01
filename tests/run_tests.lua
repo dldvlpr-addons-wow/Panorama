@@ -1131,4 +1131,70 @@ C_CVar.SetCVar = storeCVar
 assert(loggedOut and PanoramaDB.placePreset ~= nil, "erreur à la déconnexion rattrapée, repère gardé")
 assert(nsLogout.db == PanoramaDB)
 
+-- Profil : export puis import sur une autre installation. Encodage simulé : le profil est gardé
+-- dans une table, la chaîne n'en porte que le numéro.
+local encoded = {}
+local function DeepCopy(value)
+    if type(value) ~= "table" then return value end
+    local copy = {}
+    for key, inner in pairs(value) do copy[key] = DeepCopy(inner) end
+    return copy
+end
+local function Same(value) return value end
+C_EncodingUtil = {
+    SerializeCBOR = function(value) encoded[#encoded + 1] = DeepCopy(value); return "cbor" .. #encoded end,
+    DeserializeCBOR = function(text)
+        return DeepCopy(assert(encoded[tonumber(text:match("^cbor(%d+)$") or "")], "CBOR illisible"))
+    end,
+    CompressString = Same, DecompressString = Same, EncodeBase64 = Same, DecodeBase64 = Same,
+}
+print = function() end
+local nsSource = Load(nil)
+handler(frame, "PLAYER_LOGIN")
+SlashCmdList.PANORAMA("low")
+nsSource.db.filters.grain = 30
+local exported = PanoramaAPI.ExportProfile()
+assert(exported:find("^!PANO1!"), "profil préfixé")
+local sourceValues = DeepCopy(nsSource.db.values)
+local nsTarget = Load(nil)
+assert(PanoramaAPI.ImportProfile(exported) == false, "import refusé avant la fin du chargement")
+handler(frame, "PLAYER_LOGIN")
+handler(frame, "VARIABLES_LOADED")
+handler(frame, "PLAYER_ENTERING_WORLD")
+table.remove(timers, 1).callback()
+assert(nsTarget.db.filters.grain == 0, "cible vierge")
+assert(PanoramaAPI.ImportProfile("  " .. exported .. "\n") == true, "profil importé")
+for _, setting in ipairs(nsTarget.settings) do
+    if setting.cvar and nsSource.db.touched[setting.cvar] then
+        assert(nsTarget.db.values[setting.cvar] == sourceValues[setting.cvar], "valeur importée " .. setting.cvar)
+        assert(nsTarget.db.touched[setting.cvar], "réglage importé marqué " .. setting.cvar)
+    end
+end
+assert(nsTarget.db.filters.grain == 30, "filtre importé")
+SlashCmdList.PANORAMA("undo")
+assert(nsTarget.db.filters.grain == 0, "import annulable")
+-- Chaînes refusées : sans préfixe, abîmée, autre version, pas une chaîne.
+assert(PanoramaAPI.ImportProfile("bonjour") == false and PanoramaAPI.ImportProfile("!PANO1!cbor999") == false
+    and PanoramaAPI.ImportProfile(nil) == false, "chaîne refusée")
+encoded[#encoded + 1] = { version = 2 }
+assert(PanoramaAPI.ImportProfile("!PANO1!cbor" .. #encoded) == false, "autre version refusée")
+-- Clés inconnues retirées, valeurs hors bornes ramenées.
+encoded[#encoded + 1] = { version = 1, values = { farclip = 1e9, inconnue = 1 },
+                          filters = { grain = 500, pirate = true },
+                          customFilters = { { name = "A", grain = 20, pirate = true } },
+                          ambiance = { enabled = true, pirate = true, zones = { [1426] = { pirate = true }, x = {} } } }
+assert(PanoramaAPI.ImportProfile("!PANO1!cbor" .. #encoded) == true, "profil étranger importé")
+assert(nsTarget.db.values.inconnue == nil and nsTarget.db.filters.pirate == nil
+    and nsTarget.db.customFilters[1].pirate == nil and nsTarget.db.customFilters[1].name == "A"
+    and nsTarget.db.ambiance.pirate == nil and nsTarget.db.ambiance.zones.x == nil
+    and (nsTarget.db.ambiance.zones[1426] or {}).pirate == nil, "clés inconnues retirées")
+assert(nsTarget.db.filters.grain <= 100, "filtre borné")
+-- Section absente : celle du joueur est gardée. Valeur hors liste : réglage laissé tel quel.
+local customBefore = nsTarget.db.customFilters
+local farclipBefore = nsTarget.db.values.farclip
+encoded[#encoded + 1] = { version = 1, values = { farclip = 0 / 0 } }
+assert(PanoramaAPI.ImportProfile("!PANO1!cbor" .. #encoded) == true, "profil partiel importé")
+assert(nsTarget.db.customFilters == customBefore and nsTarget.db.values.farclip == farclipBefore, "sections absentes gardées")
+print = realPrint
+
 io.write("ok\n")

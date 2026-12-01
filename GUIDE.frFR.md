@@ -216,6 +216,8 @@ Chaque ligne HDR a un bouton Défaut qui remet la valeur du jeu.
 | `/pano blackbars 10` | Bandes noires à 10 % de la hauteur de l'écran (0 à 20). `off` les retire |
 | `/pano grain 10` | Grain à 10 (0 à 100). `off` le retire |
 | `/pano vignette 10` | Vignette à 10 (0 à 100). `off` la retire |
+| `/pano export` | Affiche votre profil en texte à copier et partager |
+| `/pano import` | Colle un profil. Les réglages qu'il ne contient pas restent tels quels ; `/pano undo` l'annule |
 
 ## 9. Réinitialisation
 

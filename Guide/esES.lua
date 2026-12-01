@@ -120,6 +120,8 @@ NS.guides.esES = {
     { "row", "|cffffd100/pano blackbars 10|r", "Bandas negras al 10 % de la altura de la pantalla (0 a 20). |cffffd100off|r las quita" },
     { "row", "|cffffd100/pano grain 10|r", "Grano a 10 (0 a 100). |cffffd100off|r lo quita" },
     { "row", "|cffffd100/pano vignette 10|r", "Viñeta a 10 (0 a 100). |cffffd100off|r la quita" },
+    { "row", "|cffffd100/pano export|r", "Muestra tu perfil como texto para copiar y compartir" },
+    { "row", "|cffffd100/pano import|r", "Pega un perfil. Los ajustes que no contiene se quedan como están; |cffffd100/pano undo|r lo deshace" },
     { "h2", "9. Restablecer" },
     { "li", "El botón |cffffd100Predeterminado|r de cada línea restablece ese ajuste.", "-" },
     { "li", "El botón |cffffd100Predeterminado|r del menú de Gráficos del juego restablece solo los ajustes que gestiona ese menú, y Panorama lo sigue. Usa los botones Predeterminado de |cffffd100/pano|r para los demás y para los filtros.", "-" },

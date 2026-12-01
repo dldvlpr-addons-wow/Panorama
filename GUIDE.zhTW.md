@@ -199,6 +199,8 @@ Windows 10：**設定 > 系統 > 顯示器 > Windows HD Color 設定（Windows H
 | `/pano blackbars 10` | 黑邊為螢幕高度的 10%（0 到 20）。`off` 移除 |
 | `/pano grain 10` | 膠片顆粒為 10（0 到 100）。`off` 移除 |
 | `/pano vignette 10` | 暗角為 10（0 到 100）。`off` 移除 |
+| `/pano export` | 將設定檔顯示為可複製分享的文字 |
+| `/pano import` | 貼上設定檔。設定檔中沒有的設定保持不變；`/pano undo` 可復原 |
 
 ## 9. 重設
 

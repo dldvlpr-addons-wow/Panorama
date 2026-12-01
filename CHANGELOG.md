@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- **Profile export and import**: `/pano export` shows your profile as a text to copy, `/pano import`
+  pastes one. A profile holds the settings changed in Panorama, the filters, your own filters and the
+  Ambiance rules. Settings it does not contain stay as they are; `/pano undo` cancels the import.
+- **PanoramaAPI**: `PanoramaAPI.ExportProfile()` and `PanoramaAPI.ImportProfile(text)` let a UI pack
+  install a Panorama profile.
+
 ## 1.9.1
 
 ### Changed

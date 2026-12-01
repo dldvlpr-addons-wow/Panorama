@@ -120,6 +120,8 @@ NS.guides.enUS = {
     { "row", "|cffffd100/pano blackbars 10|r", "Black bars at 10% of the screen height (0 to 20). |cffffd100off|r removes them" },
     { "row", "|cffffd100/pano grain 10|r", "Film grain at 10 (0 to 100). |cffffd100off|r removes it" },
     { "row", "|cffffd100/pano vignette 10|r", "Vignette at 10 (0 to 100). |cffffd100off|r removes it" },
+    { "row", "|cffffd100/pano export|r", "Show your profile as a text to copy and share" },
+    { "row", "|cffffd100/pano import|r", "Paste a profile. Settings it does not contain stay as they are; |cffffd100/pano undo|r cancels it" },
     { "h2", "9. Reset" },
     { "li", "The |cffffd100Default|r button on each line resets that setting.", "-" },
     { "li", "The |cffffd100Defaults|r button of the game's Graphics menu resets only the settings that menu manages, and Panorama follows it. Use the Default buttons in |cffffd100/pano|r for the others and for the filters.", "-" },

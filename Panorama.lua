@@ -686,6 +686,148 @@ function NS.ResetAll()
     ReportAdjustedCount()
 end
 
+-- Profil partageable (/pano export, /pano import, PanoramaAPI pour les packs d'interface) :
+-- réglages modifiés dans Panorama, filtres, filtres du joueur et ambiance. Pas les valeurs
+-- d'origine (propres à la machine), ni la fenêtre, la langue ou la minicarte.
+-- Chaîne : préfixe, puis CBOR compressé (Deflate) en Base64 (C_EncodingUtil).
+local PROFILE_PREFIX = "!PANO1!"
+local PROFILE_VERSION = 1
+-- Un profil réel pèse quelques Ko : au-delà, la chaîne est refusée avant d'être lue.
+local PROFILE_MAX_BYTES = 65536
+local PROFILE_MAX_CUSTOM_FILTERS = 100
+local PROFILE_MAX_ZONES = 2000
+-- Vrai après FinishLoading : un import plus tôt serait écrasé par les valeurs que le client charge.
+local loadingFinished = false
+
+local function BuildProfile()
+    local values = {}
+    for _, setting in ipairs(NS.settings) do
+        if setting.cvar and NS.db.touched[setting.cvar] then values[setting.cvar] = NS.db.values[setting.cvar] end
+    end
+    local ambiance = Copy(NS.db.ambiance)
+    -- Cache des noms de donjon : relu en jeu, pas une valeur du profil.
+    ambiance.instanceNames = nil
+    return { version = PROFILE_VERSION, values = values, filters = Copy(NS.db.filters),
+             customFilters = Copy(NS.db.customFilters), ambiance = ambiance }
+end
+
+function NS.ExportProfile()
+    local cbor = C_EncodingUtil.SerializeCBOR(BuildProfile())
+    return PROFILE_PREFIX .. C_EncodingUtil.EncodeBase64(C_EncodingUtil.CompressString(cbor))
+end
+
+-- Profil venu d'ailleurs : seules les clés connues sont gardées, leurs valeurs validées ensuite
+-- par Sanitize, LoadFilters et LoadAmbiance.
+local function Pick(source, keys)
+    local copy = {}
+    if type(source) ~= "table" then return copy end
+    for key in pairs(keys) do copy[key] = source[key] end
+    return copy
+end
+
+local function KeysOf(settings)
+    local keys = {}
+    for _, setting in ipairs(settings) do
+        if setting.key then keys[setting.key] = true end
+    end
+    return keys
+end
+
+-- Rend true, ou false si `text` n'est pas un profil Panorama lisible. Les réglages absents du
+-- profil restent tels quels ; filtres, filtres du joueur et ambiance sont remplacés. Annulable.
+function NS.ImportProfile(text)
+    if type(text) ~= "string" then return false end
+    text = strtrim(text)
+    if text:sub(1, #PROFILE_PREFIX) ~= PROFILE_PREFIX then return false end
+    local body = text:sub(#PROFILE_PREFIX + 1)
+    -- Chaîne abîmée : les fonctions de décodage peuvent lever ou ne rien rendre.
+    local ok, profile = pcall(function()
+        local packed = C_EncodingUtil.DecodeBase64(body)
+        local cbor = packed and C_EncodingUtil.DecompressString(packed)
+        return cbor and #cbor <= PROFILE_MAX_BYTES and C_EncodingUtil.DeserializeCBOR(cbor)
+    end)
+    if not ok or type(profile) ~= "table" or profile.version ~= PROFILE_VERSION then return false end
+    if NS.CommitTyping then NS.CommitTyping() end
+    NS.Checkpoint()
+    local values = type(profile.values) == "table" and profile.values or {}
+    Batch(function()
+        for _, setting in ipairs(NS.settings) do
+            local value = setting.cvar and values[setting.cvar]
+            if value ~= nil and type(value) == type(setting.default) and NS.Exists(setting) then
+                -- Valeur refusée par Sanitize (NaN, choix inconnu ici) : réglage laissé tel quel.
+                local clean = NS.Sanitize(setting, value)
+                if clean == value or (setting.hardMax and clean == setting.max) then SetValue(setting, clean) end
+            end
+        end
+    end)
+    -- Section absente du profil : celle du joueur est gardée.
+    if type(profile.filters) == "table" then NS.db.filters = Pick(profile.filters, KeysOf(NS.filterSettings)) end
+    if type(profile.customFilters) == "table" then
+        local customFilterKeys = KeysOf(NS.customFilterSettings)
+        customFilterKeys.name = true
+        local customFilters = {}
+        while #customFilters < PROFILE_MAX_CUSTOM_FILTERS and type(profile.customFilters[#customFilters + 1]) == "table" do
+            customFilters[#customFilters + 1] = Pick(profile.customFilters[#customFilters + 1], customFilterKeys)
+        end
+        NS.db.customFilters = customFilters
+    end
+    if type(profile.ambiance) == "table" then
+        local source = profile.ambiance
+        local ambiance = { enabled = source.enabled, contexts = {}, zones = {},
+                           instanceNames = NS.db.ambiance.instanceNames }
+        local contextKeys = {}
+        for _, context in ipairs(NS.ambianceContexts) do
+            contextKeys[context.id] = context.values
+            ambiance.contexts[context.id] = Pick(type(source.contexts) == "table" and source.contexts[context.id], context.values)
+        end
+        local zoneCount = 0
+        if type(source.zones) == "table" then
+            for mapID, zone in pairs(source.zones) do
+                if zoneCount >= PROFILE_MAX_ZONES then break end
+                if type(mapID) == "number" and mapID % 1 == 0 and math.abs(mapID) < 2 ^ 31 and type(zone) == "table" then
+                    ambiance.zones[mapID] = Pick(zone, contextKeys[NS.ZoneBiome(mapID)])
+                    zoneCount = zoneCount + 1
+                end
+            end
+        end
+        NS.db.ambiance = ambiance
+    end
+    NS.LoadFilters(NS.db)
+    NS.LoadAmbiance(NS.db)
+    NS.ApplyFilters()
+    if NS.RefreshOptions then NS.RefreshOptions() end
+    print(L.PREFIX .. L.MSG_PROFILE_IMPORTED)
+    ReportAdjustedCount()
+    return true
+end
+
+-- API publique pour les packs d'interface (NaowhUI, EllesmereUI...) : seule globale de l'addon
+-- avec PanoramaDB et /pano. ImportProfile rend false avant la fin du chargement (après PLAYER_LOGIN).
+PanoramaAPI = {
+    ExportProfile = function() return NS.db and NS.ExportProfile() end,
+    ImportProfile = function(text) return loadingFinished and NS.ImportProfile(text) end,
+}
+
+-- Fenêtres de copie et de collage du profil. Pas de limite de saisie connue pour la boîte d'une
+-- fenêtre du jeu : maxLetters assez grand pour un profil complet.
+local PROFILE_MAX_LETTERS = 100000
+local function ShowProfilePopup(which)
+    StaticPopupDialogs.PANORAMA_EXPORT = StaticPopupDialogs.PANORAMA_EXPORT or {
+        text = L.PROFILE_EXPORT, button1 = OKAY, hasEditBox = true, maxLetters = PROFILE_MAX_LETTERS,
+        OnShow = function(dialog)
+            local box = dialog:GetEditBox()
+            box:SetText(NS.ExportProfile())
+            box:HighlightText()
+            box:SetFocus()
+        end, timeout = 0, whileDead = true, hideOnEscape = true }
+    StaticPopupDialogs.PANORAMA_IMPORT = StaticPopupDialogs.PANORAMA_IMPORT or {
+        text = L.PROFILE_IMPORT, button1 = ACCEPT, button2 = CANCEL, hasEditBox = true, maxLetters = PROFILE_MAX_LETTERS,
+        OnAccept = function(dialog)
+            if not NS.ImportProfile(dialog:GetEditBox():GetText()) then print(L.PREFIX .. L.MSG_PROFILE_INVALID) end
+        end, timeout = 0, whileDead = true, hideOnEscape = true }
+    StaticPopup_Show(which)
+end
+
 function NS.RestartGraphics()
     ConsoleExec("gxRestart")
     -- Bouton du pied comme /pano restart : le panneau reprend l'état « en attente » à zéro.
@@ -725,7 +867,6 @@ local variablesLoaded, enteredWorld, loginSettled = false, false, false
 local LOGIN_SETTLE_SECONDS = 4.35
 -- VARIABLES_LOADED ou PLAYER_ENTERING_WORLD jamais reçu : passe finale faite quand même après ce délai.
 local LOAD_FALLBACK_SECONDS = 30
-local loadingFinished = false
 -- Réglages de filtre enregistrés invalides remis à zéro au chargement : dit au joueur à PLAYER_LOGIN.
 local filtersReset = 0
 
@@ -967,6 +1108,11 @@ SlashCmdList.PANORAMA = function(message)
         NS.ResetAll()
     elseif command == "status" then
         NS.PrintStatus()
+    elseif command == "export" then
+        if NS.CommitTyping then NS.CommitTyping() end
+        ShowProfilePopup("PANORAMA_EXPORT")
+    elseif command == "import" then
+        ShowProfilePopup("PANORAMA_IMPORT")
     elseif command == "minimap" then
         NS.db.minimap.show = not NS.db.minimap.show
         if NS.UpdateMinimapButton then NS.UpdateMinimapButton() end

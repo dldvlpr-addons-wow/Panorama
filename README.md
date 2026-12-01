@@ -97,9 +97,30 @@ Guide button in the panel opens the same guide in the game.
 | `/pano blackbars 10` | Black bars at 10% of the screen height (0 to 20). `off` removes them |
 | `/pano grain 10` | Film grain at 10 (0 to 100). `off` removes it |
 | `/pano vignette 10` | Vignette at 10 (0 to 100). `off` removes it |
+| `/pano export` | Show your profile as a text to copy and share |
+| `/pano import` | Paste a profile. Settings it does not contain stay as they are; `/pano undo` cancels it |
 
 The panel opens in its own window, which you can move and close with Escape. Options > AddOns >
 Panorama has a button that opens it.
+
+### For UI pack authors
+
+A UI pack can install a Panorama profile the same way it does for other addons. Add
+`## OptionalDeps: Panorama` to your `.toc`, then:
+
+```lua
+-- When building your pack: the same string as /pano export
+local exported = PanoramaAPI.ExportProfile()
+
+-- When installing your pack: true, or false if the string is not a Panorama profile
+if PanoramaAPI then
+    local ok = PanoramaAPI.ImportProfile(PROFILE_STRING)
+end
+```
+
+A profile holds the settings changed in Panorama, the filters, your own filters and the
+Ambiance rules. Call them from `PLAYER_LOGIN` or later: before Panorama has finished loading, `ImportProfile`
+returns false.
 
 ## Supported clients
 

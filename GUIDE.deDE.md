@@ -222,6 +222,8 @@ Jede HDR-Zeile hat einen Standard-Button, der den Wert des Spiels wiederherstell
 | `/pano blackbars 10` | Schwarze Balken mit 10 % der Bildschirmhöhe (0 bis 20). `off` entfernt sie |
 | `/pano grain 10` | Filmkorn auf 10 (0 bis 100). `off` entfernt es |
 | `/pano vignette 10` | Vignette auf 10 (0 bis 100). `off` entfernt sie |
+| `/pano export` | Zeigt dein Profil als Text zum Kopieren und Teilen |
+| `/pano import` | Fügt ein Profil ein. Einstellungen, die es nicht enthält, bleiben unverändert; `/pano undo` macht es rückgängig |
 
 ## 9. Zurücksetzen
 

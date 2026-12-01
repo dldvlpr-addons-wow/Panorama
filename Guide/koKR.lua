@@ -120,6 +120,8 @@ NS.guides.koKR = {
     { "row", "|cffffd100/pano blackbars 10|r", "화면 높이의 10% 검은 띠(0~20). |cffffd100off|r로 제거" },
     { "row", "|cffffd100/pano grain 10|r", "필름 그레인 10(0~100). |cffffd100off|r로 제거" },
     { "row", "|cffffd100/pano vignette 10|r", "비네트 10(0~100). |cffffd100off|r로 제거" },
+    { "row", "|cffffd100/pano export|r", "프로필을 복사해 공유할 수 있는 텍스트로 표시" },
+    { "row", "|cffffd100/pano import|r", "프로필 붙여 넣기. 프로필에 없는 설정은 그대로 유지; |cffffd100/pano undo|r로 취소" },
     { "h2", "9. 초기화" },
     { "li", "각 줄의 |cffffd100기본값|r 버튼은 해당 설정을 초기화합니다.", "-" },
     { "li", "게임 그래픽 메뉴의 |cffffd100기본값|r 버튼은 그 메뉴가 관리하는 설정만 초기화하며, Panorama는 이를 따릅니다. 나머지 설정과 필터는 |cffffd100/pano|r의 기본값 버튼을 사용하세요.", "-" },

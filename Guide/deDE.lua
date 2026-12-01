@@ -120,6 +120,8 @@ NS.guides.deDE = {
     { "row", "|cffffd100/pano blackbars 10|r", "Schwarze Balken mit 10 % der Bildschirmhöhe (0 bis 20). |cffffd100off|r entfernt sie" },
     { "row", "|cffffd100/pano grain 10|r", "Filmkorn auf 10 (0 bis 100). |cffffd100off|r entfernt es" },
     { "row", "|cffffd100/pano vignette 10|r", "Vignette auf 10 (0 bis 100). |cffffd100off|r entfernt sie" },
+    { "row", "|cffffd100/pano export|r", "Zeigt dein Profil als Text zum Kopieren und Teilen" },
+    { "row", "|cffffd100/pano import|r", "Fügt ein Profil ein. Einstellungen, die es nicht enthält, bleiben unverändert; |cffffd100/pano undo|r macht es rückgängig" },
     { "h2", "9. Zurücksetzen" },
     { "li", "Der |cffffd100Standard|r-Button in jeder Zeile setzt diese Einstellung zurück.", "-" },
     { "li", "Der Button |cffffd100Standard|r des Grafikmenüs des Spiels setzt nur die Einstellungen zurück, die dieses Menü verwaltet, und Panorama folgt ihm. Nutze für die anderen und für die Filter die Standard-Buttons in |cffffd100/pano|r.", "-" },

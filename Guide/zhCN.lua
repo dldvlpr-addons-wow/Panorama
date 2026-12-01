@@ -120,6 +120,8 @@ NS.guides.zhCN = {
     { "row", "|cffffd100/pano blackbars 10|r", "黑边为屏幕高度的 10%（0 到 20）。|cffffd100off|r 移除" },
     { "row", "|cffffd100/pano grain 10|r", "胶片颗粒为 10（0 到 100）。|cffffd100off|r 移除" },
     { "row", "|cffffd100/pano vignette 10|r", "暗角为 10（0 到 100）。|cffffd100off|r 移除" },
+    { "row", "|cffffd100/pano export|r", "将配置显示为可复制分享的文本" },
+    { "row", "|cffffd100/pano import|r", "粘贴配置。配置中没有的设置保持不变；|cffffd100/pano undo|r 可撤销" },
     { "h2", "9. 重置" },
     { "li", "每行的|cffffd100默认|r按钮会重置该设置。", "-" },
     { "li", "游戏图像菜单中的|cffffd100默认|r按钮只重置该菜单管理的设置，Panorama 会跟随它。其他设置和滤镜请使用 |cffffd100/pano|r 中的默认按钮。", "-" },

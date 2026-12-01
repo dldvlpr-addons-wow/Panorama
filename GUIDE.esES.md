@@ -221,6 +221,8 @@ Cada línea de HDR tiene un botón Predeterminado que restaura el valor del jueg
 | `/pano blackbars 10` | Bandas negras al 10 % de la altura de la pantalla (0 a 20). `off` las quita |
 | `/pano grain 10` | Grano a 10 (0 a 100). `off` lo quita |
 | `/pano vignette 10` | Viñeta a 10 (0 a 100). `off` la quita |
+| `/pano export` | Muestra tu perfil como texto para copiar y compartir |
+| `/pano import` | Pega un perfil. Los ajustes que no contiene se quedan como están; `/pano undo` lo deshace |
 
 ## 9. Restablecer
 
