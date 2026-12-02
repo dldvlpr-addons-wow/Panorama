@@ -163,8 +163,14 @@ simple : Teinte et Intensité.
 - Teinte d'un filtre du joueur : même grille de 7 vignettes (§ 8). Clic sur une teinte : `tintRed`,
   `tintGreen`, `tintBlue` = couleur de `TINTS` x 100 (entiers). « Aucune » : 100, 100, 100. Vignette
   choisie : celle dont les 3 valeurs égalent la couleur du filtre ; aucune ne correspond (couleur libre,
-  défaut 85/80/100 compris) : aucune vignette marquée, les lignes Rouge, Vert, Bleu montrent la couleur.
+  défaut 85/80/100 compris) : aucune des 7 vignettes marquée (« Autre » l'est), les lignes Rouge, Vert, Bleu montrent la couleur.
   Intensité grisée quand la couleur vaut 100, 100, 100, comme `tintStrength` quand `tint` = 0.
+- Vignette « Autre » (`TINT_OTHER`), 8e de la rangée, 6 à droite de la dernière, même taille et même
+  capture teintée par la couleur du filtre. Choisie quand aucune teinte ne correspond (couleur libre).
+  Clic : `ColorPickerFrame:SetupColorPickerAndShow`, couleur de départ = celle du filtre. Chaque
+  mouvement écrit `tintRed`, `tintGreen`, `tintBlue` (x 100, entiers) et applique ; Annuler du
+  sélecteur remet la couleur d'avant. Un seul pas d'historique par ouverture. Absente si le client
+  n'a pas `SetupColorPickerAndShow`.
 - Aperçu : onglet ouvert, sans recherche : le monde montre les filtres de base avec le filtre ouvert
   (`NS.previewCustomFilter`, copie de `NS.db.filters` dans `NS.AppliedFilters`), Selon le lieu
   compris, jusqu'au changement d'onglet, à une recherche ou à la fermeture. Le bandeau le dit
@@ -272,6 +278,9 @@ Infobulles d'élément de menu : `SetTooltip` de la description d'élément.
   (min 100). Un réglage `restart = true` modifié depuis le dernier redémarrage : `LockHighlight()` et
   contour 2 or (même rendu que le préréglage actif), infobulle complétée par `OPT_RESTART_PENDING`.
 - Le même historique reste joignable hors de la fenêtre : `/pano undo`, `/pano redo`, menu de la minimap.
+- Images par seconde (`OPT_FPS`) : `GameFontHighlightSmall`, couleur d'aide, `BOTTOM` (0, 18), centrée entre
+  les boutons. `GetFramerate()` arrondi, relu une fois par seconde (OnUpdate du panneau, actif seulement
+  quand il est ouvert).
 
 ### Fenêtre du guide
 
@@ -441,7 +450,7 @@ clic est celle nommée par `strength` (`tintStrength` pour un filtre du joueur).
 - Légende sous la vignette (-3), largeur 68, centrée, 1 ligne : nom (`TINT_*`).
 - Survol : contour 1 blanc 0.6, infobulle avec le nom.
 - Choisie : contour 2 or posé 2 à l'extérieur, légende en `GameFontNormalSmall`. Filtre du joueur à
-  couleur libre : aucune vignette choisie.
+  couleur libre : aucune des 7 vignettes choisie, « Autre » l'est (Mes filtres).
 - Clic : valeur écrite, `NS.ApplyFilters()` aussitôt. Intensité à 0 : remise à son défaut (50), pour
   qu'une teinte choisie se voie toujours.
 - Hauteur de la ligne : 28 + 40 + 3 + 12 + 8 = 91, arrondie à **92**.

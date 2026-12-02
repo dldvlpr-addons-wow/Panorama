@@ -113,3 +113,32 @@ function NS.BuildMinimapButton()
 
     NS.UpdateMinimapButton()
 end
+
+-- Libellés du raccourci (Bindings.xml) dans Options > Raccourcis : globales lues par le jeu,
+-- posées à ADDON_LOADED (Panorama.lua, avant BuildOptions) pour suivre la langue choisie dans Panorama.
+function NS.LabelBindings()
+    BINDING_HEADER_PANORAMA = "Panorama"
+    BINDING_NAME_PANORAMA_TOGGLE_FILTERS = L.BINDING_TOGGLE_FILTERS
+end
+
+-- Compartiment des addons (bouton de la minimap du jeu), déclaré dans Panorama.toc : globales
+-- imposées par le jeu. Clic gauche : fenêtre ; clic droit : couper ou remettre les filtres.
+function Panorama_OnAddonCompartmentClick(_, mouseButton)
+    if mouseButton == "RightButton" then
+        NS.ToggleFilters()
+    elseif NS.OpenOptions then
+        NS.OpenOptions()
+    end
+end
+
+function Panorama_OnAddonCompartmentEnter(_, frame)
+    GameTooltip:SetOwner(frame, "ANCHOR_LEFT")
+    GameTooltip:AddLine("Panorama")
+    GameTooltip:AddLine(L.MINIMAP_TIP_OPEN, 1, 1, 1)
+    GameTooltip:AddLine(L.COMPARTMENT_TIP_FILTERS, 1, 1, 1)
+    GameTooltip:Show()
+end
+
+function Panorama_OnAddonCompartmentLeave()
+    GameTooltip:Hide()
+end

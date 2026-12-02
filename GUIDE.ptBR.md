@@ -27,7 +27,7 @@ O botão do minimapa:
 | Abas | **Imagem** (qualidade gráfica), **HDR**, **Ambiente** (visual do mundo), **Meus filtros**. A aba aberta é lembrada. |
 | Caixa de busca (à direita das abas) | Digite uma palavra para listar as configurações correspondentes de todas as abas. Limpe-a para voltar. |
 | Predefinições (aba Imagem) | Baixa, Média, Alta, Extra. A predefinição que combina com suas configurações fica destacada. |
-| Rodapé | **Desfazer** cancela sua última alteração: controle deslizante, caixa, predefinição, filtro, ambiente ou Redefinir tudo. **Refazer** a recoloca. As últimas 20 alterações ficam guardadas até `/reload`. **Reiniciar** reinicia o motor gráfico. |
+| Rodapé | **Desfazer** cancela sua última alteração: controle deslizante, caixa, predefinição, filtro, ambiente ou Redefinir tudo. **Refazer** a recoloca. As últimas 20 alterações ficam guardadas até `/reload`. **Reiniciar** reinicia o motor gráfico. No centro, os quadros por segundo (FPS). |
 
 No modo Avançado, clique no título de uma seção para recolhê-la ou expandi-la. A seção **Especialistas (só console)** começa recolhida. O título de uma seção mostra quantas das suas configurações você mudou.
 
@@ -36,7 +36,7 @@ No modo Avançado, clique no título de uma seção para recolhê-la ou expandi-
 - **Controle deslizante**: o valor é gravado quando você solta o botão do mouse, não enquanto arrasta.
 - **Caixa de valor** ao lado do controle: digite um valor, depois pressione Enter ou clique em outro lugar. Esc cancela,
   Tab vai para a próxima caixa. A vírgula funciona como separador decimal. O valor fica dentro do intervalo do controle.
-- **Botão Padrão**: devolve essa configuração ao valor padrão. Passe o mouse sobre ele para ver o valor.
+- **Botão Padrão**: devolve essa configuração ao valor padrão. Passe o mouse sobre ele para ver o valor. A configuração volta então a seguir o menu Gráficos do jogo.
 - **Marca dourada** à esquerda: você mudou essa configuração.
 - **Menu do jogo**: quando um menu do jogo também define esse valor, a ajuda do rótulo o cita. Esse menu
   não lê o valor de volta, então pode mostrar outro nível.
@@ -119,7 +119,7 @@ No modo **Por lugar**, a tonalidade, o céu, a vinheta e a granulação mudam so
 A aba Meus filtros permite criar quantos filtros seus você quiser. O filtro aberto aparece no mundo só como pré-visualização; o que vale é escolhido na aba Ambiente. **Novo** adiciona um e o abre, **Excluir** remove o filtro aberto: o filtro da aba Ambiente e as regras que o usavam voltam para nenhum filtro. Sempre resta um filtro.
 
 - **Filtro**: escolhe o filtro que as linhas abaixo ajustam. **Nome**: dê um nome a ele (Enter para confirmar).
-- **Tonalidade**: clique em uma miniatura para dar essa cor ao filtro. **Vermelho**, **Verde**, **Azul** (em %): a cor exata dele. **Intensidade da tonalidade**: a força dela.
+- **Tonalidade**: clique em uma miniatura para dar essa cor ao filtro. **Vermelho**, **Verde**, **Azul** (em %): a cor exata dele. **Intensidade da tonalidade**: a força dela. **Outra**, depois das miniaturas: qualquer cor, escolhida no seletor de cores do jogo.
 - **Vinheta** e **Granulação**: as do filtro.
 - **Contraste**, **Brilho**, **Gama**: ajustes de imagem que o filtro dá ao jogo enquanto está aplicado; depois voltam os seus próprios valores. Meus ajustes: nada muda. Dependendo do modo de exibição, podem não ter efeito.
 - No modo Simples, a aba mostra só a tonalidade e a intensidade da tonalidade.
@@ -209,6 +209,8 @@ Cada linha de HDR tem um botão Padrão que devolve o valor do jogo.
 | `/pano redo` | Refaz a alteração que você acabou de desfazer |
 | `/pano reset` | Volta cada configuração e cada filtro ao padrão |
 | `/pano status` | Mostra no chat o lugar e o momento detectados e os filtros aplicados agora (durante uma transição, os valores de destino) |
+| `/pano diag` | Lista no chat cada configuração: valor no jogo, padrão do cliente, mudada no Panorama ou seguindo o jogo, recusada pelo jogo |
+| `/pano filters` | Desliga ou religa os filtros sobre o mundo. Também por um atalho (Opções > Atalhos) e com clique direito em Panorama no menu de AddOns do minimapa |
 | `/pano apply` | Grava de novo as configurações mudadas no Panorama |
 | `/pano restart` | Reinicia o motor gráfico |
 | `/pano minimap` | Mostra ou oculta o botão do minimapa |

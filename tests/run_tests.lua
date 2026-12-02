@@ -104,6 +104,9 @@ Enum = { UIMapType = { Continent = 2 } }
 -- Donjon ou raid : nom et instanceID (1er et 8e retours de GetInstanceInfo).
 local instanceName, instanceID
 GetInstanceInfo = function() return instanceName, instance[2], nil, nil, nil, nil, nil, instanceID end
+local function FindSetting(list, cvar)
+    for _, setting in ipairs(list) do if setting.cvar == cvar then return setting end end
+end
 local ns = Load(nil)
 
 -- Traductions : aucune clé hors de enUS, chaque réglage a son libellé et sa bulle d'aide.
@@ -112,6 +115,15 @@ for _, code in ipairs(LOCALES) do
         assert(ns.locales.enUS[key], code .. " : clé inconnue de enUS " .. key)
     end
 end
+-- Chaque clé lue par le code (L.X) existe dans enUS : une clé absente lève à la concaténation.
+local sources = io.popen("find . -maxdepth 1 -name '*.lua'")
+for sourcePath in sources:lines() do
+    local code = assert(io.open(sourcePath, "rb")):read("*a")
+    for key in code:gmatch("%f[%w_]L%.([%u_][%u%d_]*)") do
+        assert(ns.locales.enUS[key], sourcePath .. " : clé absente de enUS " .. key)
+    end
+end
+sources:close()
 for _, list in ipairs({ ns.settings, ns.filterSettings, ns.customFilterSettings }) do
     for _, setting in ipairs(list) do
         assert(setting.title or setting.subtitle or (setting.label and setting.tip),
@@ -309,11 +321,28 @@ PanoramaDB.values.spellClutter, PanoramaDB.values.sunShafts, PanoramaDB.values.s
 PanoramaDB.touched.spellClutter, PanoramaDB.touched.sunShafts, PanoramaDB.touched.shadowTextureSize = true, true, true
 SlashCmdList.PANORAMA("reset")
 assert(cvars.hwDetect == "1", "réglage sans origine : détection du matériel au prochain lancement")
-assert(cvars.farclip == "3000" and cvars.spellClutter == "1" and cvars.sunShafts == "2"
+assert(cvars.farclip == "3000" and cvars.spellClutter == "4" and cvars.sunShafts == "2"
     and cvars.shadowTextureSize == "2048", "reset : défaut du jeu, repli sur le défaut de Panorama")
 GetCVarDefault = function() return nil end
 SlashCmdList.PANORAMA("undo")
 assert(cvars.hwDetect == "0", "reset annulé : détection du matériel retirée")
+
+-- Origine « non » (false) gardée au chargement, pas lue comme absente.
+Load({ values = { shadowSoft = true }, touched = { shadowSoft = true }, origin = { shadowSoft = false } })
+assert(PanoramaDB.origin.shadowSoft == false, "origine false gardée au chargement")
+
+-- Réglage oui/non : « oui » après « non » rend le niveau du jeu d'avant (spellClutter 2), pas 1 ni le défaut.
+do
+    local nsLevel = Load(nil)
+    local clutter = FindSetting(nsLevel.settings, "spellClutter")
+    cvars.spellClutter = "2"
+    PanoramaDB.values.spellClutter = false
+    nsLevel.Apply(clutter)
+    assert(cvars.spellClutter == "0", "non : 0 écrit")
+    PanoramaDB.values.spellClutter = true
+    nsLevel.Apply(clutter)
+    assert(cvars.spellClutter == "2", "oui : niveau du jeu d'avant rendu")
+end
 
 -- Historique : plusieurs pas, Rétablir, file Rétablir vidée par une modification, 20 pas au plus.
 local nsHistory = Load(nil)
@@ -948,7 +977,8 @@ local build = dofile("tests/build_guide.lua")
 local guides = {}
 for _, code in ipairs(build.codes) do
     local file = assert(io.open("Guide/" .. code .. ".lua", "rb"))
-    assert(file:read("*a") == build.Generate(code), "Guide/" .. code .. ".lua périmé : lua5.1 tests/build_guide.lua")
+    -- Fins de ligne ignorées : le dépôt est extrait en CRLF sous Windows, Generate écrit des LF.
+    assert((file:read("*a"):gsub("\r\n", "\n")) == build.Generate(code), "Guide/" .. code .. ".lua périmé : lua5.1 tests/build_guide.lua")
     file:close()
     assert(loadfile("Guide/" .. code .. ".lua"))("Panorama", guides)
     local blocks = guides.guides[code]
@@ -1130,5 +1160,335 @@ local loggedOut = pcall(handler, frame, "PLAYER_LOGOUT")
 C_CVar.SetCVar = storeCVar
 assert(loggedOut and PanoramaDB.placePreset ~= nil, "erreur à la déconnexion rattrapée, repère gardé")
 assert(nsLogout.db == PanoramaDB)
+
+local realPrint = print
+local printed = {}
+local function CapturePrint() printed = {} print = function(message) printed[#printed + 1] = message end end
+
+-- Écriture refusée hors combat : réessayée 3 fois à 2 s d'écart, puis nommée au joueur et
+-- signalée par /pano diag ; une écriture réussie efface le signal.
+local nsRetry = Load({ schema = 2, values = { farclip = 3000 }, touched = { farclip = true } })
+local farclipRetry = FindSetting(nsRetry.settings, "farclip")
+C_CVar.SetCVar = function(name, value)
+    if name == "farclip" then return false end
+    cvars[name] = value
+end
+for index = #timers, 1, -1 do timers[index] = nil end
+CapturePrint()
+nsRetry.Apply(farclipRetry)
+for attempt = 1, 3 do
+    assert(#timers == 1 and timers[1].delay == 2 and #printed == 0, "réessai planifié " .. attempt)
+    table.remove(timers, 1).callback()
+end
+assert(#timers == 0 and #printed == 1 and printed[1]:find(farclipRetry.label, 1, true), "nommé après 3 essais")
+CapturePrint()
+nsRetry.PrintDiagnostic()
+local refusedLine
+for _, line in ipairs(printed) do
+    if line:find("(farclip)", 1, true) then refusedLine = line end
+end
+assert(refusedLine and refusedLine:find(nsRetry.L.DIAG_REFUSED, 1, true), "diag : refus signalé")
+-- Origine non notée (changé avant 1.9.1) : dit en clair ; défaut brut du client écrit comme un nombre.
+assert(refusedLine:find(nsRetry.L.DIAG_TOUCHED_UNKNOWN, 1, true), "diag : origine inconnue dite")
+GetCVarDefault = function(name) return name == "farclip" and "1000.000000" or nil end
+CapturePrint()
+nsRetry.PrintDiagnostic()
+GetCVarDefault = function() return nil end
+for _, line in ipairs(printed) do
+    if line:find("(farclip)", 1, true) then
+        assert(line:find(" 1000,", 1, true) and not line:find("1000.000000", 1, true), "diag : défaut normalisé")
+    end
+end
+C_CVar.SetCVar = storeCVar
+nsRetry.Apply(farclipRetry)
+CapturePrint()
+nsRetry.PrintDiagnostic()
+print = realPrint
+assert(cvars.farclip == "3000", "écriture reprise")
+for _, line in ipairs(printed) do
+    assert(not line:find(nsRetry.L.DIAG_REFUSED, 1, true), "diag : refus effacé après succès")
+end
+-- Diagnostic : en-tête compté, CVars absentes du client nommées.
+assert(printed[1]:find(nsRetry.L.PREFIX, 1, true) and printed[#printed]:find("gxMultisample", 1, true) == nil,
+    "diag : en-tête, CVar présente non listée absente")
+local missingPrefix = nsRetry.L.DIAG_MISSING:match("^([^%%]*)")
+assert(printed[#printed]:find(missingPrefix, 1, true) and printed[#printed]:find("horizonfarclip", 1, true),
+    "diag : CVar absente du client nommée")
+
+-- Changement du joueur refusé : ReadBack remet la valeur du jeu dans le panneau, le réessai écrit
+-- quand même la valeur demandée ; en attente, /pano diag le dit.
+local nsWanted = Load({ schema = 2, values = { farclip = 3000 }, touched = { farclip = true } }, { farclip = "3000" })
+local farclipWanted = FindSetting(nsWanted.settings, "farclip")
+C_CVar.SetCVar = function(name, value)
+    if name == "farclip" then return false end
+    cvars[name] = value
+end
+for index = #timers, 1, -1 do timers[index] = nil end
+CapturePrint()
+PanoramaDB.values.farclip = 3500
+nsWanted.Change(farclipWanted, 3000)
+assert(PanoramaDB.values.farclip == 3000 and #timers == 1, "refus : valeur du jeu relue, réessai planifié")
+CapturePrint()
+nsWanted.PrintDiagnostic()
+local pendingLine
+for _, line in ipairs(printed) do
+    if line:find("(farclip)", 1, true) then pendingLine = line end
+end
+assert(pendingLine and pendingLine:find(nsWanted.L.DIAG_PENDING, 1, true), "diag : écriture en attente")
+C_CVar.SetCVar = storeCVar
+table.remove(timers, 1).callback()
+print = realPrint
+assert(cvars.farclip == "3500" and PanoramaDB.values.farclip == 3500 and #timers == 0,
+    "réessai : valeur demandée écrite et relue")
+
+-- Réessai avec un client qui envoie CVAR_UPDATE pendant SetCVar : l'écriture réussie n'est pas prise
+-- pour un changement externe, Annuler revient à la valeur d'avant ; un changement fait dans le menu
+-- du jeu ou une annulation pendant l'attente abandonne le réessai.
+local refuseFarclip
+local function NotifyingSetCVar(name, value)
+    if refuseFarclip and name == "farclip" then return false end
+    cvars[name] = value
+    handler(frame, "CVAR_UPDATE", name)
+    return true
+end
+local function RefusedChange(ns, setting, wanted)
+    for index = #timers, 1, -1 do timers[index] = nil end
+    refuseFarclip = true
+    ns.Checkpoint()
+    local before = cvars.farclip
+    local previous = PanoramaDB.values.farclip
+    PanoramaDB.values.farclip = wanted or 3500
+    ns.Change(setting, previous)
+    assert(cvars.farclip == before and PanoramaDB.values.farclip == tonumber(before) and #timers == 1,
+        "refus : valeur du jeu relue, réessai planifié")
+    refuseFarclip = false
+end
+local nsNotify = Load({ schema = 2, values = { farclip = 3000 }, touched = { farclip = true } }, { farclip = "3000" })
+local farclipNotify = FindSetting(nsNotify.settings, "farclip")
+C_CVar.SetCVar = NotifyingSetCVar
+CapturePrint()
+RefusedChange(nsNotify, farclipNotify)
+table.remove(timers, 1).callback()
+assert(cvars.farclip == "3500" and PanoramaDB.values.farclip == 3500, "réessai avec CVAR_UPDATE")
+nsNotify.Undo()
+assert(cvars.farclip == "3000" and PanoramaDB.values.farclip == 3000, "réessai : Annuler revient à 3000")
+-- Menu du jeu pendant l'attente : son choix reste.
+RefusedChange(nsNotify, farclipNotify)
+cvars.farclip = "800"
+handler(frame, "CVAR_UPDATE", "farclip")
+table.remove(timers, 1).callback()
+assert(cvars.farclip == "800" and PanoramaDB.values.farclip == 800 and #timers == 0, "réessai abandonné : menu")
+-- Annuler pendant l'attente : le réessai n'écrit plus rien.
+RefusedChange(nsNotify, farclipNotify)
+printed = {}
+nsNotify.Undo()
+assert(printed[1]:find(nsNotify.L.MSG_UNDONE, 1, true), "Annuler pendant l'attente : fait")
+table.remove(timers, 1).callback()
+print = realPrint
+assert(cvars.farclip ~= "3500" and #timers == 0, "réessai abandonné : Annuler")
+-- Deux pas : 3000 -> 3200 accepté, puis 3500 refusé. Annuler pendant l'attente ne défait que le
+-- pas refusé ; Rétablir le reprend.
+local nsTwo = Load({ schema = 2, values = { farclip = 3000 }, touched = { farclip = true } }, { farclip = "3000" })
+local farclipTwo = FindSetting(nsTwo.settings, "farclip")
+nsTwo.Checkpoint()
+PanoramaDB.values.farclip = 3200
+nsTwo.Change(farclipTwo, 3000)
+assert(cvars.farclip == "3200", "premier pas écrit")
+RefusedChange(nsTwo, farclipTwo)
+CapturePrint()
+nsTwo.Undo()
+assert(cvars.farclip == "3200" and PanoramaDB.values.farclip == 3200, "Annuler : seul le pas refusé défait")
+table.remove(timers, 1).callback()
+assert(cvars.farclip == "3200" and #timers == 0 and nsTwo.CanRedo(), "réessai abandonné, Rétablir possible")
+nsTwo.Redo()
+assert(cvars.farclip == "3500", "Rétablir : valeur refusée reprise")
+-- Point posé pendant l'attente (autre réglage changé) : le réessai réussi n'est pas défait avec lui.
+local nsLater = Load({ schema = 2, values = { farclip = 3000 }, touched = { farclip = true } }, { farclip = "3000" })
+local farclipLater = FindSetting(nsLater.settings, "farclip")
+local cameraLater = FindSetting(nsLater.settings, "cameraDistanceMaxZoomFactor")
+RefusedChange(nsLater, farclipLater)
+nsLater.Checkpoint()
+PanoramaDB.values.cameraDistanceMaxZoomFactor = 3
+nsLater.Change(cameraLater, 2.6)
+table.remove(timers, 1).callback()
+assert(cvars.farclip == "3500" and cvars.cameraDistanceMaxZoomFactor == "3", "réessai réussi, caméra changée")
+nsLater.Undo()
+assert(cvars.cameraDistanceMaxZoomFactor == "2.6" and cvars.farclip == "3500", "Annuler : caméra seule")
+-- Rétablir sans rien à refaire pendant l'attente : le réessai continue.
+RefusedChange(nsLater, farclipLater, 4000)
+CapturePrint()
+nsLater.Redo()
+assert(printed[1]:find(nsLater.L.MSG_NOTHING_TO_REDO, 1, true), "Rétablir : rien à refaire")
+table.remove(timers, 1).callback()
+print = realPrint
+assert(cvars.farclip == "4000", "Rétablir : réessai gardé")
+-- Menu du jeu pendant l'attente, après un point posé : Annuler garde le choix du menu.
+local nsMenu = Load({ schema = 2, values = { farclip = 3000 }, touched = { farclip = true } }, { farclip = "3000" })
+local farclipMenu = FindSetting(nsMenu.settings, "farclip")
+RefusedChange(nsMenu, farclipMenu)
+nsMenu.Checkpoint()
+PanoramaDB.values.cameraDistanceMaxZoomFactor = 3
+nsMenu.Change(FindSetting(nsMenu.settings, "cameraDistanceMaxZoomFactor"), 2.6)
+cvars.farclip = "4000"
+handler(frame, "CVAR_UPDATE", "farclip")
+table.remove(timers, 1).callback()
+assert(cvars.farclip == "4000" and #timers == 0, "menu pendant l'attente : réessai abandonné")
+CapturePrint()
+nsMenu.Undo()
+print = realPrint
+assert(cvars.cameraDistanceMaxZoomFactor == "2.6" and cvars.farclip == "4000", "Annuler : choix du menu gardé")
+-- Annuler pendant l'attente (réessai gardé, entrée recréée), menu, puis Rétablir : choix du menu gardé.
+local nsRestore = Load({ schema = 2, values = { farclip = 3000 }, touched = { farclip = true } }, { farclip = "3000" })
+local farclipRestore = FindSetting(nsRestore.settings, "farclip")
+RefusedChange(nsRestore, farclipRestore)
+nsRestore.Checkpoint()
+PanoramaDB.values.cameraDistanceMaxZoomFactor = 3
+nsRestore.Change(FindSetting(nsRestore.settings, "cameraDistanceMaxZoomFactor"), 2.6)
+refuseFarclip = true
+CapturePrint()
+nsRestore.Undo()
+refuseFarclip = false
+cvars.farclip = "4000"
+handler(frame, "CVAR_UPDATE", "farclip")
+for index = #timers, 1, -1 do table.remove(timers, index).callback() end
+nsRestore.Redo()
+print = realPrint
+assert(cvars.cameraDistanceMaxZoomFactor == "3" and cvars.farclip == "4000", "Rétablir : choix du menu gardé")
+-- Deuxième refus sur le même réglage, menu, puis Annuler : choix du menu gardé.
+local nsSecond = Load({ schema = 2, values = { farclip = 3000 }, touched = { farclip = true } }, { farclip = "3000" })
+local farclipSecond = FindSetting(nsSecond.settings, "farclip")
+RefusedChange(nsSecond, farclipSecond)
+nsSecond.Checkpoint()
+PanoramaDB.values.cameraDistanceMaxZoomFactor = 3
+nsSecond.Change(FindSetting(nsSecond.settings, "cameraDistanceMaxZoomFactor"), 2.6)
+-- Réessai déjà planifié : le minuteur en cours sert aussi la nouvelle valeur.
+refuseFarclip = true
+nsSecond.Checkpoint()
+PanoramaDB.values.farclip = 3600
+nsSecond.Change(farclipSecond, 3000)
+refuseFarclip = false
+assert(cvars.farclip == "3000" and #timers == 1, "deuxième refus : même réessai")
+cvars.farclip = "4000"
+handler(frame, "CVAR_UPDATE", "farclip")
+table.remove(timers, 1).callback()
+CapturePrint()
+nsSecond.Undo()
+print = realPrint
+-- Pas 3600 abandonné, devenu sans effet : Annuler défait la caméra, farclip garde le choix du menu.
+assert(cvars.cameraDistanceMaxZoomFactor == "2.6" and cvars.farclip == "4000", "deuxième refus : choix du menu gardé")
+C_CVar.SetCVar = storeCVar
+
+-- Bouton Défaut d'une ligne : valeur d'avant Panorama, réglage rendu au jeu ; Annuler restaure.
+local nsDefault = Load({ schema = 2, values = { farclip = 3000 }, touched = { farclip = true },
+                         origin = { farclip = 1200 } }, { farclip = "3000" })
+nsDefault.ResetSetting(FindSetting(nsDefault.settings, "farclip"))
+assert(cvars.farclip == "1200" and PanoramaDB.values.farclip == 1200, "Défaut : valeur d'avant Panorama")
+assert(not PanoramaDB.touched.farclip and PanoramaDB.origin.farclip == nil, "Défaut : réglage rendu au jeu")
+nsDefault.Undo()
+assert(cvars.farclip == "3000" and PanoramaDB.touched.farclip and PanoramaDB.origin.farclip == 1200,
+    "Défaut annulé")
+-- En combat : écriture différée, réglage gardé à Panorama (réécrit à la connexion si le jeu se ferme avant).
+combat = true
+nsDefault.ResetSetting(FindSetting(nsDefault.settings, "farclip"))
+combat = false
+assert(PanoramaDB.values.farclip == 1200 and PanoramaDB.touched.farclip and PanoramaDB.origin.farclip == 1200,
+    "Défaut en combat : réglage gardé")
+handler(frame, "PLAYER_REGEN_ENABLED")
+assert(cvars.farclip == "1200" and not PanoramaDB.touched.farclip and PanoramaDB.origin.farclip == nil,
+    "Défaut en combat : rendu au jeu à la sortie du combat")
+-- Défaut refusé jusqu'au bout : réglage rendu au jeu à la valeur que le jeu garde.
+local nsRefusedDefault = Load({ schema = 2, values = { farclip = 3000 }, touched = { farclip = true },
+                                origin = { farclip = 1200 } }, { farclip = "3000" })
+C_CVar.SetCVar = function(name, value)
+    if name == "farclip" then return false end
+    cvars[name] = value
+end
+CapturePrint()
+nsRefusedDefault.ResetSetting(FindSetting(nsRefusedDefault.settings, "farclip"))
+assert(PanoramaDB.touched.farclip and #timers == 1, "Défaut refusé : réglage gardé pendant les essais")
+for _ = 1, 3 do table.remove(timers, 1).callback() end
+print = realPrint
+C_CVar.SetCVar = storeCVar
+assert(cvars.farclip == "3000" and not PanoramaDB.touched.farclip and PanoramaDB.origin.farclip == nil,
+    "Défaut refusé : rendu au jeu après les essais")
+-- Défaut refusé, Annuler puis Rétablir : le pas rétabli rend toujours le réglage au jeu.
+local nsRedoDefault = Load({ schema = 2, values = { farclip = 3000 }, touched = { farclip = true },
+                             origin = { farclip = 1200 } }, { farclip = "3000" })
+local refuseDefault = true
+C_CVar.SetCVar = function(name, value)
+    if refuseDefault and name == "farclip" then return false end
+    cvars[name] = value
+end
+for index = #timers, 1, -1 do timers[index] = nil end
+CapturePrint()
+nsRedoDefault.ResetSetting(FindSetting(nsRedoDefault.settings, "farclip"))
+refuseDefault = false
+nsRedoDefault.Undo()
+assert(PanoramaDB.touched.farclip and cvars.farclip == "3000", "Défaut refusé puis Annuler : réglage gardé")
+nsRedoDefault.Redo()
+print = realPrint
+C_CVar.SetCVar = storeCVar
+assert(cvars.farclip == "1200" and not PanoramaDB.touched.farclip and PanoramaDB.origin.farclip == nil,
+    "Défaut refusé, Rétablir : rendu au jeu")
+
+-- Filtres coupés par /pano filters (commande du raccourci de Bindings.xml) puis remis.
+local nsHide = Load(nil)
+CapturePrint()
+assert(not nsHide.FiltersHidden())
+SlashCmdList.PANORAMA("filters")
+assert(nsHide.FiltersHidden() and printed[1]:find(nsHide.L.MSG_FILTERS_HIDDEN, 1, true), "filtres coupés")
+SlashCmdList.PANORAMA("filters")
+print = realPrint
+assert(not nsHide.FiltersHidden() and printed[2]:find(nsHide.L.MSG_FILTERS_SHOWN, 1, true), "filtres remis")
+local bindings = assert(io.open("Bindings.xml", "rb")):read("*a")
+assert(bindings:find('name="PANORAMA_TOGGLE_FILTERS"', 1, true)
+    and bindings:find('SlashCmdList.PANORAMA("filters")', 1, true), "raccourci : commande filters")
+-- Compartiment des addons : fonctions nommées dans le toc définies par Minimap.lua.
+local toc = assert(io.open("Panorama.toc", "rb")):read("*a")
+local minimapSource = assert(io.open("Minimap.lua", "rb")):read("*a")
+local compartment = 0
+for name in toc:gmatch("## AddonCompartmentFunc%a*: ([%w_]+)") do
+    compartment = compartment + 1
+    assert(minimapSource:find("function " .. name .. "(", 1, true), "compartiment : " .. name .. " non défini")
+end
+assert(compartment == 3, "compartiment : clic, entrée et sortie déclarés")
+
+-- Docs : nombre de réglages et de filtres annoncé = réglages du client Forever et filtres.
+-- CVars de NS.settings absentes de WoW Forever 1.60.1 (masquées en jeu, non comptées dans les docs).
+local ABSENT_ON_FOREVER = { horizonfarclip = true, detailDoodleDensity = true, shadowLevel = true, SSFX = true,
+                            gxMultisample = true }
+local settingCount, filterCount = 0, 0
+for _, setting in ipairs(ns.settings) do
+    if setting.cvar and not ABSENT_ON_FOREVER[setting.cvar] then settingCount = settingCount + 1 end
+end
+for _, setting in ipairs(ns.filterSettings) do
+    if setting.key then filterCount = filterCount + 1 end
+end
+for _, path in ipairs({ "README.md", "DESCRIPTION.md" }) do
+    local text = assert(io.open(path, "rb")):read("*a")
+    local settingsFound, filtersFound = 0, 0
+    for count in text:gmatch("(%d+) settings") do
+        settingsFound = settingsFound + 1
+        assert(tonumber(count) == settingCount, path .. " : " .. count .. " settings, " .. settingCount .. " attendus")
+    end
+    for count in text:gmatch("(%d+) filters") do
+        filtersFound = filtersFound + 1
+        assert(tonumber(count) == filterCount, path .. " : " .. count .. " filters, " .. filterCount .. " attendus")
+    end
+    assert(settingsFound > 0 and filtersFound > 0, path .. " : nombre de réglages et de filtres annoncé")
+end
+
+-- Filtres coupés pendant un fondu lent (changement de moment) : fondu court, pas les 60 s restantes.
+bands, hour, isDayTime, mapID = {}, 12, true, 1429
+local nsQuick = Load({ values = {}, filters = { tint = 0, tintNight = 4, tintNightStrength = 100, autoDayNight = true } })
+nsQuick.ApplyFilters()
+isDayTime = false
+nsQuick.UpdateAmbiance()
+frame.onUpdate(frame, 10)
+CapturePrint()
+nsQuick.ToggleFilters()
+print = realPrint
+frame.onUpdate(frame, 1.5)
+assert(not frame.onUpdate and nsQuick.FiltersHidden(), "filtres coupés en 1,5 s pendant un fondu lent")
 
 io.write("ok\n")

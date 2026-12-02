@@ -29,7 +29,7 @@ The minimap button:
 | Tabs | **Image** (graphics quality), **HDR**, **Ambiance** (look of the world), **My filters**. The open tab is remembered. |
 | Search box (right of the tabs) | Type a word to list the matching settings of every tab. Clear it to go back. |
 | Presets (Image tab) | Low, Medium, High, Extra. The preset that matches your settings is highlighted. |
-| Footer | **Undo** cancels your last change: slider, box, preset, filter, ambiance or Reset all. **Redo** puts it back. The last 20 changes are kept until `/reload`. **Restart** restarts the graphics engine. |
+| Footer | **Undo** cancels your last change: slider, box, preset, filter, ambiance or Reset all. **Redo** puts it back. The last 20 changes are kept until `/reload`. **Restart** restarts the graphics engine. Its middle shows the frame rate (FPS). |
 
 In Advanced mode, click a section title to fold or unfold it. The **Experts (console only)** section starts
 folded. A section title shows how many of its settings you changed.
@@ -39,7 +39,7 @@ folded. A section title shows how many of its settings you changed.
 - **Slider**: the value is written when you release the mouse button, not while you drag.
 - **Value box** next to the slider: type a value, then press Enter or click elsewhere. Escape cancels,
   Tab goes to the next box. A comma works as decimal point. The value is kept within the slider's range.
-- **Default button**: puts that setting back to its default value. Hover it to see the value.
+- **Default button**: puts that setting back to its default value. Hover it to see the value. The setting then follows the game's Graphics menu again.
 - **Gold mark** on the left: you changed this setting.
 - **Game menu**: when a game menu also sets this value, the help of the label names it. That menu does not
   read the value back, so it may show another level.
@@ -121,7 +121,7 @@ In **By place** mode, the tint, sky, vignette and grain change on their own, to 
 The My filters tab lets you create as many filters of your own as you want. The open filter shows on the world only as a preview; the filter that applies is chosen in the Ambiance tab. **New** adds one and opens it, **Delete** removes the open one: the Ambiance tab filter and the rules that used it go back to no filter. One filter always remains.
 
 - **Filter**: picks the filter that the lines below set. **Name**: give it a name (Enter to confirm).
-- **Color tint**: click a thumbnail to give the filter that color. **Red**, **Green**, **Blue** (in %): its exact color. **Tint strength**: how strong it is.
+- **Color tint**: click a thumbnail to give the filter that color. **Red**, **Green**, **Blue** (in %): its exact color. **Tint strength**: how strong it is. **Other**, after the thumbnails: any color, picked in the game's color picker.
 - **Vignette** and **Film grain**: those of the filter.
 - **Contrast**, **Brightness**, **Gamma**: image settings the filter gives the game while it is applied; your own values come back afterwards. My settings: nothing changes. Depending on the display mode, they may have no effect.
 - In Simple mode, the tab shows only the color tint and the tint strength.
@@ -211,6 +211,8 @@ Each HDR line has a Default button that puts back the game's value.
 | `/pano redo` | Put back the change you just undid |
 | `/pano reset` | Put every setting and filter back to its default |
 | `/pano status` | Show in the chat the place and time of day detected and the filters applied now (during a fade, the values it goes to) |
+| `/pano diag` | List in the chat each setting: value in the game, client default, changed in Panorama or following the game, refused by the game |
+| `/pano filters` | Turn the filters on the world off or on. Also a key binding (Options > Keybindings) and a right-click on Panorama in the AddOns menu of the minimap |
 | `/pano apply` | Write again the settings changed in Panorama |
 | `/pano restart` | Restart the graphics engine |
 | `/pano minimap` | Show or hide the minimap button |

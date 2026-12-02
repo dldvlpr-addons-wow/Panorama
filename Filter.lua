@@ -222,6 +222,9 @@ local shownMoment   -- moment de la dernière application des filtres
 local shown = {}
 for key, value in pairs(NEUTRAL) do shown[key] = value end
 local fade
+-- Filtres coupés par /pano filters, le raccourci clavier ou le compartiment des addons : rien posé
+-- sur le monde, réglages gardés. Pour la session seulement : le /reload les remet.
+local hidden = false
 
 -- Couleur multipliée à `strength` (0-1) : blanc à 0, couleur pleine à 1.
 local function Blend(color, strength)
@@ -242,6 +245,7 @@ end
 local function RenderValues(filters)
     local values = {}
     for key, value in pairs(NEUTRAL) do values[key] = value end
+    if hidden then return values end
     local base = NS.db.filters
     -- Filtre du joueur choisi : sa couleur, sa vignette et son grain remplacent ceux des filtres
     -- lus, teintes de jour et de nuit comprises.
@@ -374,7 +378,8 @@ end
 -- Valeurs : filtres de base (avec le filtre ouvert dans Mes filtres en aperçu, NS.previewCustomFilter), ou ambiance du contexte (Ambiance.lua) ; filtre du joueur choisi par-dessus.
 -- `smooth` : changement de contexte de l'ambiance ou d'heure, fondu depuis ce qui est à l'écran (lent si
 -- le moment de la journée a changé) ; sinon (réglage du joueur) valeurs posées tout de suite.
-function NS.ApplyFilters(smooth)
+-- `quick` : fondu court même pendant un fondu lent (filtres coupés ou remis par le joueur).
+function NS.ApplyFilters(smooth, quick)
     -- Même moment que les filtres : lieu, réglage d'un lieu ou ambiance changés.
     -- Isolé : une erreur d'écriture d'un réglage du jeu ne bloque pas les filtres.
     if NS.ApplyPlacePreset then
@@ -387,7 +392,8 @@ function NS.ApplyFilters(smooth)
     -- Fondu lent en cours (moment) : son temps restant gardé, un changement de lieu ne l'abrège pas.
     local remaining = fade and fade.seconds - fade.elapsed or 0
     -- Premier passage (shownMoment nil) : pas de fondu lent, rien n'a encore été montré.
-    local fadeSeconds = (shownMoment and moment ~= shownMoment) and MOMENT_FADE_SECONDS
+    local fadeSeconds = quick and FADE_SECONDS
+        or (shownMoment and moment ~= shownMoment) and MOMENT_FADE_SECONDS
         or math.max(FADE_SECONDS, remaining)
     shownMoment = moment
     smooth = smooth and not Same(shown, target)
@@ -415,4 +421,17 @@ function NS.ApplyFilters(smooth)
     end
     -- Ni fondu ni grain : aucun OnUpdate.
     layer:SetScript("OnUpdate", (fade or target.grain > 0 or shown.grain > 0) and OnUpdate or nil)
+end
+
+function NS.FiltersHidden()
+    return hidden
+end
+
+-- Coupe ou remet les filtres posés sur le monde, en fondu. Contraste, luminosité et gamma d'un filtre
+-- du joueur restent : ce sont des réglages du jeu (NS.ApplyPlacePreset), pas un calque.
+function NS.ToggleFilters()
+    hidden = not hidden
+    NS.ApplyFilters(true, true)
+    if NS.RefreshOptions then NS.RefreshOptions() end
+    print(NS.L.PREFIX .. (hidden and NS.L.MSG_FILTERS_HIDDEN or NS.L.MSG_FILTERS_SHOWN))
 end

@@ -1,5 +1,41 @@
 # Changelog
 
+## 1.9.4
+
+### New
+- **Turn the filters off and on**: `/pano filters`, a key binding (Options > Keybindings > Panorama)
+  or a right-click on Panorama in the AddOns menu of the minimap. The filters on the world fade out,
+  and come back the same way. A player filter's contrast, brightness and gamma stay: they are game
+  settings.
+- **AddOns menu of the minimap**: Panorama is listed. Left-click opens the panel, right-click turns
+  the filters off or on.
+- **Frame rate in the footer**: the panel shows your frames per second, read once a second, to see
+  what a setting costs.
+- **Any color for your filters**: in My filters, the Other thumbnail opens the game's color picker.
+  The world shows the color while you pick it; Cancel puts the former color back.
+
+## 1.9.2
+
+### New
+- **`/pano diag`**: lists in the chat each setting with its value in the game, the client's default,
+  and whether you changed it in Panorama (with the value before) or it follows the game. It also
+  says when the place holds a setting, the game refused it, or it waits to be written, and names
+  the settings your client does not have.
+
+### Changed
+- **Default button**: the setting goes back to the value it had in the game before Panorama, and
+  Panorama no longer writes it again at login: the game's Graphics menu manages it again. Undo
+  cancels it. In combat, this happens when combat ends.
+
+### Fixed
+- A setting the game refused to change is tried again 3 times, 2 seconds apart, with the value
+  you asked for. When the game still refuses, one chat line names the settings. Undo, a change in
+  the game's Graphics menu or a place preset cancels the retry.
+- **Reduce spell effects** turned on writes the game's own level (the one it had before you turned
+  it off, else 4 by default), no longer 1: Reset all and Default now give back the game's setting.
+- An on/off setting that was off before you changed it in Panorama (soft shadows, projected
+  textures) no longer forgets that value at /reload: Default and Reset all turn it back off.
+
 ## 1.9.1
 
 ### Changed

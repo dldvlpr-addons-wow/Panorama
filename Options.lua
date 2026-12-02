@@ -20,6 +20,7 @@ local TINT_ROW_HEIGHT = 92
 local TABS_WIDTH = 394       -- rangée d'onglets : 610 - 2 marges de 14 - recherche (180) - 8 d'écart
 local TAB_GAP = 2
 local HELP = 0.82            -- gris de l'aide : infobulles, compteur, ligne note, texte d'aide de la recherche
+local FPS_INTERVAL = 1       -- secondes entre deux relevés des images par seconde du pied
 local DISABLED = 0.5         -- gris d'une ligne désactivée, et de rien d'autre
 
 local panel
@@ -365,6 +366,8 @@ end
 -- Bandeau : look posé sur le monde, puis ce qui l'impose, du plus fort au plus faible.
 -- Rend le texte, puis le texte et l'action du bouton (nil : pas de bouton).
 local function StatusText()
+    -- Filtres coupés (/pano filters, raccourci) : rien sur le monde, la source ne compte plus.
+    if NS.FiltersHidden() then return L.STATUS_FILTERS_HIDDEN end
     local applied = NS.AppliedFilters()
     local base = NS.db.filters
     local look = NS.CustomFilterName(applied.customFilter or 0)
@@ -806,10 +809,16 @@ local function CreateRowBase(setting, height)
     row.reset:GetDisabledTexture():SetAlpha(0.5)
     row.reset:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
     row.reset:SetMotionScriptsWhileDisabled(true)
-    row.reset:SetScript("OnClick", function() row.Change(DefaultValue(setting)) end)
+    -- Réglage du jeu : valeur d'avant Panorama, puis rendu au jeu (NS.ResetSetting). Filtre : son défaut.
+    row.reset:SetScript("OnClick", function()
+        NS.CommitTyping()   -- défini plus bas, appelé au clic
+        if setting.cvar then NS.ResetSetting(setting) else row.Change(DefaultValue(setting)) end
+    end)
     row.reset:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetText(L.OPT_DEFAULT_TIP:format(FormatValue(setting, DefaultValue(setting))), 1, 1, 1)
+        if setting.cvar then GameTooltip:AddLine(L.OPT_DEFAULT_GAME_TIP, HELP, HELP, HELP, true) end
+        GameTooltip:Show()
     end)
     row.reset:SetScript("OnLeave", function() GameTooltip:Hide() end)
     row.HoverWith(row.reset)
@@ -830,7 +839,8 @@ local function Register(row, setting, item, refreshControl, setEnabled, noDefaul
         item.modified = not noDefault and not SameValue(setting, value, DefaultValue(setting))
         if not noDefault then
             row.marker:SetShown(item.modified)
-            row.reset:SetEnabled(item.modified)
+            -- Réglage touché revenu à sa valeur d'origine : Défaut le rend encore au jeu.
+            row.reset:SetEnabled(item.modified or (setting.cvar and NS.db.touched[setting.cvar]) and true or false)
         end
         local available = NS.UnavailableReason(setting) == nil
         row.available = available
@@ -951,7 +961,7 @@ local function CreateTintRow(setting, item)
         local current = Store(setting)
         if not current then return end
         if setting.customColor then
-            -- Vignette déjà choisie, intensité déjà là : rien à écrit.
+            -- Vignette déjà choisie, intensité déjà là : rien à écrire.
             if CustomTint(current) == value and (value == 0 or current.tintStrength ~= 0) then return end
             NS.Checkpoint()
             current.tintRed, current.tintGreen, current.tintBlue = TintColor(value)
@@ -1002,11 +1012,69 @@ local function CreateTintRow(setting, item)
         thumbnails[value] = thumbnail
     end
     -- Couleur d'un filtre du joueur : vignette retrouvée par sa couleur, aucune pour une couleur libre.
+    local picker
     if setting.customColor then
         function row.Current()
             local custom = Store(setting)
             return custom and CustomTint(custom)
         end
+        -- 8e vignette « Autre » : couleur libre choisie dans le sélecteur de couleur du jeu, marquée
+        -- quand aucune teinte ne correspond. Un point d'annulation posé à l'ouverture, retiré si le
+        -- joueur annule (NS.Checkpoint ne garde pas un point sans effet).
+        picker = CreateFrame("Button", nil, row)
+        picker:SetSize(62, 40)
+        picker:SetPoint("LEFT", thumbnails[#NS.tints], "RIGHT", 6, 0)
+        picker.image = picker:CreateTexture(nil, "ARTWORK")
+        picker.image:SetAllPoints()
+        picker.image:SetTexture(MEDIA .. "tint-preview")
+        picker.image:SetTexCoord(0.1125, 0.8875, 0, 1)
+        picker.caption = picker:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+        picker.caption:SetPoint("TOP", picker, "BOTTOM", 0, -3)
+        picker.caption:SetWidth(68)
+        picker.caption:SetWordWrap(false)
+        picker.caption:SetText(L.TINT_OTHER)
+        picker.ShowSelected = CreateBorder(picker, 2, 2, 1, 0.82, 0, 1)
+        local showHover = CreateBorder(picker, 1, 0, 1, 1, 1, 0.6)
+        picker:SetScript("OnEnter", function(self)
+            showHover(true)
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:SetText(L.TINT_OTHER, 1, 1, 1)
+            GameTooltip:AddLine(L.TINT_OTHER_TIP, HELP, HELP, HELP, true)
+            GameTooltip:Show()
+        end)
+        picker:SetScript("OnLeave", function()
+            showHover(false)
+            GameTooltip:Hide()
+        end)
+        picker:SetScript("OnClick", function()
+            local custom = Store(setting)
+            if not custom then return end
+            NS.CommitTyping()
+            NS.Checkpoint()
+            local red0, green0, blue0, strength = custom.tintRed, custom.tintGreen, custom.tintBlue,
+                custom.tintStrength
+            -- Intensité à 0 : remise à son défaut dès que la couleur change, pour qu'elle se voie
+            -- (comme une vignette) ; couleur d'origine (ouverture, Annuler) : intensité d'origine.
+            local function Write(red, green, blue)
+                -- Filtre fermé, supprimé ou remplacé par Annuler pendant que le sélecteur est ouvert :
+                -- l'ancienne table n'est plus celle du monde, rien à écrire.
+                if Store(setting) ~= custom then return end
+                red, green, blue = math.floor(red * 100 + 0.5), math.floor(green * 100 + 0.5),
+                    math.floor(blue * 100 + 0.5)
+                local same = red == red0 and green == green0 and blue == blue0
+                custom.tintRed, custom.tintGreen, custom.tintBlue = red, green, blue
+                custom.tintStrength = (same or strength ~= 0) and strength or StrengthDefault()
+                NS.ApplyFilters()
+                NS.RefreshOptions()
+            end
+            ColorPickerFrame:SetupColorPickerAndShow({
+                r = custom.tintRed / 100, g = custom.tintGreen / 100, b = custom.tintBlue / 100,
+                hasOpacity = false,
+                swatchFunc = function() Write(ColorPickerFrame:GetColorRGB()) end,
+                cancelFunc = function() Write(red0 / 100, green0 / 100, blue0 / 100) end,
+            })
+        end)
+        row.HoverWith(picker)
     end
     Register(row, setting, item, function(stored)
         local current = setting.customColor and row.Current() or stored
@@ -1014,10 +1082,20 @@ local function CreateTintRow(setting, item)
             thumbnail.ShowSelected(value == current)
             thumbnail.caption:SetFontObject(value == current and GameFontNormalSmall or GameFontHighlightSmall)
         end
+        local custom = picker and Store(setting)
+        if custom then
+            picker.image:SetVertexColor(custom.tintRed / 100, custom.tintGreen / 100, custom.tintBlue / 100)
+            picker.ShowSelected(current == nil)
+            picker.caption:SetFontObject(current == nil and GameFontNormalSmall or GameFontHighlightSmall)
+        end
     end, function(enabled)
         for _, thumbnail in pairs(thumbnails) do
             thumbnail:SetEnabled(enabled)
             thumbnail:SetAlpha(enabled and 1 or DISABLED)
+        end
+        if picker then
+            picker:SetEnabled(enabled)
+            picker:SetAlpha(enabled and 1 or DISABLED)
         end
     end, setting.customColor)
 end
@@ -1671,6 +1749,22 @@ local function CreateFooter()
     end)
     restart:SetScript("OnLeave", function() GameTooltip:Hide() end)
     panel.restart = restart
+
+    -- Images par seconde, au centre du pied : l'effet d'un réglage se lit sans quitter la fenêtre.
+    -- Relu une fois par seconde, fenêtre ouverte seulement (OnUpdate ne part pas fenêtre cachée).
+    local fps = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    fps:SetPoint("BOTTOM", panel, "BOTTOM", 0, 18)
+    fps:SetTextColor(HELP, HELP, HELP)
+    local sinceRead = FPS_INTERVAL
+    panel:SetScript("OnUpdate", function(_, elapsed)
+        sinceRead = sinceRead + elapsed
+        if sinceRead < FPS_INTERVAL then return end
+        sinceRead = 0
+        fps:SetText(L.OPT_FPS:format(math.floor(GetFramerate() + 0.5)))
+    end)
+    -- Réouverture : relu à la première image, pas le chiffre de la dernière ouverture. Appelé par
+    -- l'OnShow du panneau (posé après : SetScript retirerait un HookScript posé ici).
+    panel.readFramerateNow = function() sinceRead = FPS_INTERVAL end
 end
 
 -- Lignes de la liste, dans l'ordre des onglets : Image (NS.settings), Ambiance (Jour et nuit, filtre de base,
@@ -1866,6 +1960,7 @@ function NS.BuildOptions()
     -- pour que le filtre, la teinte et les réglages graphiques du lieu soient visibles d'emblée.
     local rulePlaced = false
     panel:SetScript("OnShow", function()
+        panel.readFramerateNow()
         if not rulePlaced then
             rulePlaced = true
             panel.editAmbiance(DetectedRule())   -- rafraîchit déjà le panneau, aperçu compris

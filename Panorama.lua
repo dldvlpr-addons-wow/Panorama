@@ -205,17 +205,41 @@ function NS.Sanitize(setting, value)
     return value
 end
 
+-- Réglage oui/non : « oui » garde la valeur du jeu qui le dit déjà, sinon le niveau qu'il avait avant
+-- le dernier « non », sinon le défaut du client (spellClutter "4"), sinon 1. Écrire 1 remplacerait
+-- le niveau propre au jeu.
+-- shortcut: niveau d'avant le « non » gardé pour la session seulement, à sauvegarder si un joueur le perd au /reload.
+local onLevel = {}
+local function BooleanText(cvar, on)
+    local current = GetCVarValue(cvar) or "0"
+    if not on then
+        if current ~= "" and current ~= "0" then onLevel[cvar] = current end
+        return "0"
+    end
+    for _, raw in ipairs({ current, onLevel[cvar] or "0", GetCVarDefault(cvar) or "0" }) do
+        if raw ~= "" and raw ~= "0" then return raw end
+    end
+    return "1"
+end
+
 -- Une écriture, même à valeur égale, peut recharger le décor ou les shaders (gel à la connexion,
 -- où tous les réglages touchés sont réécrits) : n'écrire que ce qui change.
 -- Rend false si le client refuse l'écriture.
+local function SameCVarValue(current, value)
+    return current == value or (tonumber(current) ~= nil and tonumber(current) == tonumber(value))
+end
 local function WriteIfChanged(name, value)
-    local current = GetCVarValue(name)
-    if current == value or (tonumber(current) ~= nil and tonumber(current) == tonumber(value)) then return true end
-    return SetCVarValue(name, value) ~= false
+    if SameCVarValue(GetCVarValue(name), value) then return true end
+    local written = SetCVarValue(name, value)
+    if written ~= nil then return written end
+    -- nil : précondition non remplie côté client, écriture incertaine. La CVar relue tranche.
+    return SameCVarValue(GetCVarValue(name), value)
 end
 
 -- Réglages à écrire à la sortie du combat, touchés ou non (une annulation rend un réglage au jeu).
 local pending = {}
+-- Défaut cliqué en combat : le réglage est rendu au jeu quand l'écriture différée passe.
+local returnToGame = {}
 local events = CreateFrame("Frame")
 
 -- Réglages du lieu (NS.PlacePreset d'Ambiance.lua, quel que soit le mode d'ambiance) : préréglage
@@ -268,6 +292,79 @@ local function PlaceValue(setting)
     end
 end
 
+-- Écriture d'un réglage refusée hors combat (client occupé, CVar verrouillée un instant) : la valeur
+-- demandée est reprise APPLY_RETRY_SECONDS plus tard, APPLY_RETRIES fois au plus par réglage, puis
+-- les réglages encore refusés sont nommés au joueur. La valeur est gardée ici : NS.Change a déjà
+-- recopié celle du jeu dans NS.db.values (ReadBack), qu'un réessai réussi remplace.
+local APPLY_RETRIES, APPLY_RETRY_SECONDS = 3, 2
+-- [setting] = { value = "…" écrite, wanted = valeur du joueur, base = CVar au refus,
+--             place = valeur du lieu au refus, attempts = n,
+--             states = { { state = état d'historique, wanted = valeur demandée qu'il retient }, … } }
+local applyRefused, applyRetryScheduled = {}, false
+-- Réglage dont la dernière écriture a été refusée, essais épuisés compris (/pano diag).
+local lastRefused = {}
+
+local function ScheduleRetry()
+    if applyRetryScheduled then return end
+    applyRetryScheduled = true
+    C_Timer.After(APPLY_RETRY_SECONDS, function()
+        applyRetryScheduled = false
+        NS.RetryRefused()
+    end)
+end
+
+-- Réessai abandonné : les états d'historique pris pendant l'attente retenaient la valeur demandée ;
+-- ils prennent celle que le jeu garde, pour qu'Annuler ne réécrive pas une valeur refusée.
+local function ForgetWanted(setting, refusal)
+    for _, held in ipairs(refusal.states) do
+        if NS.SameValue(setting, held.state.values[setting.cvar], held.wanted) then
+            held.state.values[setting.cvar] = NS.db.values[setting.cvar]
+        end
+    end
+end
+
+function NS.RetryRefused()
+    -- En combat : rien n'est tenté ni compté, reprise au prochain tour.
+    if InCombatLockdown() then ScheduleRetry() return end
+    local exhausted = {}
+    for setting, refusal in pairs(applyRefused) do
+        local cvar = setting.cvar
+        local place = PlaceValue(setting)
+        local held = place ~= nil
+        if not SameCVarValue(GetCVarValue(cvar), refusal.base) or place ~= refusal.place then
+            -- Changé depuis le refus (menu du jeu, /console, lieu) : la valeur refusée est périmée.
+            applyRefused[setting], lastRefused[cvar] = nil, nil
+            ForgetWanted(setting, refusal)
+            if returnToGame[setting] then NS.ReturnToGame(setting) end
+        else
+            -- Valeur du joueur posée avant l'écriture : le CVAR_UPDATE qui suit n'est pas pris
+            -- pour un changement externe (historique Annuler intact).
+            local previous = NS.db.values[cvar]
+            if not held then NS.db.values[cvar] = refusal.wanted end
+            if WriteIfChanged(cvar, refusal.value) then
+                applyRefused[setting], lastRefused[cvar] = nil, nil
+                local read
+                if not held then read = ReadCVar(setting) end
+                if read ~= nil then NS.db.values[cvar] = NS.Sanitize(setting, read) end
+                if returnToGame[setting] then NS.ReturnToGame(setting) end
+            else
+                if not held then NS.db.values[cvar] = previous end
+                refusal.attempts = refusal.attempts + 1
+                if refusal.attempts >= APPLY_RETRIES then
+                    applyRefused[setting] = nil
+                    ForgetWanted(setting, refusal)
+                    exhausted[#exhausted + 1] = setting.label or cvar
+                    -- Défaut refusé : le réglage suit quand même le jeu, à la valeur qu'il garde.
+                    if returnToGame[setting] then NS.ReturnToGame(setting) end
+                end
+            end
+        end
+    end
+    if next(applyRefused) ~= nil then ScheduleRetry() end
+    if #exhausted > 0 then print(L.PREFIX .. L.MSG_APPLY_REFUSED:format(table.concat(exhausted, ", "))) end
+    if NS.RefreshOptions then NS.RefreshOptions() end
+end
+
 function NS.Apply(setting)
     if not NS.Exists(setting) then return end
     -- Certaines CVars refusent l'écriture en combat : écrites à la sortie du combat.
@@ -279,8 +376,19 @@ function NS.Apply(setting)
     -- Réglage tenu par le lieu : sa valeur reste dans le jeu, celle du joueur attend dans NS.db.values.
     local value = PlaceValue(setting)
     if value == nil then value = NS.db.values[setting.cvar] else placeOverridden[setting.cvar] = nil end
-    if type(value) == "boolean" then value = value and 1 or 0 end
-    WriteIfChanged(setting.cvar, tostring(value))
+    if type(value) == "boolean" then value = BooleanText(setting.cvar, value) end
+    if WriteIfChanged(setting.cvar, tostring(value)) then
+        lastRefused[setting.cvar], applyRefused[setting] = nil, nil
+        return
+    end
+    lastRefused[setting.cvar] = true
+    -- Nouvelle valeur refusée : tous ses essais. Les états qui retenaient la valeur d'avant restent
+    -- suivis : à l'abandon, ils prendront eux aussi la valeur du jeu.
+    local replaced = applyRefused[setting]
+    applyRefused[setting] = { value = tostring(value), wanted = NS.db.values[setting.cvar],
+        base = GetCVarValue(setting.cvar), place = PlaceValue(setting), attempts = 0,
+        states = replaced and replaced.states or {} }
+    ScheduleRetry()
 end
 
 -- Écrit chaque réglage couvert : valeur du lieu, sinon réglage du joueur. Rend false si le client
@@ -299,7 +407,7 @@ local function WritePlaceValues(retry)
             local held = PlaceValue(setting)
             local value = held
             if value == nil then value = NS.db.values[cvar] end
-            if type(value) == "boolean" then value = value and 1 or 0 end
+            if type(value) == "boolean" then value = BooleanText(cvar, value) end
             -- Valeur de base inconnue : CVar laissée telle quelle.
             local accepted = value == nil or WriteIfChanged(cvar, tostring(value))
             if not accepted then written = false end
@@ -452,6 +560,7 @@ end
 -- (détection du matériel, menu Graphismes), gardée comme défaut, même quand le lieu tient le
 -- réglage ou qu'une écriture attend la fin du combat (la CVar ne la porte pas alors).
 function NS.Change(setting, previous)
+    returnToGame[setting] = nil
     if not NS.db.touched[setting.cvar] and previous ~= nil then
         NS.db.origin[setting.cvar] = previous
     end
@@ -502,6 +611,20 @@ local function Snapshot()
     local state = { values = Copy(db.values), touched = Copy(db.touched), origin = Copy(db.origin), filters = Copy(db.filters),
                     ambiance = Copy(db.ambiance), customFilters = Copy(db.customFilters),
                     hwDetect = GetCVarValue("hwDetect") }
+    -- Écriture refusée en attente de réessai : l'historique retient la valeur demandée, pas celle du
+    -- jeu recopiée au refus (ReadBack). Sinon le pas refusé paraît sans effet et Annuler saute au pas d'avant.
+    -- Valeur du jeu changée depuis le refus (menu, /console) : le réessai sera abandonné, elle prime.
+    for setting, refusal in pairs(applyRefused) do
+        if refusal.place == nil and refusal.wanted ~= nil
+                and SameCVarValue(GetCVarValue(setting.cvar), refusal.base) then
+            state.values[setting.cvar] = Copy(refusal.wanted)
+            refusal.states[#refusal.states + 1] = { state = state, wanted = refusal.wanted }
+        end
+    end
+    -- Défaut en attente d'écriture (combat, refus) : l'état le retient rendu au jeu, Rétablir aussi.
+    for setting in pairs(returnToGame) do
+        state.touched[setting.cvar], state.origin[setting.cvar] = nil, nil
+    end
     -- Cache des noms de donjon : ni un choix du joueur ni un pas d'historique.
     state.ambiance.instanceNames = nil
     return state
@@ -555,6 +678,11 @@ local function Restore(state)
     Batch(function()
         for _, setting in ipairs(NS.settings) do
             local cvar = setting.cvar
+            -- Réessai en attente d'une autre valeur que celle de l'état remis : abandonné.
+            local refusal = applyRefused[setting]
+            if refusal and state.values[cvar] ~= nil and not NS.SameValue(setting, state.values[cvar], refusal.wanted) then
+                applyRefused[setting], lastRefused[cvar], returnToGame[setting] = nil, nil, nil
+            end
             if cvar and state.values[cvar] ~= nil and NS.Exists(setting)
                     and (not NS.SameValue(setting, state.values[cvar], NS.db.values[cvar])
                          or state.touched[cvar] ~= NS.db.touched[cvar]) then
@@ -568,6 +696,10 @@ local function Restore(state)
     -- Reset all annulé : la détection du matériel demandée pour le prochain lancement est retirée.
     if state.hwDetect ~= nil and GetCVarValue("hwDetect") ~= state.hwDetect then
         pcall(SetCVarValue, "hwDetect", state.hwDetect)
+        -- Relue plutôt que le retour : nil (précondition) ne dit pas si l'écriture a eu lieu.
+        if GetCVarValue("hwDetect") ~= state.hwDetect then
+            print(L.PREFIX .. (state.hwDetect == "1" and L.MSG_REDETECT_REFUSED or L.MSG_REDETECT_KEPT))
+        end
     end
     local instanceNames = NS.db.ambiance.instanceNames
     NS.db.filters, NS.db.ambiance, NS.db.customFilters = state.filters, state.ambiance, state.customFilters
@@ -673,7 +805,8 @@ function NS.ResetAll()
     local redetect = false
     if withoutOrigin and GetCVarValue("hwDetect") ~= nil then
         local ok, written = pcall(SetCVarValue, "hwDetect", "1")
-        redetect = ok and written ~= false
+        -- nil : précondition non remplie, écriture incertaine. La CVar relue tranche.
+        redetect = ok and (written == true or written == nil and GetCVarValue("hwDetect") == "1")
     end
     if redetect then
         print(L.PREFIX .. L.MSG_RESET_REDETECT)
@@ -684,6 +817,68 @@ function NS.ResetAll()
         print(L.PREFIX .. L.MSG_RESET_DONE .. restartNote)
     end
     ReportAdjustedCount()
+end
+
+-- Bouton Défaut d'une ligne : même règle que Reset all pour un seul réglage. Valeur d'avant le
+-- premier changement dans Panorama, puis réglage rendu au jeu (plus réécrit à la connexion, suit
+-- de nouveau le menu Graphismes). Annulable.
+function NS.ResetSetting(setting)
+    NS.Checkpoint()
+    SetValue(setting, NS.GameDefault(setting))
+    -- En combat ou refusé, l'écriture attend : le réglage reste à Panorama (réécrit à la connexion
+    -- si le jeu se ferme d'ici là), rendu au jeu quand l'écriture passe. Annuler ou Rétablir pendant
+    -- l'attente remet un état qui le retient déjà rendu au jeu : plus réécrit à la connexion.
+    if InCombatLockdown() or applyRefused[setting] then
+        returnToGame[setting] = true
+        if NS.RefreshOptions then NS.RefreshOptions() end
+        return
+    end
+    NS.ReturnToGame(setting)
+end
+
+-- Réglage rendu au jeu : Panorama ne le réécrit plus à la connexion.
+function NS.ReturnToGame(setting)
+    returnToGame[setting] = nil
+    NS.db.touched[setting.cvar] = nil
+    NS.db.origin[setting.cvar] = nil
+    if NS.RefreshOptions then NS.RefreshOptions() end
+end
+
+-- Diagnostic (/pano diag) : par réglage présent sur le client, valeur du jeu, défaut du client
+-- (GetCVarDefault), changé dans Panorama (avec la valeur d'avant) ou suivi du jeu, tenu par le
+-- lieu, refusé par le jeu à la dernière écriture.
+local function DiagValue(value)
+    if type(value) == "boolean" then return value and "1" or "0" end
+    -- Défauts bruts du client (« 1.000000 ») : écrits comme les autres nombres.
+    return value == nil and "?" or tostring(tonumber(value) or value)
+end
+
+function NS.PrintDiagnostic()
+    local present, touched, missing = 0, 0, {}
+    for _, setting in ipairs(NS.settings) do
+        if setting.cvar and NS.Exists(setting) then
+            present = present + 1
+            if NS.db.touched[setting.cvar] then touched = touched + 1 end
+        elseif setting.cvar then
+            missing[#missing + 1] = setting.cvar
+        end
+    end
+    print(L.PREFIX .. L.DIAG_HEADER:format(present, touched))
+    for _, setting in ipairs(NS.settings) do
+        if setting.cvar and NS.Exists(setting) then
+            local cvar = setting.cvar
+            -- Origine notée seulement depuis 1.9.1 : sans elle, le dire plutôt qu'un « ? ».
+            local origin = NS.db.origin[cvar]
+            local state = not NS.db.touched[cvar] and L.DIAG_FOLLOWS
+                or origin == nil and L.DIAG_TOUCHED_UNKNOWN or L.DIAG_TOUCHED:format(DiagValue(origin))
+            if PlaceValue(setting) ~= nil and not placeOverridden[cvar] then state = state .. ", " .. L.DIAG_HELD end
+            if lastRefused[cvar] or placeRefused[cvar] then state = state .. ", " .. L.DIAG_REFUSED end
+            if applyRefused[setting] or pending[setting] then state = state .. ", " .. L.DIAG_PENDING end
+            print(L.DIAG_LINE:format(setting.label or cvar, cvar, DiagValue(GetCVarValue(cvar)),
+                DiagValue(GetCVarDefault(cvar)), state))
+        end
+    end
+    if #missing > 0 then print(L.PREFIX .. L.DIAG_MISSING:format(table.concat(missing, ", "))) end
 end
 
 function NS.RestartGraphics()
@@ -799,7 +994,8 @@ events:SetScript("OnEvent", function(self, event, arg1)
                     -- Type seul vérifié : une origine hors `choices` (ombres 512) reste celle du jeu.
                     local valid = type(origin) == type(setting.default)
                         and (type(origin) ~= "number" or origin == origin and math.abs(origin) ~= math.huge)
-                    db.origin[setting.cvar] = db.touched[setting.cvar] and valid and origin or nil
+                    -- Pas de `and origin or nil` : une origine « non » (false) serait perdue.
+                    if not (db.touched[setting.cvar] and valid) then db.origin[setting.cvar] = nil end
                 end
                 if migrate and not setting.advanced and value ~= nil and NS.Exists(setting) then
                     local saved, game = NS.Sanitize(setting, value), NS.Sanitize(setting, ReadCVar(setting))
@@ -833,6 +1029,8 @@ events:SetScript("OnEvent", function(self, event, arg1)
         NS.db = db
         if NS.LoadFilters then filtersReset = filtersReset + NS.LoadFilters(db) end
         if NS.LoadAmbiance then filtersReset = filtersReset + NS.LoadAmbiance(db) end
+        -- Libellés du raccourci posés d'abord : une erreur dans la fenêtre ne les laisse pas vides.
+        if NS.LabelBindings then NS.LabelBindings() end
         if NS.BuildOptions then NS.BuildOptions() end
         if NS.BuildMinimapButton then NS.BuildMinimapButton() end
     elseif event == "PLAYER_LOGIN" then
@@ -879,7 +1077,10 @@ events:SetScript("OnEvent", function(self, event, arg1)
         self:UnregisterEvent("PLAYER_REGEN_ENABLED")
         local settings = pending
         pending = {}
-        for setting in pairs(settings) do NS.Apply(setting) end
+        for setting in pairs(settings) do
+            NS.Apply(setting)
+            if returnToGame[setting] and not applyRefused[setting] then NS.ReturnToGame(setting) end
+        end
         local readBack = readBackAfterCombat
         readBackAfterCombat = {}
         adjustedCount = 0
@@ -967,6 +1168,10 @@ SlashCmdList.PANORAMA = function(message)
         NS.ResetAll()
     elseif command == "status" then
         NS.PrintStatus()
+    elseif command == "diag" then
+        NS.PrintDiagnostic()
+    elseif command == "filters" then
+        NS.ToggleFilters()
     elseif command == "minimap" then
         NS.db.minimap.show = not NS.db.minimap.show
         if NS.UpdateMinimapButton then NS.UpdateMinimapButton() end

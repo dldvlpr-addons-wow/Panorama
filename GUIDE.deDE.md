@@ -27,7 +27,7 @@ Der Minimap-Button:
 | Reiter | **Bild** (Grafikqualität), **HDR**, **Stimmung** (Aussehen der Welt), **Meine Filter**. Der geöffnete Reiter wird gespeichert. |
 | Suchfeld (rechts neben den Reitern) | Gib ein Wort ein, um die passenden Einstellungen aller Reiter aufzulisten. Leere es, um zurückzukehren. |
 | Voreinstellungen (Reiter Bild) | Niedrig, Mittel, Hoch, Extra. Die Voreinstellung, die zu deinen Einstellungen passt, ist hervorgehoben. |
-| Fußzeile | **Rückgängig** macht deine letzte Änderung rückgängig: Regler, Feld, Voreinstellung, Filter, Stimmung oder Alles zurücksetzen. **Wiederholen** stellt sie wieder her. Die letzten 20 Änderungen bleiben bis `/reload` erhalten. **Neu starten** startet die Grafik-Engine neu. |
+| Fußzeile | **Rückgängig** macht deine letzte Änderung rückgängig: Regler, Feld, Voreinstellung, Filter, Stimmung oder Alles zurücksetzen. **Wiederholen** stellt sie wieder her. Die letzten 20 Änderungen bleiben bis `/reload` erhalten. **Neu starten** startet die Grafik-Engine neu. In der Mitte steht die Bildrate (FPS). |
 
 Klicke im Modus Erweitert auf einen Abschnittstitel, um ihn ein- oder auszuklappen. Der Abschnitt **Experten (nur Konsole)** ist
 zunächst eingeklappt. Ein Abschnittstitel zeigt, wie viele seiner Einstellungen du geändert hast.
@@ -39,7 +39,7 @@ zunächst eingeklappt. Ein Abschnittstitel zeigt, wie viele seiner Einstellungen
   Escape bricht ab, Tab springt zum nächsten Feld. Ein Komma funktioniert als Dezimaltrennzeichen.
   Der Wert bleibt im Bereich des Reglers.
 - **Standard-Button**: setzt diese Einstellung auf ihren Standardwert zurück. Fahre mit der Maus darüber,
-  um den Wert zu sehen.
+  um den Wert zu sehen. Die Einstellung folgt danach wieder dem Grafikmenü des Spiels.
 - **Goldene Markierung** links: Du hast diese Einstellung geändert.
 - **Spielmenü**: Wenn ein Spielmenü diesen Wert ebenfalls setzt, nennt die Hilfe der Beschriftung es. Dieses Menü
   liest den Wert nicht zurück, es kann also eine andere Stufe zeigen.
@@ -122,7 +122,7 @@ Im Modus **Nach Ort** ändern sich Tönung, Himmel, Vignette und Körnung von se
 Im Reiter Meine Filter kannst du beliebig viele eigene Filter erstellen. Der geöffnete Filter wird auf der Welt nur als Vorschau gezeigt; der angewendete wird im Tab Stimmung gewählt. **Neu** fügt einen hinzu und öffnet ihn, **Löschen** entfernt den geöffneten: der Filter des Reiters Stimmung und die Regeln, die ihn nutzten, wechseln zu keinem Filter. Ein Filter bleibt immer erhalten.
 
 - **Filter**: wählt den Filter, den die Zeilen darunter einstellen. **Name**: gib ihm einen Namen (Enter zum Bestätigen).
-- **Farbton**: Klicke auf eine Vorschau, um dem Filter diese Farbe zu geben. **Rot**, **Grün**, **Blau** (in %): seine genaue Farbe. **Farbtonstärke**: seine Stärke.
+- **Farbton**: Klicke auf eine Vorschau, um dem Filter diese Farbe zu geben. **Rot**, **Grün**, **Blau** (in %): seine genaue Farbe. **Farbtonstärke**: seine Stärke. **Andere**, nach den Vorschauen: eine beliebige Farbe aus der Farbauswahl des Spiels.
 - **Vignette** und **Filmkorn**: die des Filters.
 - **Kontrast**, **Helligkeit**, **Gamma**: Bildeinstellungen, die der Filter dem Spiel gibt, solange er angewendet wird; deine eigenen Werte kehren danach zurück. Meine Einstellungen: nichts ändert sich. Je nach Anzeigemodus können sie wirkungslos bleiben.
 - Im Modus Einfach zeigt der Reiter nur den Farbton und die Farbtonstärke.
@@ -216,6 +216,8 @@ Jede HDR-Zeile hat einen Standard-Button, der den Wert des Spiels wiederherstell
 | `/pano redo` | Die gerade rückgängig gemachte Änderung wiederherstellen |
 | `/pano reset` | Jede Einstellung und jeden Filter auf Standard zurücksetzen |
 | `/pano status` | Zeigt im Chat den erkannten Ort, die Tageszeit und die gerade angewendeten Filter (während einer Überblendung die Zielwerte) |
+| `/pano diag` | Listet im Chat jede Einstellung: Wert im Spiel, Standard des Clients, in Panorama geändert oder dem Spiel folgend, vom Spiel abgelehnt |
+| `/pano filters` | Schaltet die Filter auf der Welt aus oder ein. Auch per Tastenbelegung (Optionen > Tastenbelegung) und Rechtsklick auf Panorama im AddOns-Menü der Minikarte |
 | `/pano apply` | In Panorama geänderte Einstellungen erneut schreiben |
 | `/pano restart` | Die Grafik-Engine neu starten |
 | `/pano minimap` | Den Minimap-Button zeigen oder verstecken |

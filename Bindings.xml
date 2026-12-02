@@ -1,0 +1,7 @@
+<Bindings>
+	<!-- Chargé par le client par son nom, sans ligne dans le .toc. Libellés : BINDING_HEADER_PANORAMA
+	     et BINDING_NAME_PANORAMA_TOGGLE_FILTERS, posés par NS.LabelBindings (Minimap.lua) dans la langue choisie. -->
+	<Binding name="PANORAMA_TOGGLE_FILTERS" header="PANORAMA">
+		SlashCmdList.PANORAMA("filters")
+	</Binding>
+</Bindings>

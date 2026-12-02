@@ -27,7 +27,7 @@ Le bouton de la minimap :
 | Onglets | **Image** (qualité graphique), **HDR**, **Ambiance** (look du monde), **Mes filtres**. L'onglet ouvert est mémorisé. |
 | Champ de recherche (à droite des onglets) | Tapez un mot pour lister les réglages correspondants de tous les onglets. Videz-le pour revenir. |
 | Préréglages (onglet Image) | Bas, Moyen, Élevé, Extra. Le préréglage qui correspond à vos réglages est mis en évidence. |
-| Pied de fenêtre | **Annuler** défait votre dernière modification : curseur, champ, préréglage, filtre, ambiance ou Tout réinitialiser. **Rétablir** la remet. Les 20 dernières modifications sont conservées jusqu'à `/reload`. **Redémarrer** redémarre le moteur graphique. |
+| Pied de fenêtre | **Annuler** défait votre dernière modification : curseur, champ, préréglage, filtre, ambiance ou Tout réinitialiser. **Rétablir** la remet. Les 20 dernières modifications sont conservées jusqu'à `/reload`. **Redémarrer** redémarre le moteur graphique. Au centre, les images par seconde (IPS). |
 
 En mode Avancé, cliquez sur un titre de section pour la replier ou la déplier. La section **Experts (console seulement)**
 est repliée au départ. Un titre de section indique combien de ses réglages vous avez modifiés.
@@ -37,7 +37,7 @@ est repliée au départ. Un titre de section indique combien de ses réglages vo
 - **Curseur** : la valeur est écrite quand vous relâchez le bouton de la souris, pas pendant que vous faites glisser.
 - **Champ de valeur** à côté du curseur : tapez une valeur, puis appuyez sur Entrée ou cliquez ailleurs. Échap annule,
   Tab passe au champ suivant. La virgule fonctionne comme séparateur décimal. La valeur reste dans la plage du curseur.
-- **Bouton Défaut** : remet ce réglage à sa valeur par défaut. Survolez-le pour voir la valeur.
+- **Bouton Défaut** : remet ce réglage à sa valeur par défaut. Survolez-le pour voir la valeur. Le réglage suit ensuite de nouveau le menu Graphismes du jeu.
 - **Marque dorée** à gauche : vous avez modifié ce réglage.
 - **Menu du jeu** : quand un menu du jeu définit aussi cette valeur, l'aide du libellé le nomme. Ce menu
   ne relit pas la valeur, il peut donc afficher un autre niveau.
@@ -120,7 +120,7 @@ En mode **Selon le lieu**, la teinte, le ciel, la vignette et le grain changent 
 L'onglet Mes filtres sert à créer autant de filtres à vous que vous voulez. Le filtre ouvert n'est montré sur le monde qu'en aperçu ; celui qui s'applique se choisit dans l'onglet Ambiance. **Nouveau** en ajoute un et l'ouvre, **Supprimer** retire le filtre ouvert : le filtre de l'onglet Ambiance et les règles qui l'utilisaient repassent sans filtre. Il reste toujours un filtre.
 
 - **Filtre** : choisit le filtre que règlent les lignes en dessous. **Nom** : donnez-lui un nom (Entrée pour valider).
-- **Teinte** : cliquez sur une vignette pour donner cette couleur au filtre. **Rouge**, **Vert**, **Bleu** (en %) : sa couleur exacte. **Intensité de la teinte** : sa force.
+- **Teinte** : cliquez sur une vignette pour donner cette couleur au filtre. **Rouge**, **Vert**, **Bleu** (en %) : sa couleur exacte. **Intensité de la teinte** : sa force. **Autre**, après les vignettes : n'importe quelle couleur, choisie dans le sélecteur de couleur du jeu.
 - **Vignettage** et **Grain** : ceux du filtre.
 - **Contraste**, **Luminosité**, **Gamma** : réglages d'image que le filtre donne au jeu tant qu'il est appliqué ; vos propres valeurs reviennent ensuite. Mes réglages : rien ne change. Selon le mode d'affichage, ils peuvent rester sans effet.
 - En mode Simple, l'onglet ne montre que la teinte et l'intensité de la teinte.
@@ -210,6 +210,8 @@ Chaque ligne HDR a un bouton Défaut qui remet la valeur du jeu.
 | `/pano redo` | Rétablit la modification que vous venez d'annuler |
 | `/pano reset` | Remet chaque réglage et chaque filtre par défaut |
 | `/pano status` | Affiche dans le chat le lieu et le moment détectés et les filtres appliqués à l'instant (pendant un fondu, les valeurs visées) |
+| `/pano diag` | Liste dans le chat chaque réglage : valeur du jeu, défaut du client, changé dans Panorama ou suivi du jeu, refusé par le jeu |
+| `/pano filters` | Coupe ou remet les filtres posés sur le monde. Aussi un raccourci (Options > Raccourcis) et un clic droit sur Panorama dans le menu AddOns de la minicarte |
 | `/pano apply` | Réécrit les réglages modifiés dans Panorama |
 | `/pano restart` | Redémarre le moteur graphique |
 | `/pano minimap` | Affiche ou masque le bouton de la minimap |

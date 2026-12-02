@@ -27,7 +27,7 @@ Il pulsante della minimappa:
 | Schede | **Immagine** (qualità grafica), **HDR**, **Atmosfera** (aspetto del mondo), **Miei filtri**. La scheda aperta viene ricordata. |
 | Casella di ricerca (a destra delle schede) | Digita una parola per elencare le impostazioni corrispondenti di tutte le schede. Cancellala per tornare indietro. |
 | Preset (scheda Immagine) | Bassa, Media, Alta, Extra. Il preset che corrisponde alle tue impostazioni è evidenziato. |
-| Piè di pagina | **Annulla** cancella la tua ultima modifica: cursore, casella, preset, filtro, atmosfera o Ripristina tutto. **Ripeti** la rimette. Le ultime 20 modifiche restano fino a `/reload`. **Riavvia** riavvia il motore grafico. |
+| Piè di pagina | **Annulla** cancella la tua ultima modifica: cursore, casella, preset, filtro, atmosfera o Ripristina tutto. **Ripeti** la rimette. Le ultime 20 modifiche restano fino a `/reload`. **Riavvia** riavvia il motore grafico. Al centro, le immagini al secondo (FPS). |
 
 In modalità Avanzato, fai clic sul titolo di una sezione per comprimerla o espanderla. La sezione **Esperti (solo console)** parte compressa. Il titolo di una sezione indica quante delle sue impostazioni hai cambiato.
 
@@ -38,7 +38,7 @@ In modalità Avanzato, fai clic sul titolo di una sezione per comprimerla o espa
   Escape annulla, Tab passa alla casella successiva. La virgola funziona come separatore decimale.
   Il valore resta nell'intervallo del cursore.
 - **Pulsante Predefinito**: riporta quell'impostazione al suo valore predefinito. Passaci sopra con il
-  mouse per vedere il valore.
+  mouse per vedere il valore. L'impostazione torna poi a seguire il menu Grafica del gioco.
 - **Segno dorato** a sinistra: hai cambiato questa impostazione.
 - **Menu del gioco**: quando anche un menu del gioco imposta questo valore, la guida dell'etichetta lo
   nomina. Quel menu non rilegge il valore, quindi può mostrare un altro livello.
@@ -120,7 +120,7 @@ Nella modalità **In base al luogo**, tinta, cielo, vignettatura e grana cambian
 La scheda Miei filtri ti permette di creare tutti i filtri tuoi che vuoi. Il filtro aperto è mostrato sul mondo solo in anteprima; quello applicato si sceglie nella scheda Atmosfera. **Nuovo** ne aggiunge uno e lo apre, **Elimina** toglie quello aperto: il filtro della scheda Atmosfera e le regole che lo usavano tornano a nessun filtro. Resta sempre un filtro.
 
 - **Filtro**: sceglie il filtro che le righe sotto regolano. **Nome**: dagli un nome (Invio per confermare).
-- **Tinta**: fai clic su un'anteprima per dare al filtro quel colore. **Rosso**, **Verde**, **Blu** (in %): il suo colore esatto. **Intensità della tinta**: la sua forza.
+- **Tinta**: fai clic su un'anteprima per dare al filtro quel colore. **Rosso**, **Verde**, **Blu** (in %): il suo colore esatto. **Intensità della tinta**: la sua forza. **Altro**, dopo le anteprime: qualsiasi colore, scelto nel selettore di colore del gioco.
 - **Vignettatura** e **Grana**: quelle del filtro.
 - **Contrasto**, **Luminosità**, **Gamma**: impostazioni dell'immagine che il filtro dà al gioco finché è applicato; poi tornano i tuoi valori. Le mie impostazioni: non cambia nulla. A seconda della modalità di visualizzazione possono restare senza effetto.
 - In modalità Semplice, la scheda mostra solo la tinta e l'intensità della tinta.
@@ -213,6 +213,8 @@ Ogni riga HDR ha un pulsante Predefinito che ripristina il valore del gioco.
 | `/pano redo` | Rimette la modifica appena annullata |
 | `/pano reset` | Riporta ogni impostazione e ogni filtro al valore predefinito |
 | `/pano status` | Mostra nella chat il luogo e il momento rilevati e i filtri applicati ora (durante una dissolvenza, i valori di arrivo) |
+| `/pano diag` | Elenca nella chat ogni impostazione: valore nel gioco, predefinito del client, cambiata in Panorama o che segue il gioco, rifiutata dal gioco |
+| `/pano filters` | Toglie o rimette i filtri sul mondo. Anche con un tasto (Opzioni > Assegnazione tasti) e con clic destro su Panorama nel menu AddOn della minimappa |
 | `/pano apply` | Scrive di nuovo le impostazioni cambiate in Panorama |
 | `/pano restart` | Riavvia il motore grafico |
 | `/pano minimap` | Mostra o nasconde il pulsante della minimappa |

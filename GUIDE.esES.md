@@ -27,7 +27,7 @@ El botón del minimapa:
 | Pestañas | **Imagen** (calidad gráfica), **HDR**, **Ambiente** (aspecto del mundo), **Mis filtros**. Se recuerda la pestaña abierta. |
 | Cuadro de búsqueda (a la derecha de las pestañas) | Escribe una palabra para listar los ajustes que coinciden de todas las pestañas. Bórrala para volver. |
 | Preajustes (pestaña Imagen) | Bajo, Medio, Alto, Extra. Se resalta el preajuste que coincide con tus ajustes. |
-| Pie | **Deshacer** anula tu último cambio: control deslizante, casilla, preajuste, filtro, ambiente o Restablecer todo. **Rehacer** lo recupera. Los últimos 20 cambios se conservan hasta `/reload`. **Reiniciar** reinicia el motor gráfico. |
+| Pie | **Deshacer** anula tu último cambio: control deslizante, casilla, preajuste, filtro, ambiente o Restablecer todo. **Rehacer** lo recupera. Los últimos 20 cambios se conservan hasta `/reload`. **Reiniciar** reinicia el motor gráfico. En el centro se ven las imágenes por segundo (FPS). |
 
 En el modo Avanzado, haz clic en el título de una sección para plegarla o desplegarla. La sección **Expertos (solo consola)** empieza
 plegada. El título de una sección indica cuántos de sus ajustes has cambiado.
@@ -39,7 +39,7 @@ plegada. El título de una sección indica cuántos de sus ajustes has cambiado.
   Escape cancela, Tab pasa al cuadro siguiente. La coma sirve como separador decimal. El valor se mantiene
   dentro del rango del control deslizante.
 - **Botón Predeterminado**: devuelve ese ajuste a su valor predeterminado. Pasa el ratón por encima para
-  ver el valor.
+  ver el valor. El ajuste vuelve entonces a seguir el menú Gráficos del juego.
 - **Marca dorada** a la izquierda: has cambiado este ajuste.
 - **Menú del juego**: cuando un menú del juego también establece este valor, la ayuda de la etiqueta lo nombra. Ese menú
   no vuelve a leer el valor, así que puede mostrar otro nivel.
@@ -122,7 +122,7 @@ En el modo **Según el lugar**, el tinte, el cielo, la viñeta y el grano cambia
 La pestaña Mis filtros sirve para crear tantos filtros propios como quieras. El filtro abierto solo se muestra en el mundo en vista previa; el que se aplica se elige en la pestaña Ambiente. **Nuevo** añade uno y lo abre, **Eliminar** quita el filtro abierto: el filtro de la pestaña Ambiente y las reglas que lo usaban vuelven a no tener filtro. Siempre queda un filtro.
 
 - **Filtro**: elige el filtro que ajustan las líneas de abajo. **Nombre**: ponle un nombre (Intro para confirmar).
-- **Tono**: haz clic en una miniatura para dar ese color al filtro. **Rojo**, **Verde**, **Azul** (en %): su color exacto. **Intensidad del tono**: su fuerza.
+- **Tono**: haz clic en una miniatura para dar ese color al filtro. **Rojo**, **Verde**, **Azul** (en %): su color exacto. **Intensidad del tono**: su fuerza. **Otro**, tras las miniaturas: cualquier color, elegido en el selector de color del juego.
 - **Viñeta** y **Grano**: los del filtro.
 - **Contraste**, **Brillo**, **Gamma**: ajustes de imagen que el filtro da al juego mientras está aplicado; después vuelven tus propios valores. Mis ajustes: no cambia nada. Según el modo de pantalla, pueden no tener efecto.
 - En el modo Simple, la pestaña solo muestra el tono y la intensidad del tono.
@@ -215,6 +215,8 @@ Cada línea de HDR tiene un botón Predeterminado que restaura el valor del jueg
 | `/pano redo` | Rehacer el cambio que acabas de deshacer |
 | `/pano reset` | Devolver cada ajuste y cada filtro a su valor por defecto |
 | `/pano status` | Muestra en el chat el lugar y el momento detectados y los filtros aplicados ahora (durante un fundido, los valores de destino) |
+| `/pano diag` | Muestra en el chat cada ajuste: valor en el juego, valor por defecto del cliente, cambiado en Panorama o siguiendo al juego, rechazado por el juego |
+| `/pano filters` | Quita o vuelve a poner los filtros sobre el mundo. También con un atajo (Opciones > Atajos) y con clic derecho en Panorama en el menú de accesorios del minimapa |
 | `/pano apply` | Escribir de nuevo los ajustes cambiados en Panorama |
 | `/pano restart` | Reiniciar el motor gráfico |
 | `/pano minimap` | Mostrar u ocultar el botón del minimapa |

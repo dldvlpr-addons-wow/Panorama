@@ -37,14 +37,15 @@ Guide button in the panel opens the same guide in the game.
 - **Default button on every line**: it puts that setting back to the value it had in the game
   before you first changed it in Panorama. Settings changed before version 1.9.1 go back to the
   game's own default. For those, Reset all… in the Options menu asks the game to detect your
-  computer again: restart the game and it sets the graphics settings for your computer.
+  computer again: restart the game and it sets the graphics settings for your computer. The
+  setting then follows the game's Graphics menu again: Panorama no longer writes it at login.
 - **Black bars filter**: top and bottom black bars, from 0 to 20 % of the screen each, for a
   cinematic look. They change no CVar.
 - **Vignette, film grain and tint filters**: darkened screen edges, animated film grain, and a
   sepia, warm, cold, night, emerald or dusk tint, with its
   own strength. They change no CVar.
 - **My filters** (its own tab): build as many filters of your own as you want, each with a name, a color set
-  with Red, Green and Blue sliders, a tint strength, a vignette, a film grain, a contrast, a
+  with Red, Green and Blue sliders or the game's color picker (Other thumbnail), a tint strength, a vignette, a film grain, a contrast, a
   brightness and a gamma. You see the filter on the game while you set it. Use it everywhere from
   the Filter line of the Ambiance tab, or for a place or a zone in By place mode.
 - **Ambiance modes** (Mode menu of the Ambiance tab): **Fixed** (default) applies the same filter
@@ -93,6 +94,8 @@ Guide button in the panel opens the same guide in the game.
 | `/pano redo` | Put back the change you just undid |
 | `/pano reset` | Put every setting and filter back to its default |
 | `/pano status` | Show in the chat the place and time of day detected and the filters applied now (during a fade, the values it goes to) |
+| `/pano diag` | List in the chat each setting: value in the game, client default, changed in Panorama or following the game, refused by the game |
+| `/pano filters` | Turn the filters on the world off or on. Also a key binding (Options > Keybindings > Panorama) and a right-click on Panorama in the AddOns menu of the minimap |
 | `/pano minimap` | Show or hide the minimap button |
 | `/pano blackbars 10` | Black bars at 10% of the screen height (0 to 20). `off` removes them |
 | `/pano grain 10` | Film grain at 10 (0 to 100). `off` removes it |
