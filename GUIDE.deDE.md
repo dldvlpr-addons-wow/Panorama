@@ -67,7 +67,7 @@ stellt die Einstellungen von vor der Voreinstellung wieder her.
 
 Das Menü **Meine Voreinstellungen** am Ende der Voreinstellungsreihe enthält deine eigenen Voreinstellungen.
 
-- **Aktuelle Einstellungen speichern…** fragt nach einem Namen und speichert die Grafikqualität, die du jetzt hast: dieselben Einstellungen wie Niedrig bis Extra. Ein Name, den schon eine deiner Voreinstellungen trägt, ersetzt sie.
+- **Aktuelle Einstellungen speichern…** fragt nach einem Namen und speichert deine Einstellungen: alle des Reiters Bild, außer denen, die einen Neustart brauchen. Ein Name, den schon eine deiner Voreinstellungen trägt, ersetzt sie.
 - Wähle eine Voreinstellung im Menü, um sie anzuwenden, oder gib `/pano` und ihren Namen ein.
 - Ein Ort oder eine Zone des Reiters Stimmung kann eine deiner Voreinstellungen anwenden, wie Niedrig bis Extra.
 - **Löschen** entfernt eine Voreinstellung. Die Orte, die sie verwendet haben, kehren zu deinen Einstellungen zurück.
@@ -202,9 +202,6 @@ etwa 600, DisplayHDR 1000 etwa 1000.
   keine Wirkung.
 
 Wenn sich das Bild nicht ändert, klicke in der Fußzeile auf **Neu starten**.
-
-**Farbgenauigkeit** (Erweitert) legt die Genauigkeit des gerenderten Bildes fest: 8, 10, 16 oder 32 Bit.
-16 Bit ist der Wert des Spiels. Sie gilt nach **Neu starten**. Sieht das Bild falsch aus, stelle wieder 16 Bit ein.
 
 ### HDR-Fehlerbehebung
 

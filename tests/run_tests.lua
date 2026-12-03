@@ -1542,6 +1542,36 @@ assert(PanoramaDB.ambiance.contexts.temperate.preset == 0 and cvars.farclip == "
     "preset du lieu supprimé : réglages du joueur rendus")
 print = realPrint
 
+-- Preset du joueur : tout l'onglet Image (Experts compris), pas les réglages à redémarrage ni le HDR.
+-- Deux presets qui ne diffèrent que par un réglage hors Bas à Extra restent distincts.
+local nsWide = Load({ schema = 2, values = {} },
+    { terrainLodDist = "200", HDRFactor = "2", gxMultisample = "1", test_cameraOverShoulder = "0",
+      CameraKeepCharacterCentered = "1" })
+FinishLoad()
+CapturePrint()
+nsWide.SaveUserPreset("toto")
+local lod = FindSetting(nsWide.settings, "terrainLodDist")
+PanoramaDB.values.terrainLodDist = 800
+nsWide.Change(lod, 200)
+nsWide.SaveUserPreset("titi")
+local toto, titi = PanoramaDB.userPresets[1].values, PanoramaDB.userPresets[2].values
+assert(toto.terrainLodDist == 200 and titi.terrainLodDist == 800 and toto.HDRFactor == nil and toto.gxMultisample == nil
+    and toto.cameraDistanceMaxZoomFactor ~= nil, "preset du joueur : onglet Image entier, sans HDR ni redémarrage")
+nsWide.ApplyPreset(5)
+assert(cvars.terrainLodDist == "200" and PanoramaDB.values.terrainLodDist == 200, "toto rend son réglage Experts")
+-- Lieu : un réglage hors Bas à Extra porté par le preset du joueur est tenu, puis rendu en sortant.
+PanoramaDB.userPresets[2].values.test_cameraOverShoulder = 2
+nsWide.PresetsChanged()
+PanoramaDB.ambiance.contexts.temperate.preset = 6
+nsWide.UpdateAmbiance()
+assert(cvars.terrainLodDist == "800" and PanoramaDB.values.terrainLodDist == 200 and cvars.test_cameraOverShoulder == "2"
+    and cvars.CameraKeepCharacterCentered == "0", "lieu : réglage Experts et décalage du preset du joueur posés")
+PanoramaDB.ambiance.contexts.temperate.preset = 0
+nsWide.UpdateAmbiance()
+assert(cvars.terrainLodDist == "200" and cvars.test_cameraOverShoulder == "0" and cvars.CameraKeepCharacterCentered == "1",
+    "sortie du lieu : réglages du joueur et centrage rendus")
+print = realPrint
+
 -- Décalage de caméra : CameraKeepCharacterCentered coupée pendant le décalage, rendue à 0.
 local nsCamera = Load({ schema = 2, values = {} }, { test_cameraOverShoulder = "0", CameraKeepCharacterCentered = "1" })
 FinishLoad()

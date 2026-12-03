@@ -113,10 +113,8 @@ NS.settings = {
     { cvar = "HDRFactor", requires = "useHDRPeakBrightness", advanced = true, min = 0, max = 10, step = 0.1, default = 2 },
     { cvar = "useHDRBrightness", advanced = true, default = false },
     { cvar = "HDRBrightness", requires = "useHDRBrightness", advanced = true, min = 80, max = 1000, step = 1, default = 203 },
-    -- Format de l'image rendue, relevé en jeu (1.60.1.70790) : 0 BGRA8Unorm, 1 A2BGR10Unorm,
-    -- 2 RGBA16F (défaut), 3 RGBA32F. Pris en compte au redémarrage graphique.
-    { cvar = "RenderFormat", advanced = true, restart = true, min = 0, max = 3, step = 1, default = 2,
-      names = { [0] = "RENDER_FORMAT_8", "RENDER_FORMAT_10", "RENDER_FORMAT_16", "RENDER_FORMAT_32" } },
+    -- RenderFormat (précision des couleurs, 0-3) écarté : image violette ou blanche sur macOS, à
+    -- toutes les valeurs (relevé en jeu 2026-12-03), non testé sous Windows.
 
     -- Réglables seulement par /console : absentes des menus du jeu (relevé dans Config.wtf et
     -- BlizzardInterfaceCode). `advanced` : défaut du jeu borné au curseur, comme plus haut.
@@ -162,11 +160,26 @@ for _, setting in ipairs(NS.settings) do
     end
 end
 
+-- Onglet de chaque réglage (`pageTab`), celui du titre de section qui le précède.
+do
+    local tab
+    for _, setting in ipairs(NS.settings) do
+        if setting.title then tab = setting.tab elseif setting.cvar then setting.pageTab = tab end
+    end
+end
+
 -- Presets du joueur (PanoramaDB.userPresets = { { name, values = { cvar = valeur } } }) : rangés
 -- dans NS.presets après les presets livrés, avec `values` à la place des `levels` des réglages.
--- Mêmes réglages que les presets livrés (ceux qui portent `levels`). Un réglage absent de `values`
--- (CVar absente à l'enregistrement, réglage ajouté depuis) n'est pas touché par le preset.
+-- Ils gardent tout l'onglet Image, sauf les réglages à redémarrage (InUserPreset). Un réglage absent
+-- de `values` (CVar absente à l'enregistrement, réglage ajouté depuis) n'est pas touché par le preset.
 NS.BUILTIN_PRESETS = #NS.presets
+local function InUserPreset(setting)
+    return setting.cvar ~= nil and setting.pageTab == "image" and not setting.restart
+end
+-- CVars portées par un preset du joueur, depuis le chargement : tenues par le lieu comme les `levels`
+-- (IsPlacePresetSetting). Jamais retirées pendant la session : un preset supprimé alors qu'un lieu
+-- le tient doit encore voir ses réglages rendus au joueur.
+local userPresetCVars = {}
 local USER_PRESET_NAME_BYTES = 96   -- 24 caractères saisis, 4 octets au plus chacun
 local USER_PRESET_MAX = 50
 
@@ -196,6 +209,7 @@ function NS.RebuildPresets(db)
     for index = #NS.presets, NS.BUILTIN_PRESETS + 1, -1 do NS.presets[index] = nil end
     for _, user in ipairs(db.userPresets) do
         NS.presets[#NS.presets + 1] = { label = user.name, values = user.values }
+        for cvar in pairs(user.values) do userPresetCVars[cvar] = true end
     end
     for _, setting in ipairs(NS.placeSettings or {}) do
         if setting.key == "preset" then
@@ -219,7 +233,7 @@ function NS.LoadPresets(db)
             local values = {}
             for cvar, value in pairs(user.values) do
                 local setting = type(cvar) == "string" and settingsByCVar[cvar:lower()]
-                if setting and setting.cvar == cvar and setting.levels and type(value) == type(setting.default)
+                if setting and setting.cvar == cvar and InUserPreset(setting) and type(value) == type(setting.default)
                         and (type(value) ~= "number" or value == value and math.abs(value) ~= math.huge) then
                     values[cvar] = value
                 end
@@ -355,7 +369,7 @@ local placePresetReady = false
 
 -- Pas les réglages à redémarrage : sans effet dans le lieu, ils resteraient au redémarrage suivant.
 local function IsPlacePresetSetting(setting)
-    return (setting.levels ~= nil or setting.place ~= nil) and not setting.restart
+    return (setting.levels ~= nil or setting.place ~= nil or userPresetCVars[setting.cvar] ~= nil) and not setting.restart
 end
 
 -- Valeur imposée par le lieu pour ce réglage ; nil : réglage du joueur. La distance de vue du
@@ -384,7 +398,8 @@ end
 
 local function PlaceValue(setting)
     if setting.cvar == "farclip" and placeViewDistance then return placeViewDistance end
-    if setting.place then return placeImage[setting.place] end
+    -- Image du filtre du joueur appliqué d'abord, puis le preset du lieu (preset du joueur : contraste…).
+    if setting.place and placeImage[setting.place] ~= nil then return placeImage[setting.place] end
     if placePreset and IsPlacePresetSetting(setting) then
         local value = NS.PresetValue(setting, placePreset)
         if value ~= nil then return NS.Sanitize(setting, value) end
@@ -512,6 +527,7 @@ local function WritePlaceValues(retry)
             -- Valeur de base inconnue : CVar laissée telle quelle.
             local accepted = value == nil or WriteIfChanged(cvar, tostring(value))
             if not accepted then written = false end
+            if accepted and value ~= nil then FollowCameraOffset(setting, value) end
             placeHeld[cvar] = held ~= nil and accepted and ReadCVar(setting) or nil
             placeRefused[cvar] = held ~= nil and not accepted or nil
             placeOverridden[cvar] = nil
@@ -858,7 +874,7 @@ function NS.ApplyPreset(index)
     NS.Checkpoint()
     Batch(function()
         for _, setting in ipairs(NS.settings) do
-            local value = setting.levels and NS.PresetValue(setting, index)
+            local value = NS.PresetValue(setting, index)
             if value ~= nil and NS.Exists(setting) then
                 SetValue(setting, NS.Sanitize(setting, value))
             end
@@ -915,7 +931,7 @@ function NS.SaveUserPreset(name)
     end
     local values = {}
     for _, setting in ipairs(NS.settings) do
-        if setting.levels and NS.Exists(setting) then values[setting.cvar] = NS.db.values[setting.cvar] end
+        if InUserPreset(setting) and NS.Exists(setting) then values[setting.cvar] = NS.db.values[setting.cvar] end
     end
     NS.Checkpoint()
     if existing then

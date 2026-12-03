@@ -65,7 +65,7 @@ le préréglage.
 
 Le menu **Mes préréglages**, à la fin de la rangée des préréglages, garde vos propres préréglages.
 
-- **Enregistrer les réglages actuels…** demande un nom et enregistre la qualité graphique actuelle : les mêmes réglages que Bas à Extra. Un nom déjà utilisé par l'un de vos préréglages le remplace.
+- **Enregistrer les réglages actuels…** demande un nom et enregistre vos réglages : tous ceux de l'onglet Image, sauf ceux qui demandent un redémarrage. Un nom déjà utilisé par l'un de vos préréglages le remplace.
 - Choisissez un préréglage dans le menu pour l'appliquer, ou tapez `/pano` et son nom.
 - Un lieu ou une zone de l'onglet Ambiance peut appliquer l'un de vos préréglages, comme Bas à Extra.
 - **Supprimer** retire un préréglage. Les lieux qui l'utilisaient reviennent à vos réglages.
@@ -196,9 +196,6 @@ Ouvrez `/pano`, onglet **HDR**. En mode Simple, l'onglet ne montre que les trois
   Augmentez-la si l'image paraît trop sombre dans une pièce lumineuse. Intensité HDR n'a aucun effet dans ce mode.
 
 Si l'image ne change pas, cliquez sur **Redémarrer** dans le pied de fenêtre.
-
-**Précision des couleurs** (Avancé) règle la précision de l'image rendue : 8, 10, 16 ou 32 bits.
-16 bits est la valeur du jeu. Elle s'applique après **Redémarrer**. Si l'image paraît fausse, revenez à 16 bits.
 
 ### Dépannage du HDR
 

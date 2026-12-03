@@ -2,7 +2,7 @@
 
 <p style="text-align: center;"><strong>The graphics settings hidden behind <code>/console</code>, in one window, reapplied at every login.</strong></p>
 
-<p style="text-align: center;">View distance, shadows, water, camera: 48 settings and 13 filters with sliders, checkboxes and buttons, for WoW Forever.</p>
+<p style="text-align: center;">View distance, shadows, water, camera: 47 settings and 13 filters with sliders, checkboxes and buttons, for WoW Forever.</p>
 
 <p style="text-align: center;"><a href="https://muscalab.com/addons/panorama"><strong>🌐 Website</strong></a> · <a href="https://discord.gg/EyYpyMq2km"><strong>💬 Discord</strong></a></p>
 
@@ -50,9 +50,9 @@ Nothing changes until you touch a control: on first install, Panorama starts fro
 
 ### <span style="color: #ffd100;">Graphics settings</span>
 
-- <span style="color: #ffd100;"><strong>48 settings by section:</strong></span> view distance, vegetation, shadows and lighting, environment, image, camera, mouse and interface, and experts in the Image tab, HDR in its own tab. In Advanced mode, click a section title to fold it; Experts starts folded.
-- <span style="color: #ffd100;"><strong>Four presets, and yours:</strong></span> Low, Medium, High and Extra. Save your own graphics quality under a name and apply it in one click, with <code>/pano &lt;name&gt;</code> or for a place.
-- <span style="color: #ffd100;"><strong>HDR on Windows:</strong></span> HDR output, peak or reference brightness, HDR intensity and colour precision, settings the game only has as console commands.
+- <span style="color: #ffd100;"><strong>47 settings by section:</strong></span> view distance, vegetation, shadows and lighting, environment, image, camera, mouse and interface, and experts in the Image tab, HDR in its own tab. In Advanced mode, click a section title to fold it; Experts starts folded.
+- <span style="color: #ffd100;"><strong>Four presets, and yours:</strong></span> Low, Medium, High and Extra. Save your Image tab settings under a name and apply it in one click, with <code>/pano &lt;name&gt;</code> or for a place.
+- <span style="color: #ffd100;"><strong>HDR on Windows:</strong></span> HDR output, peak or reference brightness, and HDR intensity, settings the game only has as console commands.
 - <span style="color: #ffd100;"><strong>Type a value.</strong></span> Each slider has a box next to it for an exact value.
 - <span style="color: #ffd100;"><strong>Default button on every line.</strong></span>
 

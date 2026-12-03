@@ -64,7 +64,7 @@ antes da predefinição.
 
 O menu **Minhas predefinições**, no fim da linha de predefinições, guarda suas próprias predefinições.
 
-- **Salvar os ajustes atuais…** pede um nome e salva a qualidade gráfica que você tem agora: os mesmos ajustes de Baixa a Extra. Um nome já usado por uma das suas predefinições a substitui.
+- **Salvar os ajustes atuais…** pede um nome e salva seus ajustes: todos os da aba Imagem, exceto os que pedem reinício. Um nome já usado por uma das suas predefinições a substitui.
 - Escolha uma predefinição no menu para aplicá-la, ou digite `/pano` e o nome dela.
 - Um lugar ou uma zona da aba Ambiente pode aplicar uma das suas predefinições, como Baixa a Extra.
 - **Excluir** remove uma predefinição. Os lugares que a usavam voltam aos seus ajustes.
@@ -195,9 +195,6 @@ Abra `/pano`, aba **HDR**. No modo Simples, a aba mostra só as três primeiras 
   Aumente-o se a imagem parecer escura demais em um ambiente claro. Intensidade HDR não tem efeito nesse modo.
 
 Se a imagem não mudar, clique em **Reiniciar** no rodapé.
-
-**Precisão das cores** (Avançado) define a precisão da imagem renderizada: 8, 10, 16 ou 32 bits.
-16 bits é o valor do jogo. Ela vale após **Reiniciar**. Se a imagem parecer errada, volte para 16 bits.
 
 ### Solução de problemas de HDR
 

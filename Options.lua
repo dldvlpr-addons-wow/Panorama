@@ -175,7 +175,7 @@ function NS.CurrentPreset()
     for index in ipairs(NS.presets) do
         local match, compared = true, false
         for _, setting in ipairs(NS.settings) do
-            local value = setting.levels and NS.PresetValue(setting, index)
+            local value = setting.cvar and NS.PresetValue(setting, index)
             if match and value ~= nil and NS.Exists(setting) then
                 compared = true
                 match = SameValue(setting, NS.db.values[setting.cvar], NS.Sanitize(setting, value))

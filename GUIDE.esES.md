@@ -67,7 +67,7 @@ restaura los ajustes de antes del preajuste.
 
 El menú **Mis preajustes**, al final de la fila de preajustes, guarda tus propios preajustes.
 
-- **Guardar los ajustes actuales…** pide un nombre y guarda la calidad gráfica que tienes ahora: los mismos ajustes que Bajo a Extra. Un nombre ya usado por uno de tus preajustes lo sustituye.
+- **Guardar los ajustes actuales…** pide un nombre y guarda tus ajustes: todos los de la pestaña Imagen, salvo los que requieren un reinicio. Un nombre ya usado por uno de tus preajustes lo sustituye.
 - Elige un preajuste en el menú para aplicarlo, o escribe `/pano` y su nombre.
 - Un lugar o una zona de la pestaña Ambiente puede aplicar uno de tus preajustes, como Bajo a Extra.
 - **Eliminar** quita un preajuste. Los lugares que lo usaban vuelven a tus ajustes.
@@ -201,9 +201,6 @@ Abre `/pano`, pestaña **HDR**. En el modo Simple, la pestaña solo muestra las 
   efecto en este modo.
 
 Si la imagen no cambia, haz clic en **Reiniciar** en el pie.
-
-**Precisión del color** (Avanzado) fija la precisión de la imagen renderizada: 8, 10, 16 o 32 bits.
-16 bits es el valor del juego. Se aplica tras **Reiniciar**. Si la imagen se ve mal, vuelve a 16 bits.
 
 ### Solución de problemas de HDR
 

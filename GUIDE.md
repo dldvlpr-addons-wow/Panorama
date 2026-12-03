@@ -67,7 +67,7 @@ before the preset.
 
 The **My presets** menu, at the end of the preset row, keeps your own presets.
 
-- **Save current settings…** asks for a name and saves the graphics quality you have now: the same settings as Low to Extra. A name already used by one of your presets replaces it.
+- **Save current settings…** asks for a name and saves your settings: every setting of the Image tab, except those that need a restart. A name already used by one of your presets replaces it.
 - Choose a preset in the menu to apply it, or type `/pano` and its name.
 - A place or a zone of the Ambiance tab can apply one of your presets, like Low to Extra.
 - **Delete** removes a preset. The places that used it go back to your settings.
@@ -197,9 +197,6 @@ Open `/pano`, tab **HDR**. In Simple mode, the tab shows only the first three li
   Raise it if the image looks too dark in a bright room. HDR intensity has no effect in this mode.
 
 If the image does not change, click **Restart** in the footer.
-
-**Colour precision** (Advanced) sets the precision of the rendered image: 8, 10, 16 or 32 bits.
-16 bits is the game's value. It applies after **Restart**. If the picture looks wrong, set it back to 16 bits.
 
 ### HDR troubleshooting
 

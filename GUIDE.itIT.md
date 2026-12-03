@@ -66,7 +66,7 @@ le impostazioni di prima del preset.
 
 Il menu **Le mie preimpostazioni**, alla fine della riga dei preset, conserva i tuoi preset.
 
-- **Salva le impostazioni attuali…** chiede un nome e salva la qualità grafica che hai ora: le stesse impostazioni di Bassa a Extra. Un nome già usato da uno dei tuoi preset lo sostituisce.
+- **Salva le impostazioni attuali…** chiede un nome e salva le tue impostazioni: tutte quelle della scheda Immagine, tranne quelle che richiedono un riavvio. Un nome già usato da uno dei tuoi preset lo sostituisce.
 - Scegli un preset nel menu per applicarlo, oppure scrivi `/pano` e il suo nome.
 - Un luogo o una zona della scheda Atmosfera può applicare uno dei tuoi preset, come Bassa a Extra.
 - **Elimina** rimuove un preset. I luoghi che lo usavano tornano alle tue impostazioni.
@@ -199,9 +199,6 @@ Apri `/pano`, scheda **HDR**. In modalità Semplice, la scheda mostra solo le pr
   in questo modo.
 
 Se l'immagine non cambia, fai clic su **Riavvia** nel piè di pagina.
-
-**Precisione del colore** (Avanzato) imposta la precisione dell'immagine renderizzata: 8, 10, 16 o 32 bit.
-16 bit è il valore del gioco. Si applica dopo **Riavvia**. Se l'immagine sembra sbagliata, torna a 16 bit.
 
 ### Risoluzione dei problemi HDR
 
