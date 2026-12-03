@@ -62,6 +62,15 @@ fotocamera, mouse, interfaccia, nitidezza, bassa latenza, HDR né filtri.
 Hai cambiato idea? **Annulla** (piè di pagina, o `/pano undo`) ripristina
 le impostazioni di prima del preset.
 
+### Le mie preimpostazioni
+
+Il menu **Le mie preimpostazioni**, alla fine della riga dei preset, conserva i tuoi preset.
+
+- **Salva le impostazioni attuali…** chiede un nome e salva la qualità grafica che hai ora: le stesse impostazioni di Bassa a Extra. Un nome già usato da uno dei tuoi preset lo sostituisce.
+- Scegli un preset nel menu per applicarlo, oppure scrivi `/pano` e il suo nome.
+- Un luogo o una zona della scheda Atmosfera può applicare uno dei tuoi preset, come Bassa a Extra.
+- **Elimina** rimuove un preset. I luoghi che lo usavano tornano alle tue impostazioni.
+
 ## 4. Atmosfera
 
 La scheda Atmosfera imposta l'aspetto del mondo: effetti sopra l'immagine. Non cambiano nessuna impostazione del gioco.
@@ -191,6 +200,9 @@ Apri `/pano`, scheda **HDR**. In modalità Semplice, la scheda mostra solo le pr
 
 Se l'immagine non cambia, fai clic su **Riavvia** nel piè di pagina.
 
+**Precisione del colore** (Avanzato) imposta la precisione dell'immagine renderizzata: 8, 10, 16 o 32 bit.
+16 bit è il valore del gioco. Si applica dopo **Riavvia**. Se l'immagine sembra sbagliata, torna a 16 bit.
+
 ### Risoluzione dei problemi HDR
 
 | Problema | Soluzione |
@@ -209,6 +221,7 @@ Ogni riga HDR ha un pulsante Predefinito che ripristina il valore del gioco.
 |---|---|
 | `/pano` | Apre o chiude la finestra |
 | `/pano low`, `/pano medium`, `/pano high`, `/pano extra` | Applica un preset |
+| `/pano` e il nome di uno dei tuoi preset | Applica quel preset |
 | `/pano undo` | Annulla l'ultima modifica |
 | `/pano redo` | Rimette la modifica appena annullata |
 | `/pano reset` | Riporta ogni impostazione e ogni filtro al valore predefinito |

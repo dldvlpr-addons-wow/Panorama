@@ -115,7 +115,10 @@ Qualité, Interface et Avancé réunis. Bloc préréglages (136-184), puis la li
   bouton gris (texte + 24, min 100) qui ouvre l'onglet Ambiance sur la règle en cause. Mode simple :
   texte `GameFontHighlightSmall` couleur aide, sans bouton. Infobulle `PLACE_PRESET_TIP` dans les deux
   cas. Plus de bouton « Par lieu » quand aucun lieu n'impose rien.
-- Ligne 2 (160-184) : 4 `UIPanelButtonTemplate` 142 x 24, `TOPLEFT` (14 + (i - 1) x 148, -160).
+- Ligne 2 (160-184) : 4 `UIPanelButtonTemplate` 104 x 24, `TOPLEFT` (14 + (i - 1) x 110, -160), puis le
+  menu « Mes préréglages » (`WowStyle1DropdownTemplate`, de x 454 au bord droit -14) : presets du joueur
+  (radio, coché s'il égale les valeurs courantes), « Enregistrer les réglages actuels… » (popup à saisie),
+  sous-menu « Supprimer » (confirmation). Infobulle `USER_PRESETS_TIP`.
   Descriptions (`PRESET_*_DESC`, `OPT_PRESET_TIP`) en infobulle. Préréglage dont toutes les valeurs
   `levels` égalent les valeurs courantes : `LockHighlight()` et contour 2 or posé 2 à l'extérieur.
 

@@ -1491,4 +1491,85 @@ print = realPrint
 frame.onUpdate(frame, 1.5)
 assert(not frame.onUpdate and nsQuick.FiltersHidden(), "filtres coupés en 1,5 s pendant un fondu lent")
 
+-- Presets du joueur : relus et nettoyés, appliqués, enregistrés, choisis par un lieu, supprimés, annulés.
+instance, indoors, weather, hour, mapID = { false }, false, { type = 0, intensity = 0 }, 12, 1429
+local function FinishLoad()
+    handler(frame, "PLAYER_LOGIN")
+    handler(frame, "VARIABLES_LOADED")
+    handler(frame, "PLAYER_ENTERING_WORLD")
+    table.remove(timers, 1).callback()
+end
+local nsUser = Load({ schema = 2, values = {}, userPresets = {
+    { name = "Raid", values = { farclip = 900, bogus = 1, SSAO = "x" } }, { name = "raid", values = {} }, "junk" } },
+    { farclip = "3000", SSAO = "3" })
+assert(#PanoramaDB.userPresets == 1 and PanoramaDB.userPresets[1].values.farclip == 900
+    and PanoramaDB.userPresets[1].values.bogus == nil and PanoramaDB.userPresets[1].values.SSAO == nil,
+    "presets du joueur relus : doublon, entrée et valeurs invalides retirés")
+assert(nsUser.presets[5].label == "Raid" and nsUser.placeSettings[1].max == 5 and nsUser.placeSettings[1].names[5] == "Raid",
+    "preset du joueur listé pour les lieux")
+FinishLoad()
+CapturePrint()
+nsUser.ApplyPreset(5)
+assert(cvars.farclip == "900" and PanoramaDB.values.farclip == 900 and cvars.SSAO == "3",
+    "preset du joueur : ses valeurs écrites, réglage absent du preset intact")
+nsUser.SaveUserPreset("  Ville ")
+nsUser.SaveUserPreset("Bas")
+nsUser.SaveUserPreset("a|b")
+nsUser.SaveUserPreset("Reset")
+nsUser.SaveUserPreset("grain 10")
+nsUser.SaveUserPreset("high")
+assert(#PanoramaDB.userPresets == 2 and nsUser.presets[6].label == "Ville" and PanoramaDB.userPresets[2].values.farclip == 900
+    and PanoramaDB.userPresets[2].values.SSAO == 3, "enregistré sous un nom nettoyé ; nom livré, id livré, commande et nom invalide refusés")
+PanoramaDB.values.farclip = 1200
+nsUser.SaveUserPreset("ville")
+assert(#PanoramaDB.userPresets == 2 and PanoramaDB.userPresets[2].values.farclip == 1200
+    and PanoramaDB.userPresets[2].name == "ville", "même nom : preset remplacé")
+PanoramaDB.values.farclip = 900
+PanoramaDB.ambiance.contexts.temperate.preset = 6
+nsUser.UpdateAmbiance()
+assert(cvars.farclip == "1200" and PanoramaDB.values.farclip == 900, "preset du joueur posé par le lieu")
+SlashCmdList.PANORAMA("RAID")
+assert(cvars.farclip == "1200" and PanoramaDB.values.farclip == 900, "/pano <nom> : preset du joueur, lieu tenu")
+nsUser.DeleteUserPreset(5)
+assert(#PanoramaDB.userPresets == 1 and PanoramaDB.ambiance.contexts.temperate.preset == 5 and nsUser.presets[5].label == "ville"
+    and nsUser.presets[6] == nil and nsUser.placeSettings[1].max == 5 and nsUser.placeSettings[1].names[6] == nil
+    and cvars.farclip == "1200", "suppression : le lieu suit l'index du preset suivant")
+nsUser.Undo()
+assert(#PanoramaDB.userPresets == 2 and PanoramaDB.ambiance.contexts.temperate.preset == 6 and nsUser.presets[6].label == "ville"
+    and cvars.farclip == "1200", "suppression annulée")
+nsUser.DeleteUserPreset(6)
+assert(PanoramaDB.ambiance.contexts.temperate.preset == 0 and cvars.farclip == "900",
+    "preset du lieu supprimé : réglages du joueur rendus")
+print = realPrint
+
+-- Décalage de caméra : CameraKeepCharacterCentered coupée pendant le décalage, rendue à 0.
+local nsCamera = Load({ schema = 2, values = {} }, { test_cameraOverShoulder = "0", CameraKeepCharacterCentered = "1" })
+FinishLoad()
+local offset = FindSetting(nsCamera.settings, "test_cameraOverShoulder")
+CapturePrint()
+PanoramaDB.values.test_cameraOverShoulder = 1.5
+nsCamera.Change(offset, 0)
+assert(cvars.test_cameraOverShoulder == "1.5" and cvars.CameraKeepCharacterCentered == "0" and PanoramaDB.keepCentered == "1",
+    "décalage : personnage centré coupé, valeur d'avant gardée")
+PanoramaDB.values.test_cameraOverShoulder = -2
+nsCamera.Change(offset, 1.5)
+assert(cvars.CameraKeepCharacterCentered == "0" and PanoramaDB.keepCentered == "1", "autre décalage : valeur d'avant gardée")
+nsCamera.ResetSetting(offset)
+assert(cvars.test_cameraOverShoulder == "0" and cvars.CameraKeepCharacterCentered == "1" and PanoramaDB.keepCentered == nil,
+    "décalage nul : personnage centré rendu")
+cvars.CameraKeepCharacterCentered = "0"
+PanoramaDB.values.test_cameraOverShoulder = 1
+nsCamera.Change(offset, 0)
+PanoramaDB.values.test_cameraOverShoulder = 0
+nsCamera.Change(offset, 1)
+assert(cvars.CameraKeepCharacterCentered == "0" and PanoramaDB.keepCentered == nil, "déjà coupé par le joueur : laissé")
+-- Décalage remis à 0 par /console : le centrage du personnage est rendu aussi.
+cvars.CameraKeepCharacterCentered = "1"
+PanoramaDB.values.test_cameraOverShoulder = 1
+nsCamera.Change(offset, 0)
+cvars.test_cameraOverShoulder = "0"
+handler(frame, "CVAR_UPDATE", "test_cameraOverShoulder")
+assert(cvars.CameraKeepCharacterCentered == "1" and PanoramaDB.keepCentered == nil, "décalage nul par /console : centrage rendu")
+print = realPrint
+
 io.write("ok\n")

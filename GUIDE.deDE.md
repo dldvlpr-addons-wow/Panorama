@@ -63,6 +63,15 @@ Kamera, Maus, Oberfläche, Schärfung, niedrige Latenz, HDR oder Filter.
 Anders überlegt? **Rückgängig** (Fußzeile, oder `/pano undo`)
 stellt die Einstellungen von vor der Voreinstellung wieder her.
 
+### Meine Voreinstellungen
+
+Das Menü **Meine Voreinstellungen** am Ende der Voreinstellungsreihe enthält deine eigenen Voreinstellungen.
+
+- **Aktuelle Einstellungen speichern…** fragt nach einem Namen und speichert die Grafikqualität, die du jetzt hast: dieselben Einstellungen wie Niedrig bis Extra. Ein Name, den schon eine deiner Voreinstellungen trägt, ersetzt sie.
+- Wähle eine Voreinstellung im Menü, um sie anzuwenden, oder gib `/pano` und ihren Namen ein.
+- Ein Ort oder eine Zone des Reiters Stimmung kann eine deiner Voreinstellungen anwenden, wie Niedrig bis Extra.
+- **Löschen** entfernt eine Voreinstellung. Die Orte, die sie verwendet haben, kehren zu deinen Einstellungen zurück.
+
 ## 4. Stimmung
 
 Der Reiter Stimmung legt das Aussehen der Welt fest: Effekte über dem Bild. Sie ändern keine Spieleinstellung.
@@ -194,6 +203,9 @@ etwa 600, DisplayHDR 1000 etwa 1000.
 
 Wenn sich das Bild nicht ändert, klicke in der Fußzeile auf **Neu starten**.
 
+**Farbgenauigkeit** (Erweitert) legt die Genauigkeit des gerenderten Bildes fest: 8, 10, 16 oder 32 Bit.
+16 Bit ist der Wert des Spiels. Sie gilt nach **Neu starten**. Sieht das Bild falsch aus, stelle wieder 16 Bit ein.
+
 ### HDR-Fehlerbehebung
 
 | Problem | Lösung |
@@ -212,6 +224,7 @@ Jede HDR-Zeile hat einen Standard-Button, der den Wert des Spiels wiederherstell
 |---|---|
 | `/pano` | Das Fenster öffnen oder schließen |
 | `/pano low`, `/pano medium`, `/pano high`, `/pano extra` | Eine Voreinstellung anwenden |
+| `/pano` und der Name einer deiner Voreinstellungen | Diese Voreinstellung anwenden |
 | `/pano undo` | Die letzte Änderung rückgängig machen |
 | `/pano redo` | Die gerade rückgängig gemachte Änderung wiederherstellen |
 | `/pano reset` | Jede Einstellung und jeden Filter auf Standard zurücksetzen |

@@ -60,6 +60,15 @@ no mouse, na interface, na nitidez, na baixa latência, no HDR nem nos filtros.
 Mudou de ideia? **Desfazer** (rodapé, ou `/pano undo`) restaura as configurações de
 antes da predefinição.
 
+### Minhas predefinições
+
+O menu **Minhas predefinições**, no fim da linha de predefinições, guarda suas próprias predefinições.
+
+- **Salvar os ajustes atuais…** pede um nome e salva a qualidade gráfica que você tem agora: os mesmos ajustes de Baixa a Extra. Um nome já usado por uma das suas predefinições a substitui.
+- Escolha uma predefinição no menu para aplicá-la, ou digite `/pano` e o nome dela.
+- Um lugar ou uma zona da aba Ambiente pode aplicar uma das suas predefinições, como Baixa a Extra.
+- **Excluir** remove uma predefinição. Os lugares que a usavam voltam aos seus ajustes.
+
 ## 4. Ambiente
 
 A aba Ambiente define o visual do mundo: efeitos sobre a imagem. Eles não mudam nenhuma configuração do jogo.
@@ -187,6 +196,9 @@ Abra `/pano`, aba **HDR**. No modo Simples, a aba mostra só as três primeiras 
 
 Se a imagem não mudar, clique em **Reiniciar** no rodapé.
 
+**Precisão das cores** (Avançado) define a precisão da imagem renderizada: 8, 10, 16 ou 32 bits.
+16 bits é o valor do jogo. Ela vale após **Reiniciar**. Se a imagem parecer errada, volte para 16 bits.
+
 ### Solução de problemas de HDR
 
 | Problema | Solução |
@@ -205,6 +217,7 @@ Cada linha de HDR tem um botão Padrão que devolve o valor do jogo.
 |---|---|
 | `/pano` | Abre ou fecha a janela |
 | `/pano low`, `/pano medium`, `/pano high`, `/pano extra` | Aplica uma predefinição |
+| `/pano` e o nome de uma das suas predefinições | Aplica essa predefinição |
 | `/pano undo` | Desfaz a última alteração |
 | `/pano redo` | Refaz a alteração que você acabou de desfazer |
 | `/pano reset` | Volta cada configuração e cada filtro ao padrão |

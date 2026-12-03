@@ -16,6 +16,8 @@ NS.L = L
 -- Les bornes min/max sont celles du curseur du panneau. Une valeur posée hors bornes par
 -- /console est gardée et réappliquée telle quelle.
 -- Une CVar inconnue du client est ignorée : ni affichée, ni écrite.
+-- Bornes de groundEffectDist (500), horizonStart (8000), shadowTextureSize (4096), HDRFactor (10) :
+-- valeurs acceptées et relues en jeu (2026-12-03) ; au-delà, non relevé.
 -- `levels` : valeurs des préréglages, dans l'ordre de NS.presets. Sans `levels`, un préréglage
 -- ne touche pas au réglage (caméra, souris, confort).
 -- Bas, Moyen, Élevé : valeurs écrites par les niveaux Bas, Moyen, Élevé du menu Graphismes
@@ -40,12 +42,12 @@ NS.settings = {
     { title = "SECTION_VEGETATION", tab = "image" },
     { cvar = "detailDoodleDensity", menu = "MENU_ENVIRONMENT", min = 0, max = 100, step = 1, default = 100, levels = { 25, 50, 75, 100 } },
     { cvar = "groundEffectDensity", menu = "MENU_GROUND_CLUTTER", min = 16, max = 256, step = 8, default = 256, levels = { 32, 96, 256, 256 } },
-    { cvar = "groundEffectDist", menu = "MENU_GROUND_CLUTTER", min = 0, max = 300, step = 5, default = 140, levels = { 40, 80, 300, 300 } },
+    { cvar = "groundEffectDist", menu = "MENU_GROUND_CLUTTER", min = 0, max = 500, step = 5, default = 140, levels = { 40, 80, 300, 300 } },
 
     { title = "SECTION_SHADOWS", tab = "image" },
     { cvar = "shadowLevel", basic = true, menu = "MENU_SHADOWS", min = 0, max = 2, step = 1, default = 2, levels = { 0, 1, 2, 2 } },
     { cvar = "shadowSoft", menu = "MENU_SHADOWS", default = true, levels = { false, false, true, true } },
-    { cvar = "shadowTextureSize", menu = "MENU_SHADOWS", choices = { 1024, 2048 }, default = 2048, levels = { 1024, 1024, 2048, 2048 } },
+    { cvar = "shadowTextureSize", menu = "MENU_SHADOWS", choices = { 1024, 2048, 4096 }, default = 2048, levels = { 1024, 1024, 2048, 2048 } },
     { cvar = "sunShafts", min = 0, max = 2, step = 1, default = 2, levels = { 0, 1, 2, 2 } },
     { cvar = "SSAO", basic = true, menu = "MENU_SSAO", min = 0, max = 3, step = 1, default = 3, levels = { 0, 1, 3, 3 } },
     { cvar = "SSFX", default = true, levels = { false, true, true, true } },
@@ -91,6 +93,11 @@ NS.settings = {
     -- cameraZoomSpeed : lue par Blizzard_GamepadTargeting/TargetLogic.lua.
     -- cameraZoomSpeed : le moteur accepte 1 à 50 (relevé 1.60.1.70938).
     { cvar = "cameraZoomSpeed", advanced = true, min = 1, max = 50, step = 1, default = 20 },
+    -- Caméra décalée sur le côté (vue par-dessus l'épaule) : absente des menus, défaut 0 et effet
+    -- relevés en jeu (1.60.1.70790, 2026-12-03). Bloquée par CameraKeepCharacterCentered (case
+    -- « mal des transports », Accessibility.lua:56-62) : coupée pendant le décalage, rendue à 0
+    -- (FollowCameraOffset).
+    { cvar = "test_cameraOverShoulder", advanced = true, min = -4, max = 4, step = 0.1, default = 0 },
     -- Barres de vie, taille du texte, texte de combat flottant : retirés. Une CVar touchée est
     -- réécrite à chaque connexion, par-dessus les addons d'interface qui gèrent ces réglages.
 
@@ -103,9 +110,13 @@ NS.settings = {
     { cvar = "HDROutput", advanced = true, basic = true, default = false },
     { cvar = "useHDRPeakBrightness", advanced = true, basic = true, default = false },
     { cvar = "HDRPeakBrightness", requires = "useHDRPeakBrightness", advanced = true, basic = true, min = 80, max = 2000, step = 10, default = 400 },
-    { cvar = "HDRFactor", requires = "useHDRPeakBrightness", advanced = true, min = 0, max = 2, step = 0.1, default = 2 },
+    { cvar = "HDRFactor", requires = "useHDRPeakBrightness", advanced = true, min = 0, max = 10, step = 0.1, default = 2 },
     { cvar = "useHDRBrightness", advanced = true, default = false },
     { cvar = "HDRBrightness", requires = "useHDRBrightness", advanced = true, min = 80, max = 1000, step = 1, default = 203 },
+    -- Format de l'image rendue, relevé en jeu (1.60.1.70790) : 0 BGRA8Unorm, 1 A2BGR10Unorm,
+    -- 2 RGBA16F (défaut), 3 RGBA32F. Pris en compte au redémarrage graphique.
+    { cvar = "RenderFormat", advanced = true, restart = true, min = 0, max = 3, step = 1, default = 2,
+      names = { [0] = "RENDER_FORMAT_8", "RENDER_FORMAT_10", "RENDER_FORMAT_16", "RENDER_FORMAT_32" } },
 
     -- Réglables seulement par /console : absentes des menus du jeu (relevé dans Config.wtf et
     -- BlizzardInterfaceCode). `advanced` : défaut du jeu borné au curseur, comme plus haut.
@@ -125,7 +136,7 @@ NS.settings = {
     -- non relevés : curseurs choisis par Panorama.
     { cvar = "lodObjectCullSize", advanced = true, min = 0, max = 100, step = 1, default = 15 },
     { cvar = "lodObjectFadeScale", advanced = true, min = 25, max = 400, step = 5, default = 100 },
-    { cvar = "horizonStart", advanced = true, min = 100, max = 5000, step = 50, default = 800 },
+    { cvar = "horizonStart", advanced = true, min = 100, max = 8000, step = 50, default = 800 },
     { cvar = "groundEffectFade", advanced = true, min = 0, max = 310, step = 5, default = 70 },
     { cvar = "particleMTDensity", menu = "MENU_PARTICLES", advanced = true, min = 10, max = 100, step = 5, default = 20 },
     { cvar = "DepthBasedOpacity", advanced = true, default = false },
@@ -149,6 +160,76 @@ for _, setting in ipairs(NS.settings) do
     if setting.cvar then
         settingsByCVar[setting.cvar:lower()] = setting
     end
+end
+
+-- Presets du joueur (PanoramaDB.userPresets = { { name, values = { cvar = valeur } } }) : rangés
+-- dans NS.presets après les presets livrés, avec `values` à la place des `levels` des réglages.
+-- Mêmes réglages que les presets livrés (ceux qui portent `levels`). Un réglage absent de `values`
+-- (CVar absente à l'enregistrement, réglage ajouté depuis) n'est pas touché par le preset.
+NS.BUILTIN_PRESETS = #NS.presets
+local USER_PRESET_NAME_BYTES = 96   -- 24 caractères saisis, 4 octets au plus chacun
+local USER_PRESET_MAX = 50
+
+-- Valeur que le preset `index` donne au réglage, non validée ; nil : le preset ne le touche pas.
+function NS.PresetValue(setting, index)
+    local preset = NS.presets[index]
+    if not preset then return nil end
+    if preset.values then return preset.values[setting.cvar] end
+    return setting.levels and setting.levels[index]
+end
+
+-- Nom comparé sans casse, accents latins et cyrillique compris (NS.Fold d'Options.lua, chargé après :
+-- appelé seulement à l'exécution) ; repli en minuscules ASCII hors du jeu.
+local function FoldName(name)
+    return NS.Fold and NS.Fold(name) or name:lower()
+end
+
+-- `|` : code d'échappement du jeu, refusé dans un nom affiché.
+local function ValidPresetName(name)
+    return type(name) == "string" and name:find("%S") ~= nil and #name <= USER_PRESET_NAME_BYTES
+        and not name:find("|", 1, true)
+end
+
+-- NS.presets reconstruit depuis db.userPresets ; le choix de preset d'un lieu (Ambiance.lua) suit
+-- la liste (borne et noms).
+function NS.RebuildPresets(db)
+    for index = #NS.presets, NS.BUILTIN_PRESETS + 1, -1 do NS.presets[index] = nil end
+    for _, user in ipairs(db.userPresets) do
+        NS.presets[#NS.presets + 1] = { label = user.name, values = user.values }
+    end
+    for _, setting in ipairs(NS.placeSettings or {}) do
+        if setting.key == "preset" then
+            for index in pairs(setting.names) do
+                if index > NS.BUILTIN_PRESETS then setting.names[index] = nil end
+            end
+            for index = NS.BUILTIN_PRESETS + 1, #NS.presets do setting.names[index] = NS.presets[index].label end
+            setting.max = #NS.presets
+        end
+    end
+end
+
+-- Presets du joueur lus dans PanoramaDB : entrée invalide, doublon de nom (casse ignorée) ou au-delà
+-- de USER_PRESET_MAX oubliés ; valeur d'un réglage inconnu ou de mauvais type retirée.
+function NS.LoadPresets(db)
+    local saved = type(db.userPresets) == "table" and db.userPresets or {}
+    local kept, seen = {}, {}
+    for _, user in ipairs(saved) do
+        if type(user) == "table" and ValidPresetName(user.name) and type(user.values) == "table"
+                and not seen[FoldName(user.name)] and #kept < USER_PRESET_MAX then
+            local values = {}
+            for cvar, value in pairs(user.values) do
+                local setting = type(cvar) == "string" and settingsByCVar[cvar:lower()]
+                if setting and setting.cvar == cvar and setting.levels and type(value) == type(setting.default)
+                        and (type(value) ~= "number" or value == value and math.abs(value) ~= math.huge) then
+                    values[cvar] = value
+                end
+            end
+            seen[FoldName(user.name)] = true
+            kept[#kept + 1] = { name = user.name, values = values }
+        end
+    end
+    db.userPresets = kept
+    NS.RebuildPresets(db)
 end
 
 -- Les tables de réglages portent des clés de locale (titre, menu, noms de valeur, préréglages) :
@@ -236,6 +317,23 @@ local function WriteIfChanged(name, value)
     return SameCVarValue(GetCVarValue(name), value)
 end
 
+-- Décalage de caméra écrit : CameraKeepCharacterCentered le bloque. Coupée tant que le décalage
+-- n'est pas nul, sa valeur d'avant gardée dans PanoramaDB.keepCentered (jusqu'au décalage nul,
+-- même d'une session à l'autre), puis rendue. Déjà coupée par le joueur : rien de gardé, rien rendu.
+local KEEP_CENTERED = "CameraKeepCharacterCentered"
+local function FollowCameraOffset(setting, value)
+    if setting.cvar ~= "test_cameraOverShoulder" or GetCVarValue(KEEP_CENTERED) == nil then return end
+    if (tonumber(value) or 0) ~= 0 then
+        local centered = GetCVarValue(KEEP_CENTERED)
+        if centered ~= "0" then
+            if NS.db.keepCentered == nil then NS.db.keepCentered = centered end
+            WriteIfChanged(KEEP_CENTERED, "0")
+        end
+    elseif NS.db.keepCentered ~= nil then
+        if WriteIfChanged(KEEP_CENTERED, NS.db.keepCentered) then NS.db.keepCentered = nil end
+    end
+end
+
 -- Réglages à écrire à la sortie du combat, touchés ou non (une annulation rend un réglage au jeu).
 local pending = {}
 -- Défaut cliqué en combat : le réglage est rendu au jeu quand l'écriture différée passe.
@@ -288,7 +386,8 @@ local function PlaceValue(setting)
     if setting.cvar == "farclip" and placeViewDistance then return placeViewDistance end
     if setting.place then return placeImage[setting.place] end
     if placePreset and IsPlacePresetSetting(setting) then
-        return NS.Sanitize(setting, setting.levels[placePreset])
+        local value = NS.PresetValue(setting, placePreset)
+        if value ~= nil then return NS.Sanitize(setting, value) end
     end
 end
 
@@ -343,6 +442,7 @@ function NS.RetryRefused()
             if not held then NS.db.values[cvar] = refusal.wanted end
             if WriteIfChanged(cvar, refusal.value) then
                 applyRefused[setting], lastRefused[cvar] = nil, nil
+                FollowCameraOffset(setting, refusal.value)
                 local read
                 if not held then read = ReadCVar(setting) end
                 if read ~= nil then NS.db.values[cvar] = NS.Sanitize(setting, read) end
@@ -379,6 +479,7 @@ function NS.Apply(setting)
     if type(value) == "boolean" then value = BooleanText(setting.cvar, value) end
     if WriteIfChanged(setting.cvar, tostring(value)) then
         lastRefused[setting.cvar], applyRefused[setting] = nil, nil
+        FollowCameraOffset(setting, value)
         return
     end
     lastRefused[setting.cvar] = true
@@ -610,6 +711,7 @@ local function Snapshot()
     local db = NS.db
     local state = { values = Copy(db.values), touched = Copy(db.touched), origin = Copy(db.origin), filters = Copy(db.filters),
                     ambiance = Copy(db.ambiance), customFilters = Copy(db.customFilters),
+                    userPresets = Copy(db.userPresets),
                     hwDetect = GetCVarValue("hwDetect") }
     -- Écriture refusée en attente de réessai : l'historique retient la valeur demandée, pas celle du
     -- jeu recopiée au refus (ReadBack). Sinon le pas refusé paraît sans effet et Annuler saute au pas d'avant.
@@ -704,6 +806,8 @@ local function Restore(state)
     local instanceNames = NS.db.ambiance.instanceNames
     NS.db.filters, NS.db.ambiance, NS.db.customFilters = state.filters, state.ambiance, state.customFilters
     NS.db.ambiance.instanceNames = instanceNames
+    NS.db.userPresets = state.userPresets
+    NS.PresetsChanged()
     NS.LoadFilters(NS.db)   -- relève le nombre de filtres du joueur (choix `customFilter`)
     NS.ApplyFilters()
     if NS.RefreshOptions then NS.RefreshOptions() end
@@ -754,8 +858,9 @@ function NS.ApplyPreset(index)
     NS.Checkpoint()
     Batch(function()
         for _, setting in ipairs(NS.settings) do
-            if setting.levels and NS.Exists(setting) then
-                SetValue(setting, NS.Sanitize(setting, setting.levels[index]))
+            local value = setting.levels and NS.PresetValue(setting, index)
+            if value ~= nil and NS.Exists(setting) then
+                SetValue(setting, NS.Sanitize(setting, value))
             end
         end
     end)
@@ -764,6 +869,84 @@ function NS.ApplyPreset(index)
     ReportAdjustedCount()
     -- Le lieu tient ses réglages : le jeu ne bouge pas avant que le joueur le quitte.
     if placePreset or placeViewDistance then print(L.PREFIX .. L.MSG_PRESET_HELD) end
+end
+
+-- Liste des presets du joueur changée (enregistrement, suppression, annulation) : NS.presets et le
+-- choix de preset des lieux la suivent ; un preset tenu par le lieu est réécrit, son contenu ou son
+-- index a pu changer.
+function NS.PresetsChanged()
+    NS.RebuildPresets(NS.db)
+    if placePreset then placeStale = true end
+    NS.ApplyPlacePreset()
+    if NS.RefreshOptions then NS.RefreshOptions() end
+end
+
+local function FindUserPreset(name)
+    for index = NS.BUILTIN_PRESETS + 1, #NS.presets do
+        if FoldName(NS.presets[index].label) == FoldName(name) then return index end
+    end
+end
+
+-- Enregistre les réglages du joueur (pas ceux qu'un lieu tient) sous `name`. Nom déjà pris par un
+-- preset du joueur : ses valeurs sont remplacées. Nom ou id d'un preset livré, mot de commande
+-- de /pano (le preset ne serait pas appliqué par /pano <nom>) : refusé. Annulable.
+local COMMAND_WORDS = { apply = true, restart = true, undo = true, redo = true, reset = true, status = true,
+                        diag = true, filters = true, minimap = true }
+-- Commandes de filtre : le mot suivi d'un seul argument (« grain 10 ») part vers le filtre.
+local FILTER_WORDS = { blackbars = true, grain = true, vignette = true }
+function NS.SaveUserPreset(name)
+    name = strtrim(name or "")
+    if not ValidPresetName(name) then print(L.PREFIX .. L.MSG_USER_PRESET_INVALID) return end
+    local lower = name:lower()
+    local word = lower:match("^(%a+)%s*%S*$")
+    local taken = COMMAND_WORDS[lower] or word and FILTER_WORDS[word] or false
+    for index = 1, NS.BUILTIN_PRESETS do
+        local preset = NS.presets[index]
+        taken = taken or FoldName(preset.label) == FoldName(name) or preset.id == name:lower()
+    end
+    if taken then
+        print(L.PREFIX .. L.MSG_USER_PRESET_TAKEN:format(name))
+        return
+    end
+    local existing = FindUserPreset(name)
+    if not existing and #NS.db.userPresets >= USER_PRESET_MAX then
+        print(L.PREFIX .. L.MSG_USER_PRESET_LIMIT:format(USER_PRESET_MAX))
+        return
+    end
+    local values = {}
+    for _, setting in ipairs(NS.settings) do
+        if setting.levels and NS.Exists(setting) then values[setting.cvar] = NS.db.values[setting.cvar] end
+    end
+    NS.Checkpoint()
+    if existing then
+        NS.db.userPresets[existing - NS.BUILTIN_PRESETS] = { name = name, values = values }
+    else
+        NS.db.userPresets[#NS.db.userPresets + 1] = { name = name, values = values }
+    end
+    NS.PresetsChanged()
+    print(L.PREFIX .. (existing and L.MSG_USER_PRESET_UPDATED or L.MSG_USER_PRESET_SAVED):format(name))
+end
+
+-- Supprime le preset du joueur d'index `index` (dans NS.presets). Les lieux et zones qui le
+-- choisissaient passent à « Mes réglages » ; ceux qui choisissaient un preset suivant suivent son
+-- nouvel index. Annulable.
+function NS.DeleteUserPreset(index)
+    local preset = index > NS.BUILTIN_PRESETS and NS.presets[index]
+    if not preset then return end
+    NS.Checkpoint()
+    table.remove(NS.db.userPresets, index - NS.BUILTIN_PRESETS)
+    local function Follow(values)
+        local chosen = values.preset
+        if chosen == index then
+            values.preset = 0
+        elseif type(chosen) == "number" and chosen > index then
+            values.preset = chosen - 1
+        end
+    end
+    for _, values in pairs(NS.db.ambiance.contexts) do Follow(values) end
+    for _, values in pairs(NS.db.ambiance.zones) do Follow(values) end
+    NS.PresetsChanged()
+    print(L.PREFIX .. L.MSG_USER_PRESET_DELETED:format(preset.label))
 end
 
 -- Remise à zéro complète : chaque CVar modifiée dans Panorama à son défaut (NS.GameDefault), puis
@@ -961,6 +1144,8 @@ events:SetScript("OnEvent", function(self, event, arg1)
         if NS.placeSettings then Localize(NS.placeSettings, "key") end
         if NS.customFilterSettings then Localize(NS.customFilterSettings, "key") end
         for _, preset in ipairs(NS.presets) do preset.label = L[preset.label] end
+        -- Avant les réglages : un preset du joueur posé par le lieu à la session d'avant est reconnu.
+        NS.LoadPresets(db)
         if type(db.values) ~= "table" then db.values = {} end
         if db.applyOnLogin == nil then db.applyOnLogin = true end
         if type(db.touched) ~= "table" then db.touched = {} end
@@ -986,6 +1171,8 @@ events:SetScript("OnEvent", function(self, event, arg1)
         if type(db.minimap) ~= "table" then db.minimap = {} end
         if type(db.minimap.angle) ~= "number" then db.minimap.angle = 200 end
         if type(db.minimap.show) ~= "boolean" then db.minimap.show = true end
+        -- Valeur de CameraKeepCharacterCentered d'avant le décalage de caméra (FollowCameraOffset).
+        if type(db.keepCentered) ~= "string" then db.keepCentered = nil end
         for _, setting in ipairs(NS.settings) do
             if setting.cvar then
                 local value = db.values[setting.cvar]
@@ -1013,9 +1200,9 @@ events:SetScript("OnEvent", function(self, event, arg1)
                     -- Réglage ajouté depuis : la version d'avant ne l'a pas écrit, le jeu porte la
                     -- valeur du joueur. Valeur par défaut seulement si le jeu porte celle du lieu.
                     if value == nil and NS.Exists(setting) then
-                        local preset = NS.presets[db.placePreset] and db.placePreset
+                        local held = NS.PresetValue(setting, db.placePreset)
                         value = ReadCVar(setting)
-                        if preset and setting.levels and value == NS.Sanitize(setting, setting.levels[preset]) then
+                        if held ~= nil and value == NS.Sanitize(setting, held) then
                             value = NS.GameDefault(setting)
                         end
                     end
@@ -1067,6 +1254,8 @@ events:SetScript("OnEvent", function(self, event, arg1)
             local previous = NS.db.values[setting.cvar]
             NS.db.values[setting.cvar] = NS.Sanitize(setting, ReadCVar(setting))
             if not batching then FollowExternalChange(setting, previous, NS.db.values[setting.cvar]) end
+            -- Décalage de caméra changé par /console : le centrage du personnage suit aussi.
+            FollowCameraOffset(setting, GetCVarValue(setting.cvar))
             -- Au-delà du plafond `hardMax` (menu du jeu, /console) : ramenée au maximum.
             if setting.hardMax and (ReadCVar(setting) or 0) > setting.max then NS.Apply(setting) end
             -- Valeur inchangée (réglages rendus en sortant d'un lieu) : le fondu en cours n'est pas coupé.
@@ -1179,7 +1368,8 @@ SlashCmdList.PANORAMA = function(message)
         print(L.PREFIX .. (NS.db.minimap.show and L.MSG_MINIMAP_SHOWN or L.MSG_MINIMAP_HIDDEN))
     elseif command ~= "" then
         for index, preset in ipairs(NS.presets) do
-            if preset.id == command then
+            -- Preset livré par son id (low…), preset du joueur par son nom, casse ignorée.
+            if preset.id == command or not preset.id and preset.label:lower() == command then
                 if NS.CommitTyping then NS.CommitTyping() end
                 return NS.ApplyPreset(index)
             end

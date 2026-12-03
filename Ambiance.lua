@@ -308,7 +308,8 @@ end
 
 -- Réglages graphiques d'un lieu en clair (« Bas · 400 ») ; nil : réglages du joueur.
 function NS.PlacePresetText(preset, viewDistance)
-    local text = preset and NS.presets[preset].label
+    -- Preset du lieu supprimé en combat : index périmé jusqu'à la réécriture du lieu.
+    local text = preset and NS.presets[preset] and NS.presets[preset].label
     if viewDistance then text = (text and text .. " · " or "") .. viewDistance end
     return text
 end

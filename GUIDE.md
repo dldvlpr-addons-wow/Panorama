@@ -63,6 +63,15 @@ mouse, interface, sharpening, low latency, HDR or filters.
 Changed your mind? **Undo** (footer, or `/pano undo`) restores the settings from
 before the preset.
 
+### My presets
+
+The **My presets** menu, at the end of the preset row, keeps your own presets.
+
+- **Save current settings…** asks for a name and saves the graphics quality you have now: the same settings as Low to Extra. A name already used by one of your presets replaces it.
+- Choose a preset in the menu to apply it, or type `/pano` and its name.
+- A place or a zone of the Ambiance tab can apply one of your presets, like Low to Extra.
+- **Delete** removes a preset. The places that used it go back to your settings.
+
 ## 4. Ambiance
 
 The Ambiance tab sets the look of the world: effects on top of the image. They change no game setting.
@@ -189,6 +198,9 @@ Open `/pano`, tab **HDR**. In Simple mode, the tab shows only the first three li
 
 If the image does not change, click **Restart** in the footer.
 
+**Colour precision** (Advanced) sets the precision of the rendered image: 8, 10, 16 or 32 bits.
+16 bits is the game's value. It applies after **Restart**. If the picture looks wrong, set it back to 16 bits.
+
 ### HDR troubleshooting
 
 | Problem | Fix |
@@ -207,6 +219,7 @@ Each HDR line has a Default button that puts back the game's value.
 |---|---|
 | `/pano` | Open or close the window |
 | `/pano low`, `/pano medium`, `/pano high`, `/pano extra` | Apply a preset |
+| `/pano` and the name of one of your presets | Apply that preset |
 | `/pano undo` | Cancel the last change |
 | `/pano redo` | Put back the change you just undid |
 | `/pano reset` | Put every setting and filter back to its default |

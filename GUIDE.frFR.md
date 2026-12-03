@@ -61,6 +61,15 @@ Les préréglages ne modifient que les réglages de qualité graphique de l'ongl
 Vous avez changé d'avis ? **Annuler** (pied de fenêtre, ou `/pano undo`) rétablit les réglages d'avant
 le préréglage.
 
+### Mes préréglages
+
+Le menu **Mes préréglages**, à la fin de la rangée des préréglages, garde vos propres préréglages.
+
+- **Enregistrer les réglages actuels…** demande un nom et enregistre la qualité graphique actuelle : les mêmes réglages que Bas à Extra. Un nom déjà utilisé par l'un de vos préréglages le remplace.
+- Choisissez un préréglage dans le menu pour l'appliquer, ou tapez `/pano` et son nom.
+- Un lieu ou une zone de l'onglet Ambiance peut appliquer l'un de vos préréglages, comme Bas à Extra.
+- **Supprimer** retire un préréglage. Les lieux qui l'utilisaient reviennent à vos réglages.
+
 ## 4. Ambiance
 
 L'onglet Ambiance règle le look du monde : des effets par-dessus l'image. Ils ne changent aucun réglage du jeu.
@@ -188,6 +197,9 @@ Ouvrez `/pano`, onglet **HDR**. En mode Simple, l'onglet ne montre que les trois
 
 Si l'image ne change pas, cliquez sur **Redémarrer** dans le pied de fenêtre.
 
+**Précision des couleurs** (Avancé) règle la précision de l'image rendue : 8, 10, 16 ou 32 bits.
+16 bits est la valeur du jeu. Elle s'applique après **Redémarrer**. Si l'image paraît fausse, revenez à 16 bits.
+
 ### Dépannage du HDR
 
 | Problème | Solution |
@@ -206,6 +218,7 @@ Chaque ligne HDR a un bouton Défaut qui remet la valeur du jeu.
 |---|---|
 | `/pano` | Ouvre ou ferme la fenêtre |
 | `/pano low`, `/pano medium`, `/pano high`, `/pano extra` | Applique un préréglage |
+| `/pano` et le nom de l'un de vos préréglages | Applique ce préréglage |
 | `/pano undo` | Annule la dernière modification |
 | `/pano redo` | Rétablit la modification que vous venez d'annuler |
 | `/pano reset` | Remet chaque réglage et chaque filtre par défaut |

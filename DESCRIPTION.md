@@ -2,7 +2,7 @@
 
 <p style="text-align: center;"><strong>The graphics settings hidden behind <code>/console</code>, in one window, reapplied at every login.</strong></p>
 
-<p style="text-align: center;">View distance, shadows, water, camera: 46 settings and 13 filters with sliders, checkboxes and buttons, for WoW Forever.</p>
+<p style="text-align: center;">View distance, shadows, water, camera: 48 settings and 13 filters with sliders, checkboxes and buttons, for WoW Forever.</p>
 
 <p style="text-align: center;"><a href="https://muscalab.com/addons/panorama"><strong>🌐 Website</strong></a> · <a href="https://discord.gg/EyYpyMq2km"><strong>💬 Discord</strong></a></p>
 
@@ -50,9 +50,9 @@ Nothing changes until you touch a control: on first install, Panorama starts fro
 
 ### <span style="color: #ffd100;">Graphics settings</span>
 
-- <span style="color: #ffd100;"><strong>46 settings by section:</strong></span> view distance, vegetation, shadows and lighting, environment, image, camera, mouse and interface, and experts in the Image tab, HDR in its own tab. In Advanced mode, click a section title to fold it; Experts starts folded.
-- <span style="color: #ffd100;"><strong>Four presets:</strong></span> Low, Medium, High and Extra.
-- <span style="color: #ffd100;"><strong>HDR on Windows:</strong></span> HDR output, peak or reference brightness and HDR intensity, settings the game only has as console commands.
+- <span style="color: #ffd100;"><strong>48 settings by section:</strong></span> view distance, vegetation, shadows and lighting, environment, image, camera, mouse and interface, and experts in the Image tab, HDR in its own tab. In Advanced mode, click a section title to fold it; Experts starts folded.
+- <span style="color: #ffd100;"><strong>Four presets, and yours:</strong></span> Low, Medium, High and Extra. Save your own graphics quality under a name and apply it in one click, with <code>/pano &lt;name&gt;</code> or for a place.
+- <span style="color: #ffd100;"><strong>HDR on Windows:</strong></span> HDR output, peak or reference brightness, HDR intensity and colour precision, settings the game only has as console commands.
 - <span style="color: #ffd100;"><strong>Type a value.</strong></span> Each slider has a box next to it for an exact value.
 - <span style="color: #ffd100;"><strong>Default button on every line.</strong></span>
 
@@ -61,7 +61,7 @@ Nothing changes until you touch a control: on first install, Panorama starts fro
 - <span style="color: #ffd100;"><strong>13 filters:</strong></span> black bars for a cinematic look, vignette, film grain and six tints (sepia, warm, cold, night, emerald, dusk), picked from thumbnails and a sky gradient from the top of the screen. No CVar changed.
 - <span style="color: #ffd100;"><strong>My filters:</strong></span> a tab to build as many filters of your own as you want, each with a name, a color set with Red, Green and Blue sliders or the game's color picker, a tint strength, a vignette, a film grain, a contrast, a brightness and a gamma. You see the filter on the game while you set it. Pick it on the Filter line of the Ambiance tab, or for a place or a zone.
 - <span style="color: #ffd100;"><strong>Three ambiance modes:</strong></span> the Mode menu of the Ambiance tab picks <strong>Fixed</strong> (default: the same filter everywhere, Base or one of your filters), <strong>Day and night</strong> (a day tint by day and a night tint at night) or <strong>By place</strong>.
-- <span style="color: #ffd100;"><strong>By place:</strong></span> tint, vignette and grain follow the place (dungeon, indoors, rain, snow, sandstorm, kind of zone), the sky follows the time of day. Each context, and any zone you pick, has its own values. A place or a zone can also apply a graphics preset (Low, Medium, High, Extra) or a scenery distance while you are there, whatever the ambiance mode; your own settings come back when you leave.
+- <span style="color: #ffd100;"><strong>By place:</strong></span> tint, vignette and grain follow the place (dungeon, indoors, rain, snow, sandstorm, kind of zone), the sky follows the time of day. Each context, and any zone you pick, has its own values. A place or a zone can also apply a graphics preset (Low, Medium, High, Extra or one of yours) or a scenery distance while you are there, whatever the ambiance mode; your own settings come back when you leave.
 
 ### <span style="color: #ffd100;">Safe for your game</span>
 
@@ -101,6 +101,7 @@ Full list in the **Files** tab.
 |---|---|
 | `/pano` | Open or close the window |
 | `/pano low`, `medium`, `high`, `extra` | Apply a preset |
+| `/pano` and the name of one of your presets | Apply that preset |
 | `/pano undo` | Cancel the last change |
 | `/pano redo` | Put back the change you just undid |
 | `/pano reset` | Reset every setting changed in Panorama, and every filter |

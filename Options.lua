@@ -171,14 +171,17 @@ local SameValue = NS.SameValue
 
 -- Index du préréglage dont toutes les valeurs égalent les valeurs actuelles, sinon nil.
 function NS.CurrentPreset()
+    -- Preset livré d'abord ; preset du joueur sans aucune valeur comparée : jamais reconnu.
     for index in ipairs(NS.presets) do
-        local match = true
+        local match, compared = true, false
         for _, setting in ipairs(NS.settings) do
-            if match and setting.levels and NS.Exists(setting) then
-                match = SameValue(setting, NS.db.values[setting.cvar], NS.Sanitize(setting, setting.levels[index]))
+            local value = setting.levels and NS.PresetValue(setting, index)
+            if match and value ~= nil and NS.Exists(setting) then
+                compared = true
+                match = SameValue(setting, NS.db.values[setting.cvar], NS.Sanitize(setting, value))
             end
         end
-        if match then return index end
+        if match and compared then return index end
     end
 end
 
@@ -473,6 +476,7 @@ local function RefreshControls()
         if index == current then button:LockHighlight() else button:UnlockHighlight() end
         button.ShowBorder(index == current)
     end
+    panel.userPresetMenu:GenerateMenu()   -- preset du joueur reconnu, liste relue
     local pending = RestartPending()
     if pending then panel.restart:LockHighlight() else panel.restart:UnlockHighlight() end
     panel.restart.ShowBorder(pending)
@@ -1215,6 +1219,78 @@ local function CreateBlockLabels(block, labels)
     return 14 + math.ceil(width) + 12
 end
 
+-- Menu Mes presets, au bout de la ligne des presets livrés : appliquer un preset du joueur,
+-- enregistrer les réglages actuels sous un nom, supprimer un preset (après confirmation).
+local function CreateUserPresetMenu(block, x)
+    -- Nom saisi : Entrée ou Enregistrer. Nom déjà pris par un preset du joueur : il est remplacé.
+    local function Save(popup)
+        local box = popup.GetEditBox and popup:GetEditBox() or popup.editBox
+        NS.SaveUserPreset(box:GetText())
+    end
+    StaticPopupDialogs.PANORAMA_SAVE_PRESET = { text = L.USER_PRESET_SAVE_PROMPT, button1 = SAVE or OKAY, button2 = CANCEL,
+        hasEditBox = true, maxLetters = 24,
+        OnShow = function(self)
+            local box = self.GetEditBox and self:GetEditBox() or self.editBox
+            box:SetText("")
+            box:SetFocus()
+        end,
+        OnAccept = function(self) CommitTyping() Save(self) end,
+        EditBoxOnEnterPressed = function(self)
+            local popup = self:GetParent()
+            CommitTyping()
+            Save(popup)
+            popup:Hide()
+        end,
+        EditBoxOnEscapePressed = function(self) self:GetParent():Hide() end,
+        timeout = 0, whileDead = true, hideOnEscape = true }
+    -- `data` : valeurs du preset nommé dans la question, retrouvé à la réponse (la liste a pu changer
+    -- entre-temps : Annuler). Déjà effacé : rien à supprimer.
+    StaticPopupDialogs.PANORAMA_DELETE_PRESET = { text = L.USER_PRESET_DELETE_CONFIRM, button1 = YES, button2 = NO,
+        OnAccept = function(_, values)
+            CommitTyping()
+            for index = NS.BUILTIN_PRESETS + 1, #NS.presets do
+                if NS.presets[index].values == values then return NS.DeleteUserPreset(index) end
+            end
+        end, timeout = 0, whileDead = true, hideOnEscape = true }
+
+    local dropdown = CreateFrame("DropdownButton", nil, block, "WowStyle1DropdownTemplate")
+    dropdown:SetWidth(596 - x)
+    dropdown:SetPoint("LEFT", panel, "TOPLEFT", x, -172)
+    -- Aucun preset du joueur reconnu : le menu porte son titre.
+    if dropdown.SetDefaultText then dropdown:SetDefaultText(L.USER_PRESETS) end
+    panel.userPresetMenu = dropdown
+    -- Preset courant calculé une fois par construction du menu, pas pour chaque ligne.
+    local current
+    local function IsSelected(index) return current == index end
+    local function Choose(index)
+        CommitTyping()
+        NS.ApplyPreset(index)
+    end
+    dropdown:SetupMenu(function(_, root)
+        current = NS.CurrentPreset()
+        root:SetScrollMode(320)
+        for index = NS.BUILTIN_PRESETS + 1, #NS.presets do
+            root:CreateRadio(NS.presets[index].label, IsSelected, Choose, index)
+        end
+        if #NS.presets == NS.BUILTIN_PRESETS then root:CreateTitle(L.USER_PRESETS_NONE) end
+        root:CreateDivider()
+        root:CreateButton(L.USER_PRESET_SAVE, function()
+            CommitTyping()
+            StaticPopup_Show("PANORAMA_SAVE_PRESET")
+        end)
+        if #NS.presets > NS.BUILTIN_PRESETS then
+            local delete = root:CreateButton(L.USER_PRESET_DELETE)
+            for index = NS.BUILTIN_PRESETS + 1, #NS.presets do
+                local preset = NS.presets[index]
+                delete:CreateButton(preset.label, function()
+                    StaticPopup_Show("PANORAMA_DELETE_PRESET", preset.label, nil, preset.values)
+                end)
+            end
+        end
+    end)
+    DropdownTooltip(dropdown, L.USER_PRESETS, L.USER_PRESETS_TIP)
+end
+
 -- Onglet Image : préréglages, et réglages graphiques imposés par le lieu en cours.
 local function CreateImageBlock()
     local block = CreateFrame("Frame", nil, panel)
@@ -1247,10 +1323,11 @@ local function CreateImageBlock()
     hover:EnableMouse(true)
     Tooltip(hover, L.PLACE_PRESET_TIP)
     panel.presetButtons = {}
-    for index, preset in ipairs(NS.presets) do
+    for index = 1, NS.BUILTIN_PRESETS do
+        local preset = NS.presets[index]
         local button = CreateFrame("Button", nil, block, "UIPanelButtonTemplate")
-        button:SetSize(142, 24)
-        button:SetPoint("TOPLEFT", panel, "TOPLEFT", 14 + (index - 1) * (142 + 6), -160)
+        button:SetSize(104, 24)
+        button:SetPoint("TOPLEFT", panel, "TOPLEFT", 14 + (index - 1) * (104 + 6), -160)
         button:SetText(preset.label)
         button:SetScript("OnClick", function() CommitTyping() NS.ApplyPreset(index) end)
         button:SetScript("OnEnter", function(self)
@@ -1264,6 +1341,7 @@ local function CreateImageBlock()
         button.ShowBorder = CreateBorder(button, 2, 2, 1, 0.82, 0, 1)
         panel.presetButtons[index] = button
     end
+    CreateUserPresetMenu(block, 14 + NS.BUILTIN_PRESETS * (104 + 6))
 end
 
 -- Ligne Filtre du bloc Ambiance (modes Fixe et Jour et nuit) : Base ou un filtre du joueur, réglé

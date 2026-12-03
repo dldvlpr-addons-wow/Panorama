@@ -16,7 +16,7 @@ Guide button in the panel opens the same guide in the game.
 
 ## Features
 
-- **46 settings and 13 filters** in four tabs: Image (view distance, vegetation, shadows and
+- **48 settings and 13 filters** in four tabs: Image (view distance, vegetation, shadows and
   lighting, environment, image, camera, mouse and interface, experts), HDR, Ambiance (filters and ambiance
   modes) and My filters.
 - **Your values are kept**: a value set with `/console` beyond a slider's range is kept. The game
@@ -32,6 +32,8 @@ Guide button in the panel opens the same guide in the game.
   Graphics menu. You can turn it off.
 - **Combat safe**: changes made during combat are applied when combat ends.
 - **Graphics restart button**: it restarts the graphics engine without leaving the game.
+- **My presets**: save the graphics quality you have now under a name, apply it from the My presets
+  menu, the minimap button or `/pano <name>`, or for a place in By place mode.
 - **Presets**: Low, Medium, High and Extra set the main graphics settings at once. They do not change
   camera, mouse, comfort, sharpening or low latency settings.
 - **Default button on every line**: it puts that setting back to the value it had in the game
@@ -71,9 +73,9 @@ Guide button in the panel opens the same guide in the game.
 | Image | Shadows and lighting | Soft shadows, shadow resolution, sun shafts, ambient occlusion |
 | Image | Environment | Water detail, sky detail, weather intensity, physics |
 | Image | Image | Sharpening filter, sharpening reduction, low latency mode, bloom intensity, grey screen on death, violence level, projected textures, reduce spell effects, contrast, brightness, gamma |
-| Image | Camera, mouse and interface | Camera distance, raw mouse input, screenshot quality, zoom speed |
+| Image | Camera, mouse and interface | Camera distance, raw mouse input, screenshot quality, zoom speed, camera side offset |
 | Image | Experts (console only) | Water reflections, water ripples, terrain detail distance, building detail distance, creature detail distance, object detail scale, small object culling, object fade distance, horizon start, grass fade distance, particle density, depth-based transparency |
-| HDR | HDR output | HDR output, use peak brightness, peak brightness, HDR intensity, use reference brightness, reference brightness |
+| HDR | HDR output | HDR output, use peak brightness, peak brightness, HDR intensity, use reference brightness, reference brightness, colour precision |
 | Ambiance | Top of the tab | Mode (Fixed, Day and night, By place); filter (Base or one of your filters) |
 | Ambiance | Day and night | Day tint, day tint strength, night tint, night tint strength |
 | Ambiance | Filter settings | Color tint, tint strength, vignette, film grain |
@@ -90,6 +92,7 @@ Guide button in the panel opens the same guide in the game.
 | `/pano apply` | Write again the settings changed in Panorama |
 | `/pano restart` | Restart the graphics engine |
 | `/pano low`, `/pano medium`, `/pano high`, `/pano extra` | Apply a preset |
+| `/pano` and the name of one of your presets | Apply that preset |
 | `/pano undo` | Cancel the last change |
 | `/pano redo` | Put back the change you just undid |
 | `/pano reset` | Put every setting and filter back to its default |

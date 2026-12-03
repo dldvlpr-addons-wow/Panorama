@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.10.0
+
+### New
+- **My presets**: in the Image tab, the My presets menu saves the graphics quality you have now under
+  a name (the same settings as Low to Extra), applies it, and deletes it. Your presets are also in the
+  minimap menu, in `/pano <name>`, and in the preset choice of a place or a zone (By place mode).
+  Deleting a preset sends the places that used it back to your settings. Undo cancels a save or a delete.
+- **Camera side offset** (Camera section, Advanced): moves the camera to the side, over the shoulder.
+  While the camera is offset, the game's "keep character centred" option is off; it comes back at 0.
+- **Colour precision** (HDR tab, Advanced): 8, 10, 16 or 32 bits for the rendered image. Applies after
+  a graphics restart.
+
+### Changed
+- Higher slider limits, checked in the game: grass distance up to 500, horizon start up to 8000,
+  shadow resolution 4096, HDR intensity up to 10.
+
 ## 1.9.4
 
 ### New
