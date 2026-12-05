@@ -377,3 +377,8 @@ L.MSG_USER_PRESET_LIMIT = "не больше %d наборов: сначала �
 L.MSG_USER_PRESET_SAVED = "набор %s сохранён."
 L.MSG_USER_PRESET_UPDATED = "набор %s заменён текущими настройками."
 L.MSG_USER_PRESET_DELETED = "набор %s удалён."
+
+-- Fenêtre des nouveautés (WhatsNew.lua) et avis de version plus récente (VersionCheck.lua).
+L.NEWS_TITLE = "Что нового в Panorama %s"
+L.NEWS_SLIDER_LIMITS = "Расширенные пределы ползунков"
+L.MSG_NEWER_VERSION = "доступна версия %s, у вас %s. Обновите Panorama через CurseForge или Wago."

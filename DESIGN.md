@@ -296,6 +296,13 @@ x 0, texte à x 20. Tableau : colonne gauche 158 de large, droite à x 170. Text
 généré depuis les `GUIDE*.md` par `tests/build_guide.lua`. Les `GUIDE*.md` nomment les anciens
 onglets : à réécrire avec cette refonte.
 
+### Fenêtre des nouveautés
+
+`WhatsNew.lua` : même fenêtre que le guide (`NS.BuildTextWindow`), centrée, hauteur ajustée au texte
+(640 au plus). Ouverte seule une fois, à la connexion qui suit une mise à jour, jamais au premier
+lancement. Titre `NEWS_TITLE` ; titres et textes repris des libellés et infobulles des réglages ;
+curseurs relevés en lignes de tableau (libellé, nouveau maximum).
+
 ## 3. Grille
 
 - Marge gauche 14, liste 560 de large (x 14-574), zone de la barre de défilement 36. Barre cachée quand

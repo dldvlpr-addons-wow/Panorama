@@ -376,3 +376,8 @@ L.MSG_USER_PRESET_LIMIT = "最多 %d 個預設：請先刪除一個。"
 L.MSG_USER_PRESET_SAVED = "已儲存預設 %s。"
 L.MSG_USER_PRESET_UPDATED = "已用目前設定取代預設 %s。"
 L.MSG_USER_PRESET_DELETED = "已刪除預設 %s。"
+
+-- Fenêtre des nouveautés (WhatsNew.lua) et avis de version plus récente (VersionCheck.lua).
+L.NEWS_TITLE = "Panorama %s 新功能"
+L.NEWS_SLIDER_LIMITS = "滑桿上限提高"
+L.MSG_NEWER_VERSION = "已有 %s 版本，你的版本是 %s。請透過 CurseForge 或 Wago 更新 Panorama。"

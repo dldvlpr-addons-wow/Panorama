@@ -79,6 +79,16 @@ Nothing changes until you touch a control: on first install, Panorama starts fro
 
 ---
 
+## <span style="color: #3c3;">🆕 New in 1.10.0</span>
+
+- <span style="color: #ffd100;"><strong>My presets:</strong></span> in the Image tab, save your settings under a name, apply it, delete it. Your presets are also in the minimap menu, in <code>/pano &lt;name&gt;</code>, and in the preset choice of a place or a zone.
+- <span style="color: #ffd100;"><strong>Camera side offset</strong></span> (Camera section, Advanced view): moves the camera to the side, over the shoulder.
+- <span style="color: #ffd100;"><strong>Higher slider limits:</strong></span> grass distance up to 500, horizon start up to 8000, shadow resolution 4096, HDR intensity up to 10.
+- <span style="color: #ffd100;"><strong>What's new window:</strong></span> after an update, the first login shows what changed.
+- <span style="color: #ffd100;"><strong>Newer version notice:</strong></span> Panorama tells your guild and group which version you have. When someone has a newer one, one chat line says so, once per session.
+
+---
+
 ## <span style="color: #3c3;">🆕 New in 1.9.0</span>
 
 - <span style="color: #ffd100;"><strong>A new window:</strong></span> four tabs (Image, HDR, Ambiance, My filters), <strong>Simple</strong> or <strong>Advanced</strong> view next to the title, a <strong>Current look:</strong> bar that says who sets the look on the world, an <strong>Options</strong> menu, and Undo, Redo and Restart in the footer.

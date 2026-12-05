@@ -22,14 +22,12 @@ local function Text(parent, font, x, y, width, text)
     return label:GetStringHeight()
 end
 
-local function Build()
-    guide = CreateFrame("Frame", "PanoramaGuideFrame", UIParent, "BasicFrameTemplate")
+-- Fenêtre défilante qui affiche `blocks` ({ type, texte, repère } : h1 titre, h2, h3, p, li, row),
+-- partagée avec la fenêtre des nouveautés (WhatsNew.lua). `name` : nom global, pour Échap.
+function NS.BuildTextWindow(name, blocks)
+    local guide = CreateFrame("Frame", name, UIParent, "BasicFrameTemplate")
     guide:SetSize(590, 640)
-    if PanoramaFrame then
-        guide:SetPoint("TOPLEFT", PanoramaFrame, "TOPRIGHT", 4, 0)
-    else
-        guide:SetPoint("CENTER")
-    end
+    guide:SetPoint("CENTER")
     guide:SetFrameStrata("DIALOG")
     guide:SetToplevel(true)
     guide:SetClampedToScreen(true)
@@ -38,7 +36,7 @@ local function Build()
     guide:RegisterForDrag("LeftButton")
     guide:SetScript("OnDragStart", guide.StartMoving)
     guide:SetScript("OnDragStop", guide.StopMovingOrSizing)
-    tinsert(UISpecialFrames, "PanoramaGuideFrame")
+    tinsert(UISpecialFrames, name)
 
     local scroll = CreateFrame("ScrollFrame", nil, guide, "UIPanelScrollFrameTemplate")
     scroll:SetPoint("TOPLEFT", 14, -32)
@@ -48,7 +46,7 @@ local function Build()
     scroll:SetScrollChild(content)
 
     local y = 0
-    for index, block in ipairs(NS.guides[NS.language] or NS.guides.enUS) do
+    for index, block in ipairs(blocks) do
         local kind = block[1]
         if kind == "h1" then
             guide.TitleText:SetText(block[2])
@@ -68,9 +66,17 @@ local function Build()
         end
     end
     content:SetHeight(-y + 12)
+    return guide, -y + 12
 end
 
 function NS.ToggleGuide()
-    if not guide then Build() return guide:Show() end
+    if not guide then
+        guide = NS.BuildTextWindow("PanoramaGuideFrame", NS.guides[NS.language] or NS.guides.enUS)
+        if PanoramaFrame then
+            guide:ClearAllPoints()
+            guide:SetPoint("TOPLEFT", PanoramaFrame, "TOPRIGHT", 4, 0)
+        end
+        return guide:Show()
+    end
     guide:SetShown(not guide:IsShown())
 end

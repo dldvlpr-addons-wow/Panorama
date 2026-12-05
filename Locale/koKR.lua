@@ -377,3 +377,8 @@ L.MSG_USER_PRESET_LIMIT = "프리셋은 최대 %d개입니다: 먼저 하나를 
 L.MSG_USER_PRESET_SAVED = "%s 프리셋을 저장했습니다."
 L.MSG_USER_PRESET_UPDATED = "%s 프리셋을 현재 설정으로 대체했습니다."
 L.MSG_USER_PRESET_DELETED = "%s 프리셋을 삭제했습니다."
+
+-- Fenêtre des nouveautés (WhatsNew.lua) et avis de version plus récente (VersionCheck.lua).
+L.NEWS_TITLE = "Panorama %s의 새로운 기능"
+L.NEWS_SLIDER_LIMITS = "슬라이더 최대값 상향"
+L.MSG_NEWER_VERSION = "%s 버전이 나왔습니다. 현재 버전은 %s입니다. CurseForge 또는 Wago에서 Panorama를 업데이트하세요."

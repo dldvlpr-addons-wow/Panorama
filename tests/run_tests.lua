@@ -1602,4 +1602,74 @@ handler(frame, "CVAR_UPDATE", "test_cameraOverShoulder")
 assert(cvars.CameraKeepCharacterCentered == "1" and PanoramaDB.keepCentered == nil, "décalage nul par /console : centrage rendu")
 print = realPrint
 
+-- Fenêtre des nouveautés (WhatsNew.lua) : jamais au premier lancement, une fois après une mise à jour.
+local opened = 0
+local window = { SetHeight = function(self, height) self.height = height end }
+local nsNews = { L = setmetatable({ NEWS_TITLE = "%s" }, { __index = function(_, key) return key end }),
+                 settings = { { cvar = "groundEffectDist", max = 500 }, { cvar = "shadowTextureSize", choices = { 1024, 4096 } } },
+                 Exists = function() return true end,
+                 BuildTextWindow = function(_, blocks)
+                     opened = opened + 1
+                     window.blocks = blocks
+                     return window, 100
+                 end }
+assert(loadfile("WhatsNew.lua"))("Panorama", nsNews)
+nsNews.db = {}
+nsNews.ShowNewsOnce(true)
+assert(opened == 0 and nsNews.db.newsSeen == "1.10.0", "premier lancement : rien montré, nouveautés vues")
+nsNews.db = {}
+nsNews.ShowNewsOnce(false)
+nsNews.ShowNewsOnce(false)
+assert(opened == 1 and window.height == 150, "mise à jour : montrée une fois, à la taille du texte")
+local rows = 0
+for _, block in ipairs(window.blocks) do
+    if block[1] == "row" then rows = rows + 1 end
+end
+assert(rows == 2 and window.blocks[#window.blocks][3] == "4096", "nouveaux maximums listés, choix compris")
+
+-- Avis de version (VersionCheck.lua) : version 1.10.0, en guilde, hors groupe.
+local sent, printed, refuseNext = {}, {}, false
+C_AddOns = { GetAddOnMetadata = function(_, field) return field == "Version" and "1.10.0" or nil end }
+C_ChatInfo = { RegisterAddonMessagePrefix = function() return 0 end,
+               IsAddonMessagePrefixRegistered = function(prefix) return prefix == "Panorama" end,
+               InChatMessagingLockdown = function() return false end,
+               SendAddonMessage = function(prefix, text, chatType, target)
+                   -- 3 = AddonMessageThrottle : refus passager.
+                   if refuseNext then refuseNext = false; return 3 end
+                   sent[#sent + 1] = { prefix = prefix, text = text, chatType = chatType, target = target }
+                   return 0
+               end }
+IsInGuild = function() return true end
+IsInGroup = function() return false end
+IsInRaid = function() return false end
+LE_PARTY_CATEGORY_INSTANCE = 2
+for index = #timers, 1, -1 do timers[index] = nil end
+local nsVersion = { L = { PREFIX = "", MSG_NEWER_VERSION = "%s > %s" } }
+assert(loadfile("VersionCheck.lua"))("Panorama", nsVersion)
+assert(nsVersion.IsNewerVersion(nsVersion.ParseVersion("1.10.0"), nsVersion.ParseVersion("1.9.4")), "1.10.0 plus récente que 1.9.4")
+assert(not nsVersion.ParseVersion("1.10.0-alpha") and not nsVersion.ParseVersion("|cff1.2.3")
+       and not nsVersion.ParseVersion("1.2.3-beta1|r"), "texte mal formé refusé")
+local beta1, beta2 = nsVersion.ParseVersion("1.10.0-beta1"), nsVersion.ParseVersion("1.10.0-beta2")
+assert(nsVersion.IsNewerVersion(beta2, beta1) and nsVersion.IsNewerVersion(nsVersion.ParseVersion("1.10.0"), beta2)
+       and nsVersion.IsNewerVersion(beta1, nsVersion.ParseVersion("1.9.4")), "bêta : après la précédente, avant la stable")
+handler(frame, "PLAYER_ENTERING_WORLD", true, false)
+assert(#sent == 0 and #timers == 1, "annonce différée après la connexion")
+timers[1].callback()
+assert(#sent == 1 and sent[1].chatType == "GUILD" and sent[1].text == "1.10.0", "annonce en guilde")
+print = function(text) printed[#printed + 1] = text end
+handler(frame, "CHAT_MSG_ADDON", "Panorama", "1.10.0", "GUILD", "Moi-Royaume")
+assert(#sent == 1 and #printed == 0, "même version (nos messages) : rien")
+refuseNext = true
+handler(frame, "CHAT_MSG_ADDON", "Panorama", "1.9.4", "GUILD", "Ancien-Royaume")
+assert(#sent == 1, "réponse refusée (débit) : rien d'envoyé")
+handler(frame, "CHAT_MSG_ADDON", "Panorama", "1.9.4", "GUILD", "Ancien-Royaume")
+handler(frame, "CHAT_MSG_ADDON", "Panorama", "1.9.4", "GUILD", "Ancien-Royaume")
+assert(#sent == 2 and sent[2].chatType == "WHISPER" and sent[2].target == "Ancien-Royaume", "version plus ancienne : une réponse par joueur")
+handler(frame, "CHAT_MSG_ADDON", "Panorama", "1.11.0", "GUILD", "Recent-Royaume")
+handler(frame, "CHAT_MSG_ADDON", "Panorama", "1.12.0", "GUILD", "Autre-Royaume")
+assert(#printed == 1 and printed[1] == "1.11.0 > 1.10.0", "version plus récente : un seul avis par session")
+handler(frame, "CHAT_MSG_ADDON", "AutreAddon", "9.9.9", "GUILD", "X")
+assert(#printed == 1 and #sent == 2, "autre préfixe ignoré")
+print = realPrint
+
 io.write("ok\n")

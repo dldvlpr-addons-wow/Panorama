@@ -9,10 +9,15 @@
   Deleting a preset sends the places that used it back to your settings. Undo cancels a save or a delete.
 - **Camera side offset** (Camera section, Advanced): moves the camera to the side, over the shoulder.
   While the camera is offset, the game's "keep character centred" option is off; it comes back at 0.
+- **What's new window**: after an update, the first login shows what changed. Not shown on a first install.
+- **Newer version notice**: Panorama tells your guild and group which version you have. When someone
+  has a newer one, one chat line says so, once per session.
 
 ### Changed
 - Higher slider limits, checked in the game: grass distance up to 500, horizon start up to 8000,
   shadow resolution 4096, HDR intensity up to 10.
+- **Minimap button**: now made with LibDBIcon, so minimap button collectors can hold it.
+  Its position and hidden state are kept.
 
 ## 1.9.4
 

@@ -376,3 +376,8 @@ L.MSG_USER_PRESET_LIMIT = "%d preimpostazioni al massimo: eliminane prima una."
 L.MSG_USER_PRESET_SAVED = "preimpostazione %s salvata."
 L.MSG_USER_PRESET_UPDATED = "preimpostazione %s sostituita dalle impostazioni attuali."
 L.MSG_USER_PRESET_DELETED = "preimpostazione %s eliminata."
+
+-- Fenêtre des nouveautés (WhatsNew.lua) et avis de version plus récente (VersionCheck.lua).
+L.NEWS_TITLE = "Novità di Panorama %s"
+L.NEWS_SLIDER_LIMITS = "Limiti dei cursori più alti"
+L.MSG_NEWER_VERSION = "la versione %s è disponibile, hai la %s. Aggiorna Panorama da CurseForge o Wago."

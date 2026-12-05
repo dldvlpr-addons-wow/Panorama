@@ -378,3 +378,8 @@ L.MSG_USER_PRESET_LIMIT = "%d presets at most: delete one first."
 L.MSG_USER_PRESET_SAVED = "preset %s saved."
 L.MSG_USER_PRESET_UPDATED = "preset %s replaced by the current settings."
 L.MSG_USER_PRESET_DELETED = "preset %s deleted."
+
+-- Fenêtre des nouveautés (WhatsNew.lua) et avis de version plus récente (VersionCheck.lua).
+L.NEWS_TITLE = "What's new in Panorama %s"
+L.NEWS_SLIDER_LIMITS = "Higher slider limits"
+L.MSG_NEWER_VERSION = "version %s is available, you have %s. Update Panorama from CurseForge or Wago."

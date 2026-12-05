@@ -9,6 +9,10 @@ ignore:
   - .claude
   - .github
   - DESCRIPTION.md
+  - DESIGN.md
+  - README.md
+  # Sources des Guide/*.lua, générés par tests/build_guide.lua.
+  - "GUIDE*.md"
   - Media/curseforge
   - "*.zip"
   - "*.png"

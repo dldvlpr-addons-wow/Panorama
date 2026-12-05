@@ -1185,8 +1185,13 @@ events:SetScript("OnEvent", function(self, event, arg1)
         -- les autres donnent le premier onglet.
         if not knownTab then db.tab = (db.tab == "filters" or db.tab == "look") and "ambiance" or NS.tabs[1] end
         if type(db.minimap) ~= "table" then db.minimap = {} end
-        if type(db.minimap.angle) ~= "number" then db.minimap.angle = 200 end
+        -- Position lue et écrite par LibDBIcon (minimapPos) ; `angle` est celle du bouton d'avant la 1.10.
+        if type(db.minimap.minimapPos) ~= "number" then
+            db.minimap.minimapPos = type(db.minimap.angle) == "number" and db.minimap.angle or 200
+        end
+        db.minimap.angle = nil
         if type(db.minimap.show) ~= "boolean" then db.minimap.show = true end
+        db.minimap.hide = not db.minimap.show
         -- Valeur de CameraKeepCharacterCentered d'avant le décalage de caméra (FollowCameraOffset).
         if type(db.keepCentered) ~= "string" then db.keepCentered = nil end
         for _, setting in ipairs(NS.settings) do
@@ -1257,6 +1262,7 @@ events:SetScript("OnEvent", function(self, event, arg1)
         -- Les filtres ne sont pas des CVars : toujours reposés, réapplication coupée ou non.
         if NS.ApplyFilters then NS.ApplyFilters() end
         if filtersReset > 0 then print(L.PREFIX .. L.MSG_FILTERS_RESET:format(filtersReset)) end
+        if NS.ShowNewsOnce then NS.ShowNewsOnce(firstRun) end
     elseif AMBIANCE_EVENTS[event] then
         if NS.db and NS.UpdateAmbiance then NS.UpdateAmbiance() end
     elseif event == "VARIABLES_LOADED" or event == "PLAYER_ENTERING_WORLD" then
