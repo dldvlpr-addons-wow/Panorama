@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.10.1
+
+### Fixed
+- **Minimap button**: clicking or dragging it no longer raises the Lua error
+  "Cannot set tex coords when texture has mask". Its logo is now drawn sharp at button size,
+  also when a minimap button collector holds it.
+
 ## 1.10.0
 
 ### New

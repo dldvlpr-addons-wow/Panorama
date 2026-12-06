@@ -4,7 +4,8 @@
 local addonName, NS = ...
 local L = NS.L
 
-local LOGO = "Interface\\AddOns\\" .. addonName .. "\\Media\\logo"
+-- Icône 32 px détourée en rond : le logo 256 px, sans mipmaps, crénelait à la taille du bouton.
+local ICON = "Interface\\AddOns\\" .. addonName .. "\\Media\\minimap-icon"
 local icon = LibStub("LibDBIcon-1.0")
 
 local function ShowMenu(owner)
@@ -33,7 +34,7 @@ end
 function NS.BuildMinimapButton()
     local launcher = LibStub("LibDataBroker-1.1"):NewDataObject(addonName, {
         type = "launcher",
-        icon = LOGO,
+        icon = ICON,
         OnClick = function(frame, mouseButton)
             if mouseButton == "RightButton" then
                 ShowMenu(frame)
@@ -49,8 +50,6 @@ function NS.BuildMinimapButton()
         end,
     })
     icon:Register(addonName, launcher, NS.db.minimap)
-    -- Logo carré : masque rond, comme l'ancien bouton, pour rester dans l'anneau doré.
-    icon:GetMinimapButton(addonName).icon:SetMask("Interface\\CharacterFrame\\TempPortraitAlphaMask")
 end
 
 -- Libellés du raccourci (Bindings.xml) dans Options > Raccourcis : globales lues par le jeu,
