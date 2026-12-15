@@ -1296,6 +1296,14 @@ events:SetScript("OnEvent", function(self, event, arg1)
         -- (Config.wtf, détection automatique). Premier lancement : les valeurs viennent du jeu, rien à écrire.
         -- Le plafond `hardMax` est écrit dans tous les cas.
         -- Minuteur armé avant ApplyAll : une erreur d'écriture ne coupe ni l'ambiance ni la passe finale.
+        -- Fenêtres d'accueil, armées avant tout le reste : une erreur plus bas dans la connexion ne les
+        -- empêche pas. Nouveautés après une mise à jour (WhatsNew.lua) ; au premier lancement, choix
+        -- guidé du préréglage et du mode d'ambiance (FirstLaunch.lua). Erreur remontée, pas avalée.
+        C_Timer.After(1, function()
+            if not NS.db then return end
+            if NS.ShowNewsOnce then xpcall(NS.ShowNewsOnce, geterrorhandler(), firstRun) end
+            if firstRun and NS.ShowFirstLaunch then xpcall(NS.ShowFirstLaunch, geterrorhandler()) end
+        end)
         C_Timer.After(LOGIN_SETTLE_SECONDS, function()
             loginSettled = true
             -- Repli armé avant l'ambiance : une erreur de StartAmbiance ne bloque pas la passe finale.
@@ -1315,9 +1323,6 @@ events:SetScript("OnEvent", function(self, event, arg1)
         -- Les filtres ne sont pas des CVars : toujours reposés, réapplication coupée ou non.
         if NS.ApplyFilters then NS.ApplyFilters() end
         if filtersReset > 0 then print(L.PREFIX .. L.MSG_FILTERS_RESET:format(filtersReset)) end
-        if NS.ShowNewsOnce then NS.ShowNewsOnce(firstRun) end
-        -- Premier lancement : choix guidé du préréglage et du mode d'ambiance (FirstLaunch.lua).
-        if firstRun and NS.ShowFirstLaunch then NS.ShowFirstLaunch() end
     elseif AMBIANCE_EVENTS[event] then
         -- Bandes d'entrée de lieu (Filter.lua) : un seul passage des filtres, qui reprend aussi l'ambiance.
         if NS.db and NS.CheckZoneEntrance and event:find("^ZONE_CHANGED") and NS.CheckZoneEntrance() then
