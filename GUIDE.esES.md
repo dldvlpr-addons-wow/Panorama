@@ -22,15 +22,15 @@ El botón del minimapa:
 |---|---|
 | **Simple**, **Avanzado** (junto al título) | Simple: cada pestaña muestra una lista corta de los ajustes principales, sin secciones. Avanzado: todos los ajustes, por secciones, con las reglas por lugar y la sección Expertos. En la primera instalación es Simple; si ya usabas Panorama, es Avanzado. La búsqueda siempre encuentra todos los ajustes. |
 | Guía (arriba a la derecha) | Abre esta guía en el juego. |
-| Menú **Opciones** (arriba a la derecha) | **Idioma** (idioma del juego o uno de diez idiomas; al cambiarlo se recarga la interfaz), **Aplicar en cada conexión**, **Botón del minimapa**, **Restablecer todo…**. |
-| **Aspecto actual:** (barra bajo el título) | El aspecto que hay ahora sobre el mundo y quién lo fija: tú, Día y noche o el lugar. Su botón (**Editar**, **Editar esta regla**) abre dónde cambiarlo. Pasa el ratón por la barra para ver cuál va primero. |
+| Menú **Opciones** (arriba a la derecha) | **Idioma** (idioma del juego o uno de diez idiomas; al cambiarlo se recarga la interfaz), **Aplicar en cada conexión**, **Botón del minimapa**, **Contador de FPS en pantalla** (fotogramas por segundo fuera de la ventana; arrástralo para moverlo), **Primeros pasos…** (la ventana de bienvenida), **Restablecer todo…**. |
+| **Aspecto actual:** (barra bajo el título) | El aspecto que hay ahora sobre el mundo y quién lo fija: tú, Día y noche o el lugar. Su botón (**Editar**, **Editar regla**) abre dónde cambiarlo. Pasa el ratón por la barra para ver cuál va primero. |
 | Pestañas | **Imagen** (calidad gráfica), **HDR**, **Ambiente** (aspecto del mundo), **Mis filtros**. Se recuerda la pestaña abierta. |
 | Cuadro de búsqueda (a la derecha de las pestañas) | Escribe una palabra para listar los ajustes que coinciden de todas las pestañas. Bórrala para volver. |
-| Preajustes (pestaña Imagen) | Bajo, Medio, Alto, Extra. Se resalta el preajuste que coincide con tus ajustes. |
+| Preajustes (pestaña Imagen) | Bajo, Medio, Alto, Extra. Se resalta el preajuste que coincide con tus ajustes. **Actual:** al lado nombra tu preajuste, o el más cercano seguido de «modificado», o «personalizado». Mientras un lugar aplica sus propios gráficos, muestra **Tuyo:**. |
 | Pie | **Deshacer** anula tu último cambio: control deslizante, casilla, preajuste, filtro, ambiente o Restablecer todo. **Rehacer** lo recupera. Los últimos 20 cambios se conservan hasta `/reload`. **Reiniciar** reinicia el motor gráfico. En el centro se ven las imágenes por segundo (FPS). |
 
-En el modo Avanzado, haz clic en el título de una sección para plegarla o desplegarla. La sección **Expertos (solo consola)** empieza
-plegada. El título de una sección indica cuántos de sus ajustes has cambiado.
+En el modo Avanzado, haz clic en el título de una sección para plegarla o desplegarla. La sección **Expertos** empieza
+plegada; sus ajustes se agrupan por subtítulos: agua, distancias de detalle, partículas, sombras, personajes. El título de una sección indica cuántos de sus ajustes has cambiado.
 
 ### Una línea de ajuste
 
@@ -46,7 +46,8 @@ plegada. El título de una sección indica cuántos de sus ajustes has cambiado.
 - **Línea en gris**: depende de otro ajuste que está desactivado (por ejemplo, **Calidad de la niebla volumétrica**
   sin **Niebla volumétrica**, la intensidad del tono sin un tono), o un modo la fija. Pasa el ratón por la etiqueta para ver el motivo.
   Una línea que depende de otra aparece desplazada a la derecha, justo debajo de ella.
-- Pasa el ratón por una etiqueta para leer su ayuda completa.
+- Pasa el ratón por una etiqueta para leer su ayuda completa. En un ajuste costoso, la ayuda termina con su **coste estimado en FPS**:
+  bajo, medio o alto. Es una estimación, no una medición.
 
 ## 3. Preajustes
 
@@ -76,11 +77,14 @@ El menú **Mis preajustes**, al final de la fila de preajustes, guarda tus propi
 
 La pestaña Ambiente define el aspecto del mundo: efectos sobre la imagen. No cambian ningún ajuste del juego.
 
+En la primera instalación, una ventana de bienvenida ofrece un preajuste gráfico y un modo de ambiente. Nada
+cambia hasta que pulses **Aplicar**. **Opciones > Primeros pasos…** la vuelve a abrir.
+
 - **Modo** (parte superior de la pestaña): **Fijo** (el mismo filtro en todas partes), **Día y noche** (un tono
   diurno y un tono nocturno) o **Según el lugar** (ver más abajo). Fijo por defecto.
 - **Aquí**: el lugar y la hora del día detectados ahora. Cuando una mazmorra, un interior o el clima pasan antes
   que una zona que has ajustado, lo indica.
-- **Filtro** (modos Fijo y Día y noche): **Base** usa las líneas de abajo. Uno de tus filtros
+- **Filtro** (modos Fijo y Día y noche): **Ajustes de abajo** usa las líneas de abajo. Uno de tus filtros
   (pestaña Mis filtros) sustituye el tono, la viñeta y el grano, y aporta su contraste,
   su brillo y su gamma. **Editar filtro** lo abre en la pestaña Mis filtros.
 - **Tono**: haz clic en una miniatura para aplicarlo al instante (Sepia, Cálido, Frío, Noche, Esmeralda,
@@ -90,10 +94,19 @@ La pestaña Ambiente define el aspecto del mundo: efectos sobre la imagen. No ca
 - **Tono diurno** y **Tono nocturno** (modo Día y noche): Panorama aplica el tono diurno de día y el tono nocturno de
   noche, según el día y la noche del juego. Sustituyen al tono. El cambio es gradual de 19:00 a 21:00 y de 5:00
   a 7:00 (hora del servidor). Uno de tus filtros elegido en la línea Filtro los sustituye.
+- **Tono del amanecer** y **Tono de la hora dorada** (modo Día y noche, Avanzado, bajo el tono nocturno): dos tonos más, elegidos en un menú, mezclados de
+  5:00 a 7:00 y de 17:00 a 19:00 (hora del servidor), más fuertes a las 6:00 y a las 18:00. **Ninguno** (por
+  defecto) mantiene los tonos de día y de noche.
+- **Tono vivo** (Avanzado, primera línea de **Cielo, barras y movimiento**): la intensidad del tono sube y baja despacio, un 15 % aproximadamente, para que la
+  imagen nunca parezca fija.
 - **Cielo**: los mismos colores en degradado, completos arriba de la pantalla y más claros abajo.
   **Intensidad del cielo** define su fuerza.
-- **Barras negras**: barras superior e inferior, de 0 a 20 % de la pantalla cada una, en todos los modos. El juego sigue
+- **Barras negras**: barras superior e inferior, de 0 a 20 % de la pantalla cada una, en todos los modos. Se deslizan hacia dentro y hacia fuera cuando las cambias. El juego sigue
   renderizando lo que ocultan, así que no aumentan la tasa de fotogramas.
+- **Barras al llegar** (Avanzado): unas barras negras entran deslizándose al entrar en una **Zona
+  nueva**, o con **Zona y subzona** también en un lugar con nombre (una ciudad, un campamento), se quedan
+  unos segundos y salen. **Altura de las barras al llegar** y **Duración de las barras al llegar** las
+  ajustan. Nunca en combate; unas barras negras fijas más altas mantienen su altura.
 
 En el modo Simple, la pestaña muestra el modo, el lugar, el filtro, el tono y su intensidad, y los
 tonos diurno y nocturno. La viñeta, el grano, el cielo y las barras negras están en el modo Avanzado.
@@ -105,23 +118,27 @@ En el modo **Según el lugar**, el tinte, el cielo, la viñeta y el grano cambia
 - Las líneas del modo Fijo se ocultan: la regla del lugar las sustituye. Solo quedan las barras negras.
   Sus valores siguen guardados y vuelven al cambiar de modo.
   En el modo Simple se aplican las reglas incluidas; elige Avanzado para editarlas.
-- **Lugar**: define el tinte, la viñeta y el grano. Orden: mazmorra o banda, interior, clima (lluvia,
-  nieve, tormenta de arena) y luego el tipo de zona: tierras templadas, desiertos y tierras áridas,
+- **Lugar**: define el tinte, la viñeta y el grano. Orden: mazmorra o banda, zona de descanso interior (cualquier edificio de una posada o una ciudad), interior, clima (lluvia,
+  nieve, tormenta de arena), zona de descanso exterior (calles de capitales y pueblos) y luego el tipo de zona: tierras templadas, desiertos y tierras áridas,
   tierras nevadas, jungla y pantano, tierras corruptas, tierras volcánicas, bosques arcanos. Una zona
   aún desconocida cuenta como templada. El clima solo cuenta si la Intensidad del clima es superior
   a 0.
 - **Hora del día**: define el cielo (día, amanecer y atardecer, noche). La noche sigue el día y la
   noche del juego; el amanecer y el atardecer, la hora del servidor. Sin cielo en interiores ni en
   mazmorras.
-- **Regla** (modo Avanzado): elige una regla y ajústala debajo. El botón Predeterminado
+- **Regla** (modo Avanzado): elige una regla y ajústala en las secciones justo debajo. El botón Predeterminado
   devuelve el valor incluido para esa regla. La primera vez que se abre la ventana, se abre la regla del lugar en el que estás.
-  El menú tiene cinco grupos: **Zonas** (la zona en la que estás y las que has ajustado), **Mazmorra e interior**, **Clima**, **Tipo de zona** y **Cielo (hora)**.
-  Los cuatro primeros ajustan el tinte, la viñeta, el grano y un preajuste gráfico: solo se aplica un lugar a la vez, en el orden indicado arriba.
+  El menú tiene seis grupos: **Zonas** (la zona en la que estás y las que has ajustado), **Mazmorra e interior**, **Zonas de descanso**, **Clima**, **Tipo de zona** y **Cielo (hora)**.
+  Los cinco primeros ajustan el tinte, la viñeta, el grano y un preajuste gráfico: solo se aplica un lugar a la vez, en el orden indicado arriba.
   El último ajusta el cielo. No hace falta ajustar nada para empezar: cada regla ya tiene sus valores.
 - **Esta zona**: primera opción del mismo menú, con el nombre de la zona en la que estás. Elígela para
   dar a esta zona su propio tinte, viñeta y grano, partiendo de su tipo de zona. Pasa entonces antes
   del tipo de zona, pero después de mazmorra, interior y clima. Las zonas que ajustas siguen en el
   menú. **Volver al tipo de zona** (junto al menú) elimina los valores de la zona: vuelve a seguir su tipo de zona.
+  En una subzona, **Volver a la zona** elimina sus valores: vuelve a seguir su zona, o su tipo de zona.
+- **Esta subzona**: siguiente opción del menú, con el nombre del lugar en el que estás (una ciudad, un campamento).
+  Elígela para dar a este lugar sus propios valores, partiendo de los de su zona. Entonces va antes que la zona.
+  Se guarda con el nombre que muestra el juego: cambiar el idioma del juego la pierde.
 - **Todas las zonas**: submenú del mismo menú, con todas las zonas conocidas. Elige una para ajustarla sin estar allí. Las zonas están ordenadas por continente.
 - **Preajuste** y **Distancia del escenario** (sección **Imagen** de un lugar o de una zona): se aplican mientras estás en ese lugar, por encima de tus propios ajustes, sea cual sea el modo de ambiente. La distancia del escenario del lugar va antes que la del preajuste. Tus propios ajustes se conservan y vuelven cuando te vas. **Mis ajustes** no cambia nada. Ejemplo: Bajo en mazmorras, Extra en una zona que te gusta. En una mazmorra o banda, la primera opción del menú ajusta solo esa mazmorra. En la pestaña Imagen, **Aquí: …** aparece junto a los preajustes mientras un lugar aplica los suyos; en el modo Avanzado, abre esa regla. En combate, el cambio espera al final del combate.
 - **Filtro** (primera línea de la sección **Aspecto** de un lugar o de una zona): ese lugar usa uno de tus filtros de la pestaña Mis filtros, con su contraste, su brillo y su gamma. **Ajustes de abajo**: el tinte, la viñeta y el grano de la regla. La sección Aspecto solo se aplica en el modo Según el lugar.
@@ -136,7 +153,7 @@ La pestaña Mis filtros sirve para crear tantos filtros propios como quieras. El
 - **Contraste**, **Brillo**, **Gamma**: ajustes de imagen que el filtro da al juego mientras está aplicado; después vuelven tus propios valores. Mis ajustes: no cambia nada. Según el modo de pantalla, pueden no tener efecto.
 - En el modo Simple, la pestaña solo muestra el tono y la intensidad del tono.
 - Mientras la pestaña está abierta, el filtro mostrado se ve en directo en el juego. La barra **Aspecto actual:** indica cuándo es solo una vista previa.
-- Para usar un filtro: elígelo en la línea **Filtro** de la pestaña Ambiente (modos Fijo y Día y noche), o de un lugar o una zona (modo Según el lugar). Entonces sustituye el tono, la viñeta y el grano. **Base** o **Ajustes de abajo**: no cambia nada.
+- Para usar un filtro: elígelo en la línea **Filtro** de la pestaña Ambiente (modos Fijo y Día y noche), o de un lugar o una zona (modo Según el lugar). Entonces sustituye el tono, la viñeta y el grano. **Ajustes de abajo**: no cambia nada.
 
 ## 6. Tus valores y el juego
 

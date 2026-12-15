@@ -22,15 +22,15 @@ Le bouton de la minimap :
 |---|---|
 | **Simple**, **Avancé** (à côté du titre) | Simple : chaque onglet montre une courte liste des réglages principaux, sans sections. Avancé : tous les réglages, par section, avec les règles par lieu et la section Experts. À la première installation, c'est Simple ; si vous utilisiez déjà Panorama, c'est Avancé. La recherche trouve toujours tous les réglages. |
 | Guide (en haut à droite) | Ouvre ce guide dans le jeu. |
-| Menu **Options** (en haut à droite) | **Langue** (langue du jeu ou l'une des dix langues ; changer de langue recharge l'interface), **Appliquer à chaque connexion**, **Bouton de la minimap**, **Tout réinitialiser…**. |
-| **Look actuel :** (bandeau sous le titre) | Le look posé sur le monde, et qui l'impose : vous, Jour et nuit, ou le lieu. Son bouton (**Modifier**, **Modifier cette règle**) ouvre l'endroit où le changer. Survolez le bandeau pour voir lequel passe en premier. |
+| Menu **Options** (en haut à droite) | **Langue** (langue du jeu ou l'une des dix langues ; changer de langue recharge l'interface), **Appliquer à chaque connexion**, **Bouton de la minimap**, **Compteur d'IPS à l'écran** (images par seconde hors de la fenêtre ; glissez-le pour le déplacer), **Premiers pas…** (la fenêtre de bienvenue), **Tout réinitialiser…**. |
+| **Look actuel :** (bandeau sous le titre) | Le look posé sur le monde, et qui l'impose : vous, Jour et nuit, ou le lieu. Son bouton (**Modifier**, **Modifier la règle**) ouvre l'endroit où le changer. Survolez le bandeau pour voir lequel passe en premier. |
 | Onglets | **Image** (qualité graphique), **HDR**, **Ambiance** (look du monde), **Mes filtres**. L'onglet ouvert est mémorisé. |
 | Champ de recherche (à droite des onglets) | Tapez un mot pour lister les réglages correspondants de tous les onglets. Videz-le pour revenir. |
-| Préréglages (onglet Image) | Bas, Moyen, Élevé, Extra. Le préréglage qui correspond à vos réglages est mis en évidence. |
+| Préréglages (onglet Image) | Bas, Moyen, Élevé, Extra. Le préréglage qui correspond à vos réglages est mis en évidence. **Actuel :** à côté nomme votre préréglage, ou le plus proche suivi de « modifié », ou « personnalisé ». Tant qu'un lieu applique ses propres graphismes, il affiche **Les vôtres :**. |
 | Pied de fenêtre | **Annuler** défait votre dernière modification : curseur, champ, préréglage, filtre, ambiance ou Tout réinitialiser. **Rétablir** la remet. Les 20 dernières modifications sont conservées jusqu'à `/reload`. **Redémarrer** redémarre le moteur graphique. Au centre, les images par seconde (IPS). |
 
-En mode Avancé, cliquez sur un titre de section pour la replier ou la déplier. La section **Experts (console seulement)**
-est repliée au départ. Un titre de section indique combien de ses réglages vous avez modifiés.
+En mode Avancé, cliquez sur un titre de section pour la replier ou la déplier. La section **Experts**
+est repliée au départ ; ses réglages sont groupés par sous-titres : eau, distances de détail, particules, ombres, personnages. Un titre de section indique combien de ses réglages vous avez modifiés.
 
 ### Une ligne de réglage
 
@@ -44,7 +44,8 @@ est repliée au départ. Un titre de section indique combien de ses réglages vo
 - **Ligne grisée** : elle dépend d'un autre réglage désactivé (par exemple **Qualité du brouillard volumétrique** sans
   **Brouillard volumétrique**, l'intensité de la teinte sans teinte), ou un mode la règle. Survolez le libellé pour savoir pourquoi.
   Une ligne qui dépend d'une autre est décalée vers la droite, juste en dessous.
-- Survolez un libellé pour lire son aide complète.
+- Survolez un libellé pour lire son aide complète. Pour un réglage coûteux, l'aide se termine par son **coût estimé en IPS** :
+  faible, moyen ou élevé. Une estimation, pas une mesure.
 
 ## 3. Préréglages
 
@@ -74,11 +75,14 @@ Le menu **Mes préréglages**, à la fin de la rangée des préréglages, garde 
 
 L'onglet Ambiance règle le look du monde : des effets par-dessus l'image. Ils ne changent aucun réglage du jeu.
 
+Au premier lancement, une fenêtre de bienvenue propose un préréglage graphique et un mode d'ambiance. Rien ne
+change avant le clic sur **Appliquer**. **Options > Premiers pas…** la rouvre.
+
 - **Mode** (haut de l'onglet) : **Fixe** (le même filtre partout), **Jour et nuit** (une teinte de jour et une
   teinte de nuit) ou **Selon le lieu** (voir plus bas). Fixe par défaut.
 - **Ici** : le lieu et l'heure détectés maintenant. Quand un donjon, un intérieur ou la météo passe
   avant une zone que vous avez réglée, il l'indique.
-- **Filtre** (modes Fixe et Jour et nuit) : **Base** utilise les lignes en dessous. Un de vos filtres
+- **Filtre** (modes Fixe et Jour et nuit) : **Réglages ci-dessous** utilise les lignes en dessous. Un de vos filtres
   (onglet Mes filtres) remplace la teinte, la vignette et le grain, et apporte son contraste, sa
   luminosité et son gamma. **Modifier le filtre** l'ouvre dans l'onglet Mes filtres.
 - **Teinte** : cliquez sur une vignette pour l'appliquer tout de suite (sépia, chaude, froide, nuit, émeraude, crépuscule).
@@ -89,10 +93,19 @@ L'onglet Ambiance règle le look du monde : des effets par-dessus l'image. Ils n
   de nuit la nuit, selon le jour et la nuit du jeu. Elles remplacent la teinte. Le passage est progressif
   de 19 h à 21 h et de 5 h à 7 h (heure du serveur). Un de vos filtres choisi à la ligne Filtre
   les remplace.
+- **Teinte de l'aube** et **Teinte de l'heure dorée** (mode Jour et nuit, Avancé, sous la teinte de nuit) : deux teintes de plus, choisies dans un menu, mêlées
+  de 5 h à 7 h et de 17 h à 19 h (heure du serveur), au plus fort à 6 h et à 18 h. **Aucune** (par défaut)
+  garde les teintes de jour et de nuit.
+- **Teinte vivante** (Avancé, première ligne de **Ciel, bandes et mouvement**) : l'intensité de la teinte monte et descend lentement, d'environ 15 %, pour une
+  image jamais figée.
 - **Ciel** : les mêmes couleurs en dégradé, pleines en haut de l'écran et plus claires en bas.
   **Intensité du ciel** règle sa force.
-- **Bandes noires** : bandes en haut et en bas, de 0 à 20 % de l'écran chacune, dans tous les modes. Le jeu calcule
+- **Bandes noires** : bandes en haut et en bas, de 0 à 20 % de l'écran chacune, dans tous les modes. Elles entrent et sortent en glissant quand vous les changez. Le jeu calcule
   quand même ce qu'elles cachent, elles n'augmentent donc pas le nombre d'images par seconde.
+- **Bandes à l'arrivée** (Avancé) : des bandes noires glissent à l'entrée d'une **Nouvelle zone**, ou
+  avec **Zone et sous-zone** aussi d'un lieu nommé (une ville, un camp), restent quelques secondes, puis
+  repartent. **Hauteur des bandes à l'arrivée** et **Durée des bandes à l'arrivée** les règlent. Jamais
+  en combat ; des bandes noires fixes plus hautes gardent leur hauteur.
 
 En mode Simple, l'onglet montre le mode, le lieu, le filtre, la teinte et son intensité, et les teintes
 de jour et de nuit. Vignettage, grain, ciel et bandes noires sont en mode Avancé.
@@ -104,22 +117,26 @@ En mode **Selon le lieu**, la teinte, le ciel, la vignette et le grain changent 
 - Les lignes du mode Fixe sont cachées : la règle du lieu les remplace. Seules les bandes noires restent.
   Leurs valeurs restent enregistrées et reviennent quand vous changez de mode.
   En mode Simple, les règles livrées s'appliquent ; passez en Avancé pour les modifier.
-- **Lieu** : règle la teinte, la vignette et le grain. Ordre : donjon ou raid, intérieur, météo (pluie,
-  neige, tempête de sable), puis le type de zone : terres tempérées, déserts et terres arides, terres
+- **Lieu** : règle la teinte, la vignette et le grain. Ordre : donjon ou raid, zone de repos en intérieur (tout bâtiment d'une auberge ou d'une ville), intérieur, météo (pluie,
+  neige, tempête de sable), zone de repos en extérieur (rues des capitales et des villes), puis le type de zone : terres tempérées, déserts et terres arides, terres
   enneigées, jungle et marais, terres corrompues, terres volcaniques, forêts arcaniques. Une zone pas
   encore connue compte comme tempérée. La météo ne compte que si Intensité météo est supérieure à 0.
 - **Heure** : règle le ciel (jour, aube et crépuscule, nuit). La nuit suit le jour et la nuit du
   jeu ; l'aube et le crépuscule suivent l'heure du serveur. Pas de ciel en intérieur ni en donjon.
-- **Règle** (mode Avancé) : choisissez une règle, puis réglez-la en dessous. Le bouton
+- **Règle** (mode Avancé) : choisissez une règle, puis réglez-la dans les sections juste en dessous. Le bouton
   Défaut rend la valeur livrée pour cette règle. La première fois que la fenêtre s'ouvre, la règle ouverte est celle du lieu où vous êtes.
-  Le menu est rangé en cinq groupes : **Zones** (la zone où vous êtes et celles que vous avez réglées), **Donjon et intérieur**, **Météo**, **Type de zone** et **Ciel (moment)**.
-  Les quatre premiers règlent la teinte, la vignette, le grain et un préréglage graphique : un seul lieu s'applique à la fois, dans l'ordre donné plus haut.
+  Le menu est rangé en six groupes : **Zones** (la zone où vous êtes et celles que vous avez réglées), **Donjon et intérieur**, **Zones de repos**, **Météo**, **Type de zone** et **Ciel (moment)**.
+  Les cinq premiers règlent la teinte, la vignette, le grain et un préréglage graphique : un seul lieu s'applique à la fois, dans l'ordre donné plus haut.
   Le dernier règle le ciel. Rien à régler pour commencer : chaque règle a déjà ses valeurs.
 - **Cette zone** : premier choix du même menu, avec le nom de la zone où vous êtes. Choisissez-la pour
   donner à cette zone sa propre teinte, sa propre vignette et son propre grain, en partant de son type
   de zone. Elle passe alors avant le type de zone, mais après donjon, intérieur et météo. Les zones
   que vous réglez restent dans le menu. **Revenir au type de zone** (à côté du menu) retire les valeurs de la zone : elle suit de
   nouveau son type de zone.
+  Sur une sous-zone, **Retour à la zone** retire ses valeurs : elle suit de nouveau sa zone, ou son type de zone.
+- **Cette sous-zone** : choix suivant du menu, avec le nom du lieu où vous êtes (une ville, un camp). Choisissez-la
+  pour donner à ce lieu ses propres valeurs, en partant de celles de sa zone. Elle passe alors avant la zone.
+  Elle est rangée sous le nom affiché par le jeu : changer la langue du jeu la perd.
 - **Toutes les zones** : sous-menu du même menu, avec toutes les zones connues. Choisissez-en une pour la régler sans y être. Les zones sont rangées par continent.
 - **Préréglage** et **Distance des décors** (section **Image** d'un lieu ou d'une zone) : ils s'appliquent tant que vous êtes dans ce lieu, par-dessus vos propres réglages, quel que soit le mode d'ambiance. La distance des décors du lieu passe avant celle du préréglage. Vos propres réglages sont conservés et reviennent quand vous partez. **Mes réglages** ne change rien. Exemple : Bas en donjon, Extra dans une zone que vous aimez. Dans un donjon ou un raid, le premier choix du menu règle ce donjon seul. Dans l'onglet Image, **Ici : …** s'affiche à côté des préréglages tant qu'un lieu impose les siens ; en mode Avancé, il ouvre cette règle. En combat, le changement attend la fin du combat.
 - **Filtre** (première ligne de la section **Look** d'un lieu ou d'une zone) : ce lieu utilise un de vos filtres de l'onglet Mes filtres, avec son contraste, sa luminosité et son gamma. **Réglages ci-dessous** : la teinte, la vignette et le grain de la règle. La section Look ne s'applique qu'en mode Selon le lieu.
@@ -134,7 +151,7 @@ L'onglet Mes filtres sert à créer autant de filtres à vous que vous voulez. L
 - **Contraste**, **Luminosité**, **Gamma** : réglages d'image que le filtre donne au jeu tant qu'il est appliqué ; vos propres valeurs reviennent ensuite. Mes réglages : rien ne change. Selon le mode d'affichage, ils peuvent rester sans effet.
 - En mode Simple, l'onglet ne montre que la teinte et l'intensité de la teinte.
 - Tant que l'onglet est ouvert, le filtre affiché se voit en direct sur le jeu. Le bandeau **Look actuel :** indique quand ce n'est qu'un aperçu.
-- Pour utiliser un filtre : choisissez-le à la ligne **Filtre** de l'onglet Ambiance (modes Fixe et Jour et nuit), ou d'un lieu ou d'une zone (mode Selon le lieu). Il remplace alors la teinte, la vignette et le grain. **Base** ou **Réglages ci-dessous** : rien ne change.
+- Pour utiliser un filtre : choisissez-le à la ligne **Filtre** de l'onglet Ambiance (modes Fixe et Jour et nuit), ou d'un lieu ou d'une zone (mode Selon le lieu). Il remplace alors la teinte, la vignette et le grain. **Réglages ci-dessous** : rien ne change.
 
 ## 6. Vos valeurs et le jeu
 

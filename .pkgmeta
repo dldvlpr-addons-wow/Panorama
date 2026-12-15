@@ -8,11 +8,15 @@ ignore:
   - tests
   - .claude
   - .github
+  - .luarc.json
   - DESCRIPTION.md
   - DESIGN.md
+  - EVOLUTIONS.md
   - README.md
   # Sources des Guide/*.lua, générés par tests/build_guide.lua.
   - "GUIDE*.md"
   - Media/curseforge
+  # Captures pour GitHub et CurseForge, hors archive de l'addon.
+  - images
   - "*.zip"
   - "*.png"

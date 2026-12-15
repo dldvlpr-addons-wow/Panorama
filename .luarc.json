@@ -1,0 +1,13 @@
+{
+  "runtime.version": "Lua 5.1",
+  "workspace.library": ["/home/ludovic/.local/share/wow-api-annotations/Annotations/Core"],
+  "workspace.ignoreDir": ["tests", "Libs"],
+  "diagnostics.globals": [
+    "PanoramaDB", "SLASH_PANORAMA1", "SLASH_PANORAMA2", "PanoramaFrame",
+    "C_Weather", "WorldFrame", "UISpecialFrames", "StaticPopupDialogs", "StaticPopup_Show",
+    "PanelTemplates_SelectTab", "PanelTemplates_DeselectTab", "PanelTemplates_TabResize",
+    "Settings", "SettingsPanel", "ColorPickerFrame", "ReloadUI", "SlashCmdList",
+    "SETTINGS_DEFAULTS", "LE_PARTY_CATEGORY_INSTANCE",
+    "YES", "NO", "OKAY", "CANCEL", "CLOSE", "SAVE"
+  ]
+}

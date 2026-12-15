@@ -51,6 +51,11 @@ NS.settings = {
     { cvar = "sunShafts", min = 0, max = 2, step = 1, default = 2, levels = { 0, 1, 2, 2 } },
     { cvar = "SSAO", basic = true, menu = "MENU_SSAO", min = 0, max = 3, step = 1, default = 3, levels = { 0, 1, 3, 3 } },
     { cvar = "SSFX", default = true, levels = { false, true, true, true } },
+    -- Menu natif, sans redémarrage (source 1.60.1.70862) : graphicsComputeEffects 0-4 ; graphicsLightMode
+    -- 0-3, montré seulement si le client le prend en charge (`supported` : fonction de C_VideoOptions).
+    { cvar = "graphicsComputeEffects", menu = "MENU_COMPUTE_EFFECTS", advanced = true, min = 0, max = 4, step = 1, default = 3 },
+    { cvar = "graphicsLightMode", menu = "MENU_LIGHTING", supported = "IsSecondaryLightingSupported", advanced = true,
+      min = 0, max = 3, step = 1, default = 2 },
 
     { title = "SECTION_ENVIRONMENT", tab = "image" },
     -- waterDetail 3 fait planter le client à l'entrée des Ruines de Lordaeron (signalé par un joueur) :
@@ -81,7 +86,11 @@ NS.settings = {
     { cvar = "ffxDeath", default = false },
     { cvar = "violenceLevel", min = 0, max = 5, step = 1, default = 5 },
     { cvar = "ProjectedTextures", menu = "MENU_PROJECTED", default = true, levels = { false, true, true, true } },
-    { cvar = "spellClutter", menu = "MENU_SPELL_DENSITY", default = false, levels = { true, false, false, false } },
+    -- spellClutter : écrit par aucun menu du jeu (source 1.60.1.70862). Le menu Densité des sorts écrit
+    -- graphicsSpellDensity, montré juste après quand le client le prend en charge.
+    { cvar = "spellClutter", default = false, levels = { true, false, false, false } },
+    { cvar = "graphicsSpellDensity", menu = "MENU_SPELL_DENSITY", supported = "IsSpellVisualDensitySystemSupported",
+      advanced = true, min = 0, max = 2, step = 1, default = 1 },
 
     { title = "SECTION_CAMERA", tab = "image" },
     -- Max du curseur : relevés joueurs (/console accepte 4, et farclip 10000 gardé par le jeu). Le menu Forever
@@ -116,7 +125,7 @@ NS.settings = {
     -- RenderFormat (précision des couleurs, 0-3) écarté : image violette ou blanche sur macOS, à
     -- toutes les valeurs (relevé en jeu 2026-12-03), non testé sous Windows.
 
-    -- Réglables seulement par /console : absentes des menus du jeu (relevé dans Config.wtf et
+    -- Experts : réglages rares, la plupart absents des menus du jeu (relevé dans Config.wtf et
     -- BlizzardInterfaceCode). `advanced` : défaut du jeu borné au curseur, comme plus haut.
     -- Bornes relevées en jeu (1.60.1.70938) : le moteur refuse une valeur hors bornes et garde
     -- l'ancienne. reflectionMode accepte 0 à 4, effet de 4 non vu : curseur à 3.
@@ -124,20 +133,50 @@ NS.settings = {
     -- maximum du curseur choisi par Panorama.
     -- Experts : repliée par défaut (Options.lua).
     { title = "SECTION_EXPERT", tab = "image" },
+    -- Sous-titres par thème. Bornes de lodObjectCullSize, lodObjectFadeScale, horizonStart, groundEffectFade
+    -- et DepthBasedOpacity : absentes du source UI, défauts relevés en jeu (1.60.1.70790), curseurs choisis
+    -- par Panorama. particleDensity, shadowMode, shadowNumCascades, component*, bodyQuota, M2UseThreads :
+    -- bornes reprises de l'addon GraphicsTweaks, à relever en jeu (/detectcheck bounds), redémarrage non relevé.
+    { subtitle = "SUBTITLE_WATER" },
     { cvar = "reflectionMode", menu = "MENU_LIQUID", advanced = true, min = 0, max = 3, step = 1, default = 0 },
     { cvar = "rippleDetail", menu = "MENU_LIQUID", advanced = true, min = 0, max = 2, step = 1, default = 0 },
+    { cvar = "DepthBasedOpacity", advanced = true, default = false },
+    { subtitle = "SUBTITLE_DETAIL" },
     { cvar = "terrainLodDist", menu = "MENU_ENVIRONMENT", advanced = true, min = 50, max = 1000, step = 10, default = 200 },
     { cvar = "wmoLodDist", menu = "MENU_ENVIRONMENT", advanced = true, min = 50, max = 1000, step = 10, default = 250 },
     { cvar = "entityLodDist", menu = "MENU_ENVIRONMENT", advanced = true, min = 1, max = 50, step = 1, default = 5 },
     { cvar = "doodadLodScale", menu = "MENU_ENVIRONMENT", advanced = true, min = 0, max = 100, step = 5, default = 50 },
-    -- Absentes du source UI ; défauts relevés en jeu (1.60.1.70790) : 15, 100, 800, 70. Bornes et sens
-    -- non relevés : curseurs choisis par Panorama.
     { cvar = "lodObjectCullSize", advanced = true, min = 0, max = 100, step = 1, default = 15 },
     { cvar = "lodObjectFadeScale", advanced = true, min = 25, max = 400, step = 5, default = 100 },
     { cvar = "horizonStart", advanced = true, min = 100, max = 8000, step = 50, default = 800 },
     { cvar = "groundEffectFade", advanced = true, min = 0, max = 310, step = 5, default = 70 },
+    { subtitle = "SUBTITLE_PARTICLES" },
     { cvar = "particleMTDensity", menu = "MENU_PARTICLES", advanced = true, min = 10, max = 100, step = 5, default = 20 },
-    { cvar = "DepthBasedOpacity", advanced = true, default = false },
+    { cvar = "particleDensity", advanced = true, min = 10, max = 100, step = 5, default = 100 },
+    { subtitle = "SUBTITLE_SHADOWS" },
+    { cvar = "shadowMode", advanced = true, min = 0, max = 4, step = 1, default = 0 },
+    { cvar = "shadowNumCascades", advanced = true, min = 0, max = 4, step = 1, default = 1 },
+    { subtitle = "SUBTITLE_CHARACTERS" },
+    { cvar = "componentTexLoadLimit", advanced = true, min = 8, max = 128, step = 8, default = 16 },
+    { cvar = "componentTexCacheSize", advanced = true, min = 16, max = 128, step = 16, default = 32 },
+    { cvar = "componentCompress", advanced = true, default = true },
+    { cvar = "bodyQuota", advanced = true, min = 10, max = 200, step = 10, default = 100 },
+    { cvar = "M2UseThreads", advanced = true, default = true },
+}
+
+-- Coût estimé en images par seconde, dit dans la bulle d'aide : 1 faible, 2 moyen, 3 élevé. Ordre de
+-- grandeur tiré des retours de joueurs et des addons voisins, pas d'une mesure. Réglage absent :
+-- coût négligeable, ou réglage qui fait gagner des images (spellClutter coché, lodObjectCullSize monté) : rien n'est dit.
+NS.fpsCost = {
+    farclip = 3, horizonfarclip = 2, volumeFog = 2, volumeFogLevel = 2,
+    detailDoodleDensity = 1, groundEffectDensity = 2, groundEffectDist = 2, groundEffectFade = 1,
+    shadowLevel = 3, shadowSoft = 1, shadowTextureSize = 2, shadowMode = 2, shadowNumCascades = 2,
+    sunShafts = 1, SSAO = 3, SSFX = 1, waterDetail = 2, reflectionMode = 2, skyCloudLod = 1,
+    WeatherDensity = 1, physicsLevel = 1, gxMultisample = 3, ProjectedTextures = 1,
+    terrainLodDist = 2, wmoLodDist = 2, entityLodDist = 1, doodadLodScale = 1,
+    lodObjectFadeScale = 1, horizonStart = 1, particleMTDensity = 2, particleDensity = 2,
+    DepthBasedOpacity = 1, graphicsComputeEffects = 3, graphicsLightMode = 3, graphicsSpellDensity = 2,
+    bodyQuota = 1,
 }
 
 -- Onglets de la fenêtre, dans l'ordre. Le premier est ouvert au premier lancement.
@@ -268,7 +307,12 @@ local function SetCVarValue(name, value)
     return C_CVar.SetCVar(name, value)
 end
 
+-- `supported` : réglage traité comme absent si le client dit ne pas le prendre en charge.
 function NS.Exists(setting)
+    if setting.supported then
+        local check = C_VideoOptions and C_VideoOptions[setting.supported]
+        if not (check and check()) then return false end
+    end
     return GetCVarValue(setting.cvar) ~= nil
 end
 
@@ -1102,12 +1146,14 @@ events:RegisterEvent("VARIABLES_LOADED")
 events:RegisterEvent("PLAYER_ENTERING_WORLD")
 -- Déconnexion ou /reload : le préréglage du lieu ne reste pas dans Config.wtf.
 events:RegisterEvent("PLAYER_LOGOUT")
--- Ambiance (Ambiance.lua) : contexte relu à chaque changement de zone, d'intérieur ou de météo.
+-- Ambiance (Ambiance.lua) : contexte relu à chaque changement de zone, d'intérieur, de météo ou de repos.
 local AMBIANCE_EVENTS = { ZONE_CHANGED = true, ZONE_CHANGED_INDOORS = true, ZONE_CHANGED_NEW_AREA = true,
-                          WEATHER_CHANGED = true, DIEL_CYCLE_CHANGED = true }
+                          WEATHER_CHANGED = true, DIEL_CYCLE_CHANGED = true, PLAYER_UPDATE_RESTING = true }
 -- pcall : DIEL_CYCLE_CHANGED (bascule jour/nuit du jeu) absent d'un build = minuteur de 60 s seul.
 -- Événement refusé : nommé dans /pano status.
 NS.missingEvents = {}
+-- Début de combat : bandes d'entrée de lieu retirées (Filter.lua).
+events:RegisterEvent("PLAYER_REGEN_DISABLED")
 for event in pairs(AMBIANCE_EVENTS) do
     if not pcall(events.RegisterEvent, events, event) then NS.missingEvents[#NS.missingEvents + 1] = event end
 end
@@ -1192,6 +1238,9 @@ events:SetScript("OnEvent", function(self, event, arg1)
         db.minimap.angle = nil
         if type(db.minimap.show) ~= "boolean" then db.minimap.show = true end
         db.minimap.hide = not db.minimap.show
+        -- Compteur d'images par seconde à l'écran (FpsCounter.lua) : caché par défaut, position libre.
+        if type(db.fpsCounter) ~= "table" then db.fpsCounter = {} end
+        if type(db.fpsCounter.show) ~= "boolean" then db.fpsCounter.show = false end
         -- Valeur de CameraKeepCharacterCentered d'avant le décalage de caméra (FollowCameraOffset).
         if type(db.keepCentered) ~= "string" then db.keepCentered = nil end
         for _, setting in ipairs(NS.settings) do
@@ -1241,6 +1290,7 @@ events:SetScript("OnEvent", function(self, event, arg1)
         if NS.LabelBindings then NS.LabelBindings() end
         if NS.BuildOptions then NS.BuildOptions() end
         if NS.BuildMinimapButton then NS.BuildMinimapButton() end
+        if NS.UpdateFpsCounter then NS.UpdateFpsCounter() end
     elseif event == "PLAYER_LOGIN" then
         -- Réécrit les réglages modifiés dans Panorama, au cas où le jeu les aurait changés entre-temps
         -- (Config.wtf, détection automatique). Premier lancement : les valeurs viennent du jeu, rien à écrire.
@@ -1255,6 +1305,9 @@ events:SetScript("OnEvent", function(self, event, arg1)
             -- Minuteur armé d'abord : une erreur de la passe finale ne le coupe pas.
             if NS.StartAmbiance then NS.StartAmbiance() end
             if variablesLoaded and enteredWorld and NS.db then FinishLoading() end
+            -- Lieu de départ des bandes d'entrée : retenu ici, sans bandes, pour que le premier
+            -- changement de zone après la connexion les montre.
+            if NS.CheckZoneEntrance then NS.CheckZoneEntrance() end
             -- Carte parfois inconnue au PLAYER_LOGIN : biome relu une fois le monde chargé.
             if NS.UpdateAmbiance then NS.UpdateAmbiance() end
         end)
@@ -1263,8 +1316,18 @@ events:SetScript("OnEvent", function(self, event, arg1)
         if NS.ApplyFilters then NS.ApplyFilters() end
         if filtersReset > 0 then print(L.PREFIX .. L.MSG_FILTERS_RESET:format(filtersReset)) end
         if NS.ShowNewsOnce then NS.ShowNewsOnce(firstRun) end
+        -- Premier lancement : choix guidé du préréglage et du mode d'ambiance (FirstLaunch.lua).
+        if firstRun and NS.ShowFirstLaunch then NS.ShowFirstLaunch() end
     elseif AMBIANCE_EVENTS[event] then
-        if NS.db and NS.UpdateAmbiance then NS.UpdateAmbiance() end
+        -- Bandes d'entrée de lieu (Filter.lua) : un seul passage des filtres, qui reprend aussi l'ambiance.
+        if NS.db and NS.CheckZoneEntrance and event:find("^ZONE_CHANGED") and NS.CheckZoneEntrance() then
+            NS.ApplyFilters(true)
+            if NS.RefreshOptions then NS.RefreshOptions() end
+        elseif NS.db and NS.UpdateAmbiance then
+            NS.UpdateAmbiance()
+        end
+    elseif event == "PLAYER_REGEN_DISABLED" then
+        if NS.db and NS.EndZoneEntrance then NS.EndZoneEntrance() end
     elseif event == "VARIABLES_LOADED" or event == "PLAYER_ENTERING_WORLD" then
         if event == "VARIABLES_LOADED" then variablesLoaded = true else enteredWorld = true end
         if variablesLoaded and enteredWorld and loginSettled and NS.db then FinishLoading() end

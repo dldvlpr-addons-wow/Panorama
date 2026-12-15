@@ -16,7 +16,7 @@ Guide button in the panel opens the same guide in the game.
 
 ## Features
 
-- **47 settings and 13 filters** in four tabs: Image (view distance, vegetation, shadows and
+- **58 settings and 21 filters** in four tabs: Image (view distance, vegetation, shadows and
   lighting, environment, image, camera, mouse and interface, experts), HDR, Ambiance (filters and ambiance
   modes) and My filters.
 - **Your values are kept**: a value set with `/console` beyond a slider's range is kept. The game
@@ -25,24 +25,32 @@ Guide button in the panel opens the same guide in the game.
   written.
 - **Starts from your current values**: on first install, the panel reads your current game
   settings. Nothing changes until you move a control, except water detail above 2, lowered to 2
-  (level 3 crashes the game).
+  (level 3 crashes the game). A welcome window offers a graphics preset and an ambiance mode in one
+  step; nothing changes until you click Apply. Options > Getting started… opens it again.
 - **Stays in sync**: a change made in the game's Graphics menu or with `/console` shows in the panel.
 - **Reapply on login**: the settings you changed in Panorama are written again at login, in case the
   game changed them between sessions (Config.wtf, automatic detection). The others follow the game's
   Graphics menu. You can turn it off.
 - **Combat safe**: changes made during combat are applied when combat ends.
 - **Graphics restart button**: it restarts the graphics engine without leaving the game.
+- **Gamepad UI**: Panorama's menus open without the "blocked from an action" message.
 - **My presets**: save your settings of the Image tab under a name, apply it from the My presets
   menu, the minimap button or `/pano <name>`, or for a place in By place mode.
 - **Presets**: Low, Medium, High and Extra set the main graphics settings at once. They do not change
-  camera, mouse, comfort, sharpening or low latency settings.
+  camera, mouse, comfort, sharpening or low latency settings. Next to the preset buttons, **Current**
+  names your preset, or the closest one followed by "modified", or "custom".
+- **Estimated FPS cost**: the help of each costly setting says low, medium or high. An estimate, not
+  a measurement.
+- **On-screen FPS counter** (Options menu): frames per second outside the window. Drag it to move it.
 - **Default button on every line**: it puts that setting back to the value it had in the game
   before you first changed it in Panorama. Settings changed before version 1.9.1 go back to the
   game's own default. For those, Reset all… in the Options menu asks the game to detect your
   computer again: restart the game and it sets the graphics settings for your computer. The
   setting then follows the game's Graphics menu again: Panorama no longer writes it at login.
 - **Black bars filter**: top and bottom black bars, from 0 to 20 % of the screen each, for a
-  cinematic look. They change no CVar.
+  cinematic look. They slide in and out. **Bars on arrival**: they can also come in on their own when you
+  enter a new zone, or a zone and its named subzones, stay a few seconds, then leave; height and duration
+  are yours to set. Never in combat. They change no CVar.
 - **Vignette, film grain and tint filters**: darkened screen edges, animated film grain, and a
   sepia, warm, cold, night, emerald or dusk tint, with its
   own strength. They change no CVar.
@@ -51,15 +59,16 @@ Guide button in the panel opens the same guide in the game.
   brightness and a gamma. You see the filter on the game while you set it. Use it everywhere from
   the Filter line of the Ambiance tab, or for a place or a zone in By place mode.
 - **Ambiance modes** (Mode menu of the Ambiance tab): **Fixed** (default) applies the same filter
-  everywhere: Base (the tint, vignette and grain of the tab) or one of your filters. **Day and
+  everywhere: Settings below (the tint, vignette and grain of the tab) or one of your filters. **Day and
   night** lays a day tint by day and a night tint at night (game's day and night), each with its
   own strength, in place of the tint. The change is gradual from 19:00 to 21:00 and from 5:00 to
-  7:00 (server time). **By place**: see below.
+  7:00 (server time). Optional dawn and golden hour tints blend in around 6:00 and 18:00, and the
+  living tint makes the strength rise and fall slowly. **By place**: see below.
 - **Sky filter**: a color gradient from the top of the screen, with the tint colors.
 - **By place** mode: tint, vignette and grain follow the place (dungeon,
-  indoors, rain, snow, sandstorm, then the kind of zone: temperate, desert, snowy, jungle, corrupted,
+  rest area indoors, indoors, rain, snow, sandstorm, rest area outdoors, then the kind of zone: temperate, desert, snowy, jungle, corrupted,
   volcanic, arcane); the sky follows the time of day (day, dawn and dusk, night). Each context has
-  its own values, editable in the Ambiance tab in Advanced mode, and any zone can get its own values,
+  its own values, editable in the Ambiance tab in Advanced mode, and any zone or subzone can get its own values,
   picked from the list of all zones. A place or a zone can also apply a graphics preset (Low, Medium,
   High, Extra) or a scenery distance while you are there, whatever the ambiance mode; your own
   settings come back when you leave. The values of the Fixed mode stay saved.
@@ -70,16 +79,16 @@ Guide button in the panel opens the same guide in the game.
 |---|---|---|
 | Image | View distance | Scenery distance, volumetric fog and its quality |
 | Image | Vegetation and details | Grass density, grass distance |
-| Image | Shadows and lighting | Soft shadows, shadow resolution, sun shafts, ambient occlusion |
+| Image | Shadows and lighting | Soft shadows, shadow resolution, sun shafts, ambient occlusion, compute effects, secondary lighting |
 | Image | Environment | Water detail, sky detail, weather intensity, physics |
-| Image | Image | Sharpening filter, sharpening reduction, low latency mode, bloom intensity, grey screen on death, violence level, projected textures, reduce spell effects, contrast, brightness, gamma |
+| Image | Image | Sharpening filter, sharpening reduction, low latency mode, bloom intensity, grey screen on death, violence level, projected textures, reduce spell effects, spell effect density, contrast, brightness, gamma |
 | Image | Camera, mouse and interface | Camera distance, raw mouse input, screenshot quality, zoom speed, camera side offset |
-| Image | Experts (console only) | Water reflections, water ripples, terrain detail distance, building detail distance, creature detail distance, object detail scale, small object culling, object fade distance, horizon start, grass fade distance, particle density, depth-based transparency |
+| Image | Experts | Water: water reflections, water ripples, depth-based transparency. Detail distances: terrain, building and creature detail distance, object detail scale, small object culling, object fade distance, horizon start, grass fade distance. Particles: particle density, particle limit. Shadows: shadow mode, shadow cascades. Characters: character texture loading, cache and compression, detailed characters, multithreaded animations |
 | HDR | HDR output | HDR output, use peak brightness, peak brightness, HDR intensity, use reference brightness, reference brightness |
-| Ambiance | Top of the tab | Mode (Fixed, Day and night, By place); filter (Base or one of your filters) |
-| Ambiance | Day and night | Day tint, day tint strength, night tint, night tint strength |
+| Ambiance | Top of the tab | Mode (Fixed, Day and night, By place); filter (Settings below or one of your filters) |
+| Ambiance | Day and night | Day tint, day tint strength, night tint, night tint strength; dawn and golden hour tints and strengths (Advanced) |
 | Ambiance | Filter settings | Color tint, tint strength, vignette, film grain |
-| Ambiance | Sky and black bars | Sky, sky strength, black bars |
+| Ambiance | Sky, bars and motion | Living tint, sky, sky strength, black bars, bars on arrival, arrival bar height and duration |
 | Ambiance | Image (rules, Advanced mode) | Graphics preset and scenery distance for each place or zone, whatever the mode |
 | Ambiance | Look (rules, Advanced mode, By place) | Filter, tint, tint strength, vignette, film grain for each place or zone; sky and sky strength for each time of day |
 | My filters | | For each of your filters: name, red, green, blue, tint strength, vignette, film grain, contrast, brightness, gamma |

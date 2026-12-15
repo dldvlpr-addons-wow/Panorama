@@ -22,14 +22,14 @@ Il pulsante della minimappa:
 |---|---|
 | **Semplice**, **Avanzato** (accanto al titolo) | Semplice: ogni scheda mostra un breve elenco delle impostazioni principali, senza sezioni. Avanzato: tutte le impostazioni, per sezione, con le regole per luogo e la sezione Esperti. Alla prima installazione è Semplice; se usavi già Panorama, è Avanzato. La ricerca trova sempre tutte le impostazioni. |
 | Guida (in alto a destra) | Apre questa guida nel gioco. |
-| Menu **Opzioni** (in alto a destra) | **Lingua** (lingua del gioco o una di dieci lingue; cambiarla ricarica l'interfaccia), **Applica a ogni accesso**, **Pulsante minimappa**, **Ripristina tutto…**. |
-| **Aspetto attuale:** (barra sotto il titolo) | L'aspetto sul mondo adesso, e chi lo imposta: tu, Giorno e notte o il luogo. Il suo pulsante (**Modifica**, **Modifica questa regola**) apre dove cambiarlo. Passa il mouse sulla barra per vedere quale viene prima. |
+| Menu **Opzioni** (in alto a destra) | **Lingua** (lingua del gioco o una di dieci lingue; cambiarla ricarica l'interfaccia), **Applica a ogni accesso**, **Pulsante minimappa**, **Contatore FPS sullo schermo** (fotogrammi al secondo fuori dalla finestra; trascinalo per spostarlo), **Primi passi…** (la finestra di benvenuto), **Ripristina tutto…**. |
+| **Aspetto attuale:** (barra sotto il titolo) | L'aspetto sul mondo adesso, e chi lo imposta: tu, Giorno e notte o il luogo. Il suo pulsante (**Modifica**, **Modifica regola**) apre dove cambiarlo. Passa il mouse sulla barra per vedere quale viene prima. |
 | Schede | **Immagine** (qualità grafica), **HDR**, **Atmosfera** (aspetto del mondo), **Miei filtri**. La scheda aperta viene ricordata. |
 | Casella di ricerca (a destra delle schede) | Digita una parola per elencare le impostazioni corrispondenti di tutte le schede. Cancellala per tornare indietro. |
-| Preset (scheda Immagine) | Bassa, Media, Alta, Extra. Il preset che corrisponde alle tue impostazioni è evidenziato. |
+| Preset (scheda Immagine) | Bassa, Media, Alta, Extra. Il preset che corrisponde alle tue impostazioni è evidenziato. **Attuale:** accanto indica il tuo preset, o il più vicino seguito da «modificata», o «personalizzata». Finché un luogo applica la sua grafica, mostra **Tuo:**. |
 | Piè di pagina | **Annulla** cancella la tua ultima modifica: cursore, casella, preset, filtro, atmosfera o Ripristina tutto. **Ripeti** la rimette. Le ultime 20 modifiche restano fino a `/reload`. **Riavvia** riavvia il motore grafico. Al centro, le immagini al secondo (FPS). |
 
-In modalità Avanzato, fai clic sul titolo di una sezione per comprimerla o espanderla. La sezione **Esperti (solo console)** parte compressa. Il titolo di una sezione indica quante delle sue impostazioni hai cambiato.
+In modalità Avanzato, fai clic sul titolo di una sezione per comprimerla o espanderla. La sezione **Esperti** parte compressa; le sue impostazioni sono raggruppate per sottotitoli: acqua, distanze di dettaglio, particelle, ombre, personaggi. Il titolo di una sezione indica quante delle sue impostazioni hai cambiato.
 
 ### Una riga di impostazione
 
@@ -45,7 +45,8 @@ In modalità Avanzato, fai clic sul titolo di una sezione per comprimerla o espa
 - **Riga in grigio**: dipende da un'altra impostazione che è disattivata (per esempio **Qualità della nebbia volumetrica**
   senza **Nebbia volumetrica**, l'intensità della tinta senza una tinta), oppure una modalità la imposta.
   Passa il mouse sull'etichetta per vedere perché. Una riga che dipende da un'altra è spostata a destra, subito sotto.
-- Passa il mouse su un'etichetta per leggere la sua guida completa.
+- Passa il mouse su un'etichetta per leggere la sua guida completa. Per un'impostazione costosa, la guida termina con il suo **costo stimato in FPS**:
+  basso, medio o alto. Una stima, non una misurazione.
 
 ## 3. Preset
 
@@ -75,11 +76,14 @@ Il menu **Le mie preimpostazioni**, alla fine della riga dei preset, conserva i 
 
 La scheda Atmosfera imposta l'aspetto del mondo: effetti sopra l'immagine. Non cambiano nessuna impostazione del gioco.
 
+Alla prima installazione, una finestra di benvenuto propone un'impostazione grafica e una modalità d'atmosfera.
+Nulla cambia prima del clic su **Applica**. **Opzioni > Primi passi…** la riapre.
+
 - **Modalità** (in alto nella scheda): **Fisso** (lo stesso filtro ovunque), **Giorno e notte** (una tinta
   diurna e una tinta notturna) o **In base al luogo** (vedi sotto). Fisso per impostazione predefinita.
 - **Qui**: il luogo e l'ora del giorno rilevati adesso. Quando una spedizione, il chiuso o il meteo
   vengono prima di una zona che hai impostato, lo indica.
-- **Filtro** (modalità Fisso e Giorno e notte): **Base** usa le righe sotto. Uno dei tuoi filtri
+- **Filtro** (modalità Fisso e Giorno e notte): **Impostazioni sotto** usa le righe sotto. Uno dei tuoi filtri
   (scheda Miei filtri) sostituisce la tinta, la vignettatura e la grana, e porta il suo contrasto,
   la sua luminosità e il suo gamma. **Modifica filtro** lo apre nella scheda Miei filtri.
 - **Tinta**: fai clic su un'anteprima per applicarla subito (Seppia, Calda, Fredda, Notte, Smeraldo,
@@ -89,10 +93,19 @@ La scheda Atmosfera imposta l'aspetto del mondo: effetti sopra l'immagine. Non c
 - **Tinta diurna** e **Tinta notturna** (modalità Giorno e notte): Panorama applica la tinta diurna di giorno e la tinta
   notturna di notte, secondo il giorno e la notte del gioco. Sostituiscono la tinta. Il passaggio è graduale dalle 19 alle 21 e
   dalle 5 alle 7 (ora del server). Uno dei tuoi filtri scelto nella riga Filtro le sostituisce.
+- **Tinta dell'alba** e **Tinta dell'ora d'oro** (modalità Giorno e notte, Avanzato, sotto la tinta notturna): due tinte in più, scelte da un menu, fuse dalle
+  5:00 alle 7:00 e dalle 17:00 alle 19:00 (ora del server), più forti alle 6:00 e alle 18:00. **Nessuna**
+  (predefinita) mantiene le tinte di giorno e di notte.
+- **Tinta viva** (Avanzato, prima riga di **Cielo, bande e movimento**): l'intensità della tinta sale e scende lentamente, di circa il 15 %, perché
+  l'immagine non sembri mai fissa.
 - **Cielo**: gli stessi colori come sfumatura, pieni in alto sullo schermo e più chiari in basso.
   **Intensità del cielo** imposta quanto è forte.
-- **Bande nere**: bande in alto e in basso, da 0 a 20 % dello schermo ciascuna, in ogni modalità. Il gioco continua a
+- **Bande nere**: bande in alto e in basso, da 0 a 20 % dello schermo ciascuna, in ogni modalità. Scorrono dentro e fuori quando le modifichi. Il gioco continua a
   elaborare ciò che nascondono, quindi non aumentano il frame rate.
+- **Barre all'arrivo** (Avanzato): delle barre nere scorrono dentro quando entri in una **Nuova zona**, o
+  con **Zona e sottozona** anche in un luogo con nome (una città, un accampamento), restano qualche
+  secondo, poi escono. **Altezza delle barre all'arrivo** e **Durata delle barre all'arrivo** le
+  regolano. Mai in combattimento; barre nere fisse più alte mantengono la loro altezza.
 
 In modalità Semplice, la scheda mostra la modalità, il luogo, il filtro, la tinta e la sua intensità, e le
 tinte diurna e notturna. Vignettatura, grana, cielo e bande nere sono in modalità Avanzato.
@@ -104,22 +117,26 @@ Nella modalità **In base al luogo**, tinta, cielo, vignettatura e grana cambian
 - Le righe della modalità Fisso sono nascoste: la regola del luogo le sostituisce. Restano solo le bande nere.
   I loro valori restano salvati e tornano quando cambi modalità.
   In modalità Semplice si applicano le regole fornite; scegli Avanzato per modificarle.
-- **Luogo**: imposta tinta, vignettatura e grana. Ordine: spedizione o incursione, al chiuso, meteo
-  (pioggia, neve, tempesta di sabbia), poi il tipo di zona: terre temperate, deserti e terre aride,
+- **Luogo**: imposta tinta, vignettatura e grana. Ordine: spedizione o incursione, zona di riposo al chiuso (ogni edificio di una locanda o di una città), al chiuso, meteo
+  (pioggia, neve, tempesta di sabbia), zona di riposo all'aperto (strade di capitali e paesi), poi il tipo di zona: terre temperate, deserti e terre aride,
   terre innevate, giungla e palude, terre corrotte, terre vulcaniche, foreste arcane. Una zona non
   ancora nota conta come temperata. Il meteo conta solo se Intensità del meteo è maggiore di 0.
 - **Ora del giorno**: imposta il cielo (giorno, alba e tramonto, notte). La notte segue il giorno e
   la notte del gioco; alba e tramonto seguono l'ora del server. Nessun cielo al chiuso o in una
   spedizione.
-- **Regola** (modalità Avanzato): scegli una regola, poi regolala sotto. Il pulsante
+- **Regola** (modalità Avanzato): scegli una regola, poi regolala nelle sezioni subito sotto. Il pulsante
   Predefinito rende il valore fornito per quella regola. La prima volta che la finestra si apre, la regola del luogo in cui ti trovi è aperta.
-  Il menu ha cinque gruppi: **Zone** (la zona in cui ti trovi e quelle che hai impostato), **Spedizione e interni**, **Meteo**, **Tipo di zona** e **Cielo (ora)**.
-  I primi quattro regolano tinta, vignettatura, grana e una preimpostazione grafica: si applica un solo luogo alla volta, nell'ordine indicato sopra.
+  Il menu ha sei gruppi: **Zone** (la zona in cui ti trovi e quelle che hai impostato), **Spedizione e interni**, **Zone di riposo**, **Meteo**, **Tipo di zona** e **Cielo (ora)**.
+  I primi cinque regolano tinta, vignettatura, grana e una preimpostazione grafica: si applica un solo luogo alla volta, nell'ordine indicato sopra.
   L'ultimo regola il cielo. Non serve regolare nulla per iniziare: ogni regola ha già i suoi valori.
 - **Questa zona**: prima voce dello stesso menu, con il nome della zona in cui ti trovi. Sceglila per
   dare a questa zona una tinta, una vignettatura e una grana proprie, partendo dal suo tipo di zona.
   Passa allora prima del tipo di zona, ma dopo spedizione, al chiuso e meteo. Le zone che imposti
   restano nel menu. **Torna al tipo di zona** (accanto al menu) rimuove i valori della zona: torna a seguire il suo tipo di zona.
+  In una sottozona, **Torna alla zona** rimuove i suoi valori: torna a seguire la sua zona, o il suo tipo di zona.
+- **Questa sottozona**: voce successiva del menu, con il nome del luogo in cui ti trovi (una città, un accampamento).
+  Sceglila per dare a questo luogo valori propri, partendo da quelli della sua zona. Passa allora prima della zona.
+  È salvata con il nome mostrato dal gioco: cambiare la lingua del gioco la fa perdere.
 - **Tutte le zone**: sottomenu dello stesso menu, con tutte le zone conosciute. Scegline una per impostarla senza essere lì. Le zone sono ordinate per continente.
 - **Preimpostazione** e **Distanza dello scenario** (sezione **Immagine** di un luogo o di una zona): si applicano finché sei in quel luogo, sopra le tue impostazioni, qualunque sia la modalità atmosfera. La distanza dello scenario del luogo viene prima di quella della preimpostazione. Le tue impostazioni restano salvate e tornano quando te ne vai. **Le mie impostazioni** non cambia nulla. Esempio: Bassa nelle spedizioni, Extra in una zona che ti piace. In una spedizione o incursione, la prima scelta del menu regola solo quella spedizione. Nella scheda Immagine, **Qui: …** compare accanto ai preset mentre un luogo applica i suoi; in modalità Avanzato, apre quella regola. In combattimento, la modifica attende la fine del combattimento.
 - **Filtro** (prima riga della sezione **Aspetto** di un luogo o di una zona): questo luogo usa uno dei tuoi filtri della scheda Miei filtri, con il suo contrasto, la sua luminosità e il suo gamma. **Impostazioni sotto**: la tinta, la vignettatura e la grana della regola. La sezione Aspetto si applica solo in modalità In base al luogo.
@@ -134,7 +151,7 @@ La scheda Miei filtri ti permette di creare tutti i filtri tuoi che vuoi. Il fil
 - **Contrasto**, **Luminosità**, **Gamma**: impostazioni dell'immagine che il filtro dà al gioco finché è applicato; poi tornano i tuoi valori. Le mie impostazioni: non cambia nulla. A seconda della modalità di visualizzazione possono restare senza effetto.
 - In modalità Semplice, la scheda mostra solo la tinta e l'intensità della tinta.
 - Finché la scheda è aperta, il filtro mostrato si vede in diretta sul gioco. La barra **Aspetto attuale:** indica quando è solo un'anteprima.
-- Per usare un filtro: sceglilo nella riga **Filtro** della scheda Atmosfera (modalità Fisso e Giorno e notte), oppure di un luogo o di una zona (modalità In base al luogo). Sostituisce allora la tinta, la vignettatura e la grana. **Base** o **Impostazioni sotto**: non cambia nulla.
+- Per usare un filtro: sceglilo nella riga **Filtro** della scheda Atmosfera (modalità Fisso e Giorno e notte), oppure di un luogo o di una zona (modalità In base al luogo). Sostituisce allora la tinta, la vignettatura e la grana. **Impostazioni sotto**: non cambia nulla.
 
 ## 6. I tuoi valori e il gioco
 

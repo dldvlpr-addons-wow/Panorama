@@ -1,12 +1,13 @@
 -- Mode Selon le lieu : les filtres suivent le contexte détecté, sur deux axes.
--- Lieu (donjon, intérieur, météo, zone réglée par le joueur, biome de la zone) : filtre du joueur,
+-- Lieu (donjon, auberge, intérieur, météo, ville, sous-zone ou zone réglée par le joueur, biome de la zone) : filtre du joueur,
 -- teinte, son intensité, vignette, grain. Chaque lieu porte aussi un préréglage graphique et une distance de
 -- vue (NS.placeSettings), appliqués quel que soit le mode d'ambiance.
 -- Moment de la journée (jour, aube et crépuscule, nuit) : dégradé du ciel, dehors seulement.
 -- Rien n'est écrit dans PanoramaDB.filters :
 -- l'ambiance vit dans PanoramaDB.ambiance (contexts : par contexte ; zones : uiMapID -> valeurs
 -- propres à une zone, mêmes clés que son biome ; un donjon ou un raid y est rangé sous l'opposé de
--- son instanceID, son nom dans instanceNames).
+-- son instanceID, son nom dans instanceNames ; une sous-zone sous "<uiMapID>|<nom affiché>", le jeu ne
+-- donnant pas d'identifiant de sous-zone : la règle ne suit pas un changement de langue du client).
 local _, NS = ...
 local L = NS.L
 
@@ -35,6 +36,11 @@ NS.placeSettings = {
 NS.ambianceContexts = {
     { id = "dungeon", label = "AMBIANCE_DUNGEON", group = "AMBIANCE_GROUP_CLOSED", values = { customFilter = 0, tint = 4, tintStrength = 25, vignette = 40, grain = 0, preset = 0, viewDistance = 0 } },
     { id = "indoor", label = "AMBIANCE_INDOOR", group = "AMBIANCE_GROUP_CLOSED", values = { customFilter = 0, tint = 2, tintStrength = 20, vignette = 30, grain = 0, preset = 0, viewDistance = 0 } },
+    -- Zones de repos (IsResting : auberge, ville), groupées dans le menu. Priorité de détection
+    -- (DetectAmbiance) : dedans, avant Intérieur ; dehors, après la météo et avant le type de zone,
+    -- une zone réglée par le joueur passant avant.
+    { id = "inn", label = "AMBIANCE_INN", group = "AMBIANCE_GROUP_REST", tip = "AMBIANCE_REST_TIP", values = { customFilter = 0, tint = 2, tintStrength = 30, vignette = 25, grain = 0, preset = 0, viewDistance = 0 } },
+    { id = "city", label = "AMBIANCE_CITY", group = "AMBIANCE_GROUP_REST", tip = "AMBIANCE_REST_TIP", values = { customFilter = 0, tint = 2, tintStrength = 10, vignette = 15, grain = 0, preset = 0, viewDistance = 0 } },
     { id = "rain", label = "AMBIANCE_RAIN", group = "AMBIANCE_GROUP_WEATHER", values = { customFilter = 0, tint = 3, tintStrength = 30, vignette = 25, grain = 0, preset = 0, viewDistance = 0 } },
     { id = "snow", label = "AMBIANCE_SNOW", group = "AMBIANCE_GROUP_WEATHER", values = { customFilter = 0, tint = 3, tintStrength = 20, vignette = 15, grain = 0, preset = 0, viewDistance = 0 } },
     { id = "sandstorm", label = "AMBIANCE_SANDSTORM", group = "AMBIANCE_GROUP_WEATHER", values = { customFilter = 0, tint = 1, tintStrength = 35, vignette = 25, grain = 0, preset = 0, viewDistance = 0 } },
@@ -46,7 +52,7 @@ NS.ambianceContexts = {
     { id = "volcanic", label = "AMBIANCE_VOLCANIC", group = "AMBIANCE_GROUP_BIOME", values = { customFilter = 0, tint = 0, tintStrength = 15, vignette = 30, grain = 0, preset = 0, viewDistance = 0 } },
     { id = "arcane", label = "AMBIANCE_ARCANE", group = "AMBIANCE_GROUP_BIOME", values = { customFilter = 0, tint = 6, tintStrength = 15, vignette = 20, grain = 0, preset = 0, viewDistance = 0 } },
     { id = "day", label = "AMBIANCE_DAY", group = "AMBIANCE_GROUP_SKY", values = { sky = 3, skyStrength = 20 } },
-    { id = "dusk", label = "AMBIANCE_DUSK", group = "AMBIANCE_GROUP_SKY", values = { sky = 1, skyStrength = 35 } },
+    { id = "dusk", label = "AMBIANCE_DUSK", group = "AMBIANCE_GROUP_SKY", tip = "AMBIANCE_DUSK_TIP", values = { sky = 1, skyStrength = 35 } },
     { id = "night", label = "AMBIANCE_NIGHT", group = "AMBIANCE_GROUP_SKY", values = { sky = 4, skyStrength = 70 } },
 }
 
@@ -135,13 +141,52 @@ function NS.CurrentZone()
     return lastZone, lastBiome
 end
 
+-- Clé d'une sous-zone dans PanoramaDB.ambiance.zones : "<uiMapID>|<nom>". Rend la carte et le nom,
+-- nil pour une autre clé.
+local function ParseSubzone(key)
+    if type(key) ~= "string" then return nil end
+    local mapID, name = key:match("^(%d+)|(.+)$")
+    return tonumber(mapID), name
+end
+
+-- Zone parente d'une sous-zone, nil pour une zone ou un contexte.
+function NS.ParentZone(key)
+    return (ParseSubzone(key))
+end
+
+-- Clé de zone (uiMapID, donjon négatif) ou de sous-zone, par opposition à un contexte livré.
+function NS.IsZoneKey(id)
+    return type(id) == "number" or ParseSubzone(id) ~= nil
+end
+
+-- Sous-zone du joueur dans la zone `zone` (NS.CurrentZone) : clé et nom ; nil en donjon, sans
+-- zone ou sans sous-zone.
+function NS.CurrentSubzone(zone)
+    if not zone or zone < 0 or not GetSubZoneText then return nil end
+    local name = GetSubZoneText()
+    if type(name) ~= "string" or name == "" then return nil end
+    return zone .. "|" .. name, name
+end
+
+-- Zone dont la règle s'applique : sous-zone réglée par le joueur, sinon zone. Puis le biome.
+local function RuleZone()
+    local zone, biome = NS.CurrentZone()
+    local subzone = NS.CurrentSubzone(zone)
+    if subzone and NS.db.ambiance.zones[subzone] then return subzone, biome end
+    return zone, biome
+end
+
 -- Biome d'une zone rendue par NS.CurrentZone : carte connue, ou carte inconnue comptée tempérée.
+-- Sous-zone : biome de sa zone.
 function NS.ZoneBiome(mapID)
+    mapID = ParseSubzone(mapID) or mapID
     if mapID < 0 then return "dungeon" end
     return ZONE_BIOMES[mapID] or "temperate"
 end
 
 function NS.ZoneName(mapID)
+    local parent, subzone = ParseSubzone(mapID)
+    if parent then return subzone .. " · " .. NS.ZoneName(parent) end
     if mapID < 0 then
         local name = NS.db.ambiance.instanceNames[mapID]
         return type(name) == "string" and name or L.AMBIANCE_DUNGEON
@@ -162,18 +207,26 @@ function NS.ZoneContinent(mapID)
 end
 
 -- Réglage propre à une zone, copié de son biome : la zone garde ensuite ses valeurs.
+-- Valeurs dont part une zone sans réglage propre, et qu'elle retrouve au bouton Défaut : sa zone
+-- réglée pour une sous-zone, sinon son biome.
+function NS.ZoneSource(mapID)
+    return NS.db.ambiance.zones[ParseSubzone(mapID) or false] or NS.db.ambiance.contexts[NS.ZoneBiome(mapID)]
+end
+
 function NS.CustomizeZone(mapID)
     local zones = NS.db.ambiance.zones
     if zones[mapID] then return zones[mapID] end
     local biome = NS.ZoneBiome(mapID)
+    local source = NS.ZoneSource(mapID)
     local values = {}
-    for key in pairs(ShippedValues(biome)) do values[key] = NS.db.ambiance.contexts[biome][key] end
+    for key in pairs(ShippedValues(biome)) do values[key] = source[key] end
     zones[mapID] = values
     return values
 end
 
 -- Valeurs lues dans PanoramaDB : contexte absent ou valeur invalide remplacé par la valeur livrée ;
--- zone illisible supprimée, valeur invalide d'une zone remplacée par celle de son biome. Rend le
+-- zone illisible supprimée, valeur invalide d'une zone remplacée par celle de son biome (sous-zone :
+-- de sa zone réglée d'abord). Rend le
 -- nombre de valeurs présentes mais invalides.
 function NS.LoadAmbiance(db)
     local reset = 0
@@ -200,14 +253,19 @@ function NS.LoadAmbiance(db)
     if type(ambiance.zones) ~= "table" then Reset(ambiance, "zones", {}) end
     if type(ambiance.instanceNames) ~= "table" then ambiance.instanceNames = {} end
     for mapID, values in pairs(ambiance.zones) do
-        if type(mapID) ~= "number" or type(values) ~= "table" then
+        if not NS.IsZoneKey(mapID) or type(values) ~= "table" then
             reset = reset + 1
             ambiance.zones[mapID] = nil
         else
             local biome = NS.ZoneBiome(mapID)
+            -- Sous-zone : valeur de sa zone réglée si elle est valide, sinon du biome.
+            local parent = ambiance.zones[ParseSubzone(mapID) or false]
             for key in pairs(ShippedValues(biome)) do
-                if not NS.IsValidFilter(FilterSetting(key), values[key]) then
-                    Reset(values, key, ambiance.contexts[biome][key])
+                local setting = FilterSetting(key)
+                if not NS.IsValidFilter(setting, values[key]) then
+                    local fallback = parent and parent[key]
+                    if not NS.IsValidFilter(setting, fallback) then fallback = ambiance.contexts[biome][key] end
+                    Reset(values, key, fallback)
                 end
             end
         end
@@ -236,13 +294,22 @@ function NS.NightFactor()
     return 0
 end
 
--- Lieu, du plus précis au plus général : donjon ou raid, intérieur, météo, biome. Puis moment de la
+-- Poids de l'aube et de l'heure dorée, de 0 à 1 : pleins à 6 h et à 18 h (heure du serveur), nuls
+-- à une heure de distance. Relus à chaque minute par le minuteur de l'ambiance.
+function NS.PhaseFactors()
+    local hour, minute = GetGameTime()
+    local time = hour + minute / 60
+    local function Peak(center) return math.max(0, 1 - math.abs(time - center)) end
+    return Peak(6), Peak(18)
+end
+
+-- Lieu, du plus précis au plus général : donjon ou raid, auberge, intérieur, météo, ville, biome. Puis moment de la
 -- journée (signal jour/nuit du jeu, heure du serveur pour l'aube et le crépuscule) ;
 -- nil sous un toit (donjon, intérieur) : pas de ciel. Avec le biome ou le donjon,
--- identifiant de la zone (NS.CurrentZone), dont le réglage propre passe avant.
+-- identifiant de la zone (sous-zone réglée par le joueur, sinon NS.CurrentZone), dont le réglage propre passe avant.
 function NS.DetectAmbiance()
     if InDungeon() then return "dungeon", nil, (NS.CurrentZone()) end
-    if IsIndoors() then return "indoor" end
+    if IsIndoors() then return IsResting() and "inn" or "indoor" end
     local moment = NS.CurrentMoment()
     -- Effets météo coupés par le joueur (WeatherDensity 0) : rien à l'écran, pas d'ambiance météo.
     -- Réglage du joueur, pas la CVar : un préréglage de lieu qui coupe la météo ferait sinon quitter
@@ -250,7 +317,8 @@ function NS.DetectAmbiance()
     local weather = NS.db.values.WeatherDensity ~= 0 and C_Weather and C_Weather.GetCurrentWeather
         and C_Weather.GetCurrentWeather()
     if weather and WEATHER_CONTEXTS[weather.type] then return WEATHER_CONTEXTS[weather.type], moment end
-    local zone, biome = NS.CurrentZone()
+    local zone, biome = RuleZone()
+    if IsResting() and not (zone and NS.db.ambiance.zones[zone]) then return "city", moment end
     return biome, moment, zone
 end
 
@@ -288,7 +356,7 @@ function NS.PlacePreset()
     local place, _, zone = NS.DetectAmbiance()
     local values, fallback = zone and zones[zone] or contexts[place], nil
     if not zone and place ~= "dungeon" then
-        local current, biome = NS.CurrentZone()
+        local current, biome = RuleZone()
         fallback = current and zones[current] or contexts[biome]
     end
     local function Choice(key)
@@ -326,7 +394,7 @@ function NS.DetectedText()
     local detected = zone and NS.db.ambiance.zones[zone] and NS.ZoneName(zone) or ContextLabel(place)
     if not zone then
         -- Donjon, intérieur ou météo : le réglage propre de la zone attend, le dire.
-        local current = NS.CurrentZone()
+        local current = RuleZone()
         if current and NS.db.ambiance.zones[current] then
             detected = L.AMBIANCE_OVER_ZONE:format(detected, NS.ZoneName(current))
         end
@@ -371,6 +439,14 @@ function NS.PrintStatus()
         shown.tintNightStrength = math.floor(base.tintNightStrength * night + 0.5)
         line = line .. ", " .. Values(shown, { "tintNight", "tintNightStrength" }) .. ", "
             .. L.AMBIANCE_NIGHT .. ": " .. math.floor(night * 100 + 0.5) .. " %"
+        -- Aube et heure dorée en cours : teinte et part.
+        local dawn, golden = NS.PhaseFactors()
+        for _, phase in ipairs({ { "tintDawn", dawn }, { "tintGolden", golden } }) do
+            local key, weight = phase[1], phase[2]
+            if weight > 0 and base[key] ~= 0 then
+                line = line .. ", " .. Values(base, { key }) .. " " .. math.floor(weight * 100 + 0.5) .. " %"
+            end
+        end
     end
     print(L.PREFIX .. line)
     if #NS.missingEvents > 0 then

@@ -5,23 +5,37 @@
 local _, NS = ...
 local L = NS.L
 
-local NEWS_VERSION = "1.10.0"
--- Curseurs qui vont plus loin depuis NEWS_VERSION : libellé et nouveau maximum.
-local RAISED_LIMITS = { groundEffectDist = true, horizonStart = true, shadowTextureSize = true, HDRFactor = true }
+local NEWS_VERSION = "1.11.0"
+-- Réglages experts ajoutés depuis la version précédente : listés par leur libellé s'ils existent
+-- sur ce client (deux sont cachés quand le matériel ne les gère pas).
+local NEW_SETTINGS = { "graphicsComputeEffects", "graphicsLightMode", "graphicsSpellDensity", "particleDensity",
+                       "shadowMode", "shadowNumCascades", "componentTexLoadLimit", "componentTexCacheSize",
+                       "componentCompress", "bodyQuota", "M2UseThreads" }
 
 local function Blocks()
     local blocks = {
         { "h1", L.NEWS_TITLE:format(NEWS_VERSION) },
-        { "h2", L.USER_PRESETS }, { "p", L.USER_PRESETS_TIP },
-        { "h2", L.test_cameraOverShoulder }, { "p", L.test_cameraOverShoulder_tip },
-        { "h2", L.NEWS_SLIDER_LIMITS },
+        { "h2", L.AMBIANCE_GROUP_REST }, { "p", L.NEWS_INN_CITY },
+        { "h2", L.NEWS_SUBZONES }, { "p", L.AMBIANCE_SUBZONE_TIP },
+        { "h2", L.tintDawn .. " · " .. L.tintGolden }, { "p", L.tintDawn_tip }, { "p", L.tintGolden_tip },
+        { "h2", L.tintDrift }, { "p", L.tintDrift_tip },
+        { "h2", L.zoneBars }, { "p", L.zoneBars_tip }, { "p", L.NEWS_BARS_SLIDE },
+        { "h2", L.NEWS_EXPERTS },
     }
+    local wanted = {}
+    for _, cvar in ipairs(NEW_SETTINGS) do wanted[cvar] = true end
     for _, setting in ipairs(NS.settings) do
-        if setting.cvar and RAISED_LIMITS[setting.cvar] and NS.Exists(setting) then
-            local max = setting.max or setting.choices[#setting.choices]
-            blocks[#blocks + 1] = { "row", L[setting.cvar], tostring(max) }
+        if setting.cvar and wanted[setting.cvar] and NS.Exists(setting) then
+            blocks[#blocks + 1] = { "li", setting.label or L[setting.cvar], "•" }
         end
     end
+    local rest = {
+        { "h2", L.NEWS_FPS_COST }, { "p", L.NEWS_FPS_COST_TEXT },
+        { "h2", L.OPT_FPS_COUNTER }, { "p", L.OPT_FPS_COUNTER_TIP },
+        { "h2", L.FIRST_LAUNCH_TITLE }, { "p", L.FIRST_LAUNCH_OPEN_TIP },
+        { "h2", L.NEWS_GAMEPAD }, { "p", L.NEWS_GAMEPAD_TEXT },
+    }
+    for _, block in ipairs(rest) do blocks[#blocks + 1] = block end
     return blocks
 end
 

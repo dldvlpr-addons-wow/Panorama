@@ -55,6 +55,9 @@ function NS.CustomFilterName(index)
     return custom and (custom.name or NS.L.CUSTOM_FILTER_NAME:format(index))
 end
 local GRAIN_SIZE = 128   -- côté d'une tuile de grain, en unités d'interface
+-- Teinte qui varie (réglage `tintDrift`) : intensité de ±DRIFT_AMPLITUDE autour de la valeur réglée,
+-- sur DRIFT_PERIOD secondes, couleur reposée au plus toutes les DRIFT_STEP secondes.
+local DRIFT_AMPLITUDE, DRIFT_PERIOD, DRIFT_STEP = 0.15, 40, 0.1
 local GRAIN_FRAME = 1 / 24
 local SKY_GROUND = 0.4   -- part de la couleur du ciel gardée en bas de l'écran
 
@@ -78,6 +81,20 @@ NS.filterSettings = {
                 "TINT_NIGHT", "TINT_EMERALD", "TINT_DUSK" } },
     { key = "tintNightStrength", min = 0, max = 100, step = 5, default = 90,
       requires = function(filters) return filters.autoDayNight and filters.tintNight ~= 0 end },
+    -- Aube (5 h - 7 h) et heure dorée (17 h - 19 h), heure du serveur (NS.PhaseFactors). Aucune
+    -- teinte (défaut) : la phase est ignorée, la teinte de jour et de nuit reste.
+    { key = "tintDawn", strength = "tintDawnStrength", requires = "autoDayNight",
+      min = 0, max = #TINTS, step = 1, default = 0,
+      names = { [0] = "TINT_NONE", "TINT_SEPIA", "TINT_WARM", "TINT_COLD",
+                "TINT_NIGHT", "TINT_EMERALD", "TINT_DUSK" } },
+    { key = "tintDawnStrength", min = 0, max = 100, step = 5, default = 40,
+      requires = function(filters) return filters.autoDayNight and filters.tintDawn ~= 0 end },
+    { key = "tintGolden", strength = "tintGoldenStrength", requires = "autoDayNight",
+      min = 0, max = #TINTS, step = 1, default = 0,
+      names = { [0] = "TINT_NONE", "TINT_SEPIA", "TINT_WARM", "TINT_COLD",
+                "TINT_NIGHT", "TINT_EMERALD", "TINT_DUSK" } },
+    { key = "tintGoldenStrength", min = 0, max = 100, step = 5, default = 40,
+      requires = function(filters) return filters.autoDayNight and filters.tintGolden ~= 0 end },
     { title = "SECTION_LOOK_FILTER", tab = "ambiance" },
     -- Filtre du joueur en tête : choisi, il remplace teinte, vignette et grain. `names` : 0, puis le
     -- nom de chaque filtre, relu à chaque affichage (le joueur le renomme).
@@ -97,6 +114,8 @@ NS.filterSettings = {
     { key = "grain", min = 0, max = 100, step = 5, default = 0 },
     -- Ciel et bandes noires : jamais dans un filtre du joueur, toujours lus ici (ou dans la règle).
     { title = "SECTION_LOOK_FRAME", tab = "ambiance" },
+    -- Intensité de la teinte qui varie lentement (en tête de section), quel que soit le mode. Hors ambiance : base seule.
+    { key = "tintDrift", default = false },
     -- Ciel : même palette que la teinte, en dégradé, pleine force en haut de l'écran.
     { key = "sky", min = 0, max = #TINTS, step = 1, default = 0,
       names = { [0] = "TINT_NONE", "TINT_SEPIA", "TINT_WARM", "TINT_COLD",
@@ -105,6 +124,13 @@ NS.filterSettings = {
     -- Hauteur de chaque bande, en pourcentage de la hauteur de l'écran. 0 : pas de bandes.
     -- Hors ambiance : toujours lue dans les filtres de base.
     { key = "letterbox", min = 0, max = 20, step = 1, default = 0 },
+    -- Bandes d'entrée de lieu : à chaque nouvelle zone (1), ou aussi à chaque sous-zone nommée (2),
+    -- les bandes noires arrivent à `zoneBarsHeight` %, restent `zoneBarsDuration` s, puis repartent
+    -- (NS.CheckZoneEntrance). Jamais en combat. Bandes fixes plus hautes : elles gardent leur hauteur.
+    { key = "zoneBars", min = 0, max = 2, step = 1, default = 0,
+      names = { [0] = "ZONE_BARS_OFF", "ZONE_BARS_ZONE", "ZONE_BARS_SUBZONE" } },
+    { key = "zoneBarsHeight", requires = "zoneBars", min = 2, max = 20, step = 1, default = 10 },
+    { key = "zoneBarsDuration", requires = "zoneBars", min = 1, max = 15, step = 1, default = 4 },
 }
 
 -- Faux pour un nombre hors bornes, hors choix ou une valeur d'un autre type.
@@ -225,6 +251,12 @@ local fade
 -- Filtres coupés par /pano filters, le raccourci clavier ou le compartiment des addons : rien posé
 -- sur le monde, réglages gardés. Pour la session seulement : le /reload les remet.
 local hidden = false
+-- Teinte qui varie : facteur appliqué à l'écart de la teinte au blanc (1 : teinte réglée).
+local drift, driftTime, driftElapsed = 1, 0, 0
+-- Bandes d'entrée de lieu montrées ; `entranceToken` change à chaque entrée ou fin forcée, pour que
+-- le minuteur d'une entrée dépassée ne retire pas les bandes de la suivante. Dernier lieu vu.
+local entrance, entranceToken = false, 0
+local lastZone, lastSubzone
 
 -- Couleur multipliée à `strength` (0-1) : blanc à 0, couleur pleine à 1.
 local function Blend(color, strength)
@@ -259,19 +291,28 @@ local function RenderValues(filters)
         if base.autoDayNight then dayTint, dayStrength = base.tintDay, base.tintDayStrength end
         local color = dayStrength > 0 and TINTS[dayTint]
         if color then values.tintR, values.tintG, values.tintB = Blend(color, dayStrength / 100) end
-        -- Nuit (0 le jour, 1 la nuit, entre les deux à l'aube et au crépuscule) : la teinte de nuit
-        -- remplace celle de jour. Jamais avec Selon le lieu : l'un coupe l'autre.
-        local night = base.autoDayNight and NS.NightFactor() or 0
-        if night > 0 then
-            local nightColor = TINTS[base.tintNight]
+        -- Teinte `key` mêlée à la teinte courante selon `weight` (0-1). Aucune teinte : blanc, sauf
+        -- `skipNone` (aube, heure dorée : phase ignorée).
+        local function Mix(key, strengthKey, weight, skipNone)
+            if weight <= 0 then return end
+            local phaseColor = TINTS[base[key]]
+            if not phaseColor and skipNone then return end
             local r, g, b = 1, 1, 1
-            if nightColor then r, g, b = Blend(nightColor, base.tintNightStrength / 100) end
-            values.tintR = values.tintR + (r - values.tintR) * night
-            values.tintG = values.tintG + (g - values.tintG) * night
-            values.tintB = values.tintB + (b - values.tintB) * night
+            if phaseColor then r, g, b = Blend(phaseColor, base[strengthKey] / 100) end
+            values.tintR = values.tintR + (r - values.tintR) * weight
+            values.tintG = values.tintG + (g - values.tintG) * weight
+            values.tintB = values.tintB + (b - values.tintB) * weight
+        end
+        -- Jour, heure dorée, nuit (0 le jour, 1 la nuit, entre les deux à l'aube et au crépuscule),
+        -- puis aube par-dessus la fin de la nuit. Jamais avec Selon le lieu : l'un coupe l'autre.
+        if base.autoDayNight then
+            local dawn, golden = NS.PhaseFactors()
+            Mix("tintGolden", "tintGoldenStrength", golden, true)
+            Mix("tintNight", "tintNightStrength", NS.NightFactor(), false)
+            Mix("tintDawn", "tintDawnStrength", dawn, true)
         end
     end
-    values.letterbox = base.letterbox / 100
+    values.letterbox = math.max(base.letterbox, entrance and base.zoneBars ~= 0 and base.zoneBarsHeight or 0) / 100
     local look = custom or filters
     values.vignette = look.vignette / 100
     values.grain = look.grain / 100 * 0.35
@@ -303,7 +344,11 @@ local skyBottomColor, skyTopColor = CreateColor(1, 1, 1, 1), CreateColor(1, 1, 1
 local function Render()
     local hasTint = shown.tintR < 1 or shown.tintG < 1 or shown.tintB < 1
     tint:SetShown(hasTint)
-    if hasTint then tint:SetColorTexture(shown.tintR, shown.tintG, shown.tintB, 1) end
+    if hasTint then
+        -- Teinte qui varie : écart au blanc multiplié par `drift`, borné à 0-1.
+        local function Drifted(value) return math.max(0, math.min(1, 1 - (1 - value) * drift)) end
+        tint:SetColorTexture(Drifted(shown.tintR), Drifted(shown.tintG), Drifted(shown.tintB), 1)
+    end
     vignette:SetShown(shown.vignette > 0)
     vignette:SetAlpha(shown.vignette)
     grain:SetShown(shown.grain > 0)
@@ -325,7 +370,21 @@ end
 -- Fondu en cours, puis grain animé. Fin du fondu : cible atteinte, puis filtres reposés (calque
 -- caché si plus rien n'est actif, OnUpdate coupé si plus de grain ; nouveau fondu si le contexte a
 -- changé sans événement, intérieur ou heure).
+-- Teinte qui varie : réglage coché, filtres montrés et une teinte à l'écran ou visée.
+local function Drifts(values)
+    return NS.db.filters.tintDrift and not hidden and (values.tintR < 1 or values.tintG < 1 or values.tintB < 1)
+end
+
 local function OnUpdate(_, elapsed)
+    if Drifts(shown) then
+        driftTime = (driftTime + elapsed) % DRIFT_PERIOD
+        driftElapsed = driftElapsed + elapsed
+        if driftElapsed >= DRIFT_STEP and not fade then
+            driftElapsed = 0
+            drift = 1 + DRIFT_AMPLITUDE * math.sin(2 * math.pi * driftTime / DRIFT_PERIOD)
+            Render()
+        end
+    end
     if fade then
         fade.elapsed = fade.elapsed + elapsed
         local progress = fade.elapsed / fade.seconds
@@ -337,7 +396,11 @@ local function OnUpdate(_, elapsed)
             if NS.RefreshOptions then NS.RefreshOptions() end
             return
         end
-        for key, target in pairs(fade.to) do shown[key] = fade.from[key] + (target - fade.from[key]) * progress end
+        for key, target in pairs(fade.to) do
+            -- Bandes noires : toujours en FADE_SECONDS, même pendant un fondu lent de moment.
+            local part = key == "letterbox" and math.min(1, fade.elapsed / FADE_SECONDS) or progress
+            shown[key] = fade.from[key] + (target - fade.from[key]) * part
+        end
         Render()
     end
     if shown.grain > 0 then AnimateGrain(elapsed) end
@@ -392,12 +455,18 @@ function NS.ApplyFilters(smooth, quick)
     -- Fondu lent en cours (moment) : son temps restant gardé, un changement de lieu ne l'abrège pas.
     local remaining = fade and fade.seconds - fade.elapsed or 0
     -- Premier passage (shownMoment nil) : pas de fondu lent, rien n'a encore été montré.
+    -- Fondu lent seulement si le moment compte (ambiance ou Jour et nuit) : sinon un moment noté à la
+    -- connexion ferait durer 60 s le fondu des bandes d'entrée de lieu.
+    local momentMatters = NS.db.ambiance.enabled or NS.db.filters.autoDayNight
     local fadeSeconds = quick and FADE_SECONDS
-        or (shownMoment and moment ~= shownMoment) and MOMENT_FADE_SECONDS
+        or (shownMoment and moment ~= shownMoment and momentMatters) and MOMENT_FADE_SECONDS
         or math.max(FADE_SECONDS, remaining)
     shownMoment = moment
     smooth = smooth and not Same(shown, target)
-    local active = not Same(target, NEUTRAL) or smooth
+    -- Bandes noires changées par le joueur : elles glissent aussi, le reste est posé tout de suite.
+    local slideBars = not smooth and shown.letterbox ~= target.letterbox
+    local active = not Same(target, NEUTRAL) or smooth or slideBars
+    if not Drifts(target) then drift = 1 end
     if not layer then
         if not active then return end
         CreateLayer()
@@ -416,11 +485,63 @@ function NS.ApplyFilters(smooth, quick)
         fade = { from = from, to = target, elapsed = 0, seconds = fadeSeconds }
         Render()   -- calque montré à l'instant : textures au point de départ, pas à leur dernier état
     else
+        local bars = shown.letterbox
         for key, value in pairs(target) do shown[key] = value end
+        if slideBars then
+            local from = {}
+            for key, value in pairs(shown) do from[key] = value end
+            from.letterbox, shown.letterbox = bars, bars
+            fade = { from = from, to = target, elapsed = 0, seconds = FADE_SECONDS }
+        end
         Render()
     end
-    -- Ni fondu ni grain : aucun OnUpdate.
-    layer:SetScript("OnUpdate", (fade or target.grain > 0 or shown.grain > 0) and OnUpdate or nil)
+    -- Ni fondu, ni grain, ni teinte qui varie : aucun OnUpdate.
+    layer:SetScript("OnUpdate", (fade or target.grain > 0 or shown.grain > 0 or Drifts(target)) and OnUpdate or nil)
+end
+
+-- Bandes d'entrée de lieu : glissent (fondu du NS.ApplyFilters(true) de l'appelant), restent, repartent.
+local function StartEntrance()
+    entrance = true
+    entranceToken = entranceToken + 1
+    local token = entranceToken
+    C_Timer.After(FADE_SECONDS + NS.db.filters.zoneBarsDuration, function()
+        if token ~= entranceToken then return end
+        entrance = false
+        NS.ApplyFilters(true)
+    end)
+end
+
+-- Changement de zone (ZONE_CHANGED*, Panorama.lua) : nouvelle zone, ou nouvelle sous-zone nommée en
+-- mode 2, depuis le dernier lieu vu. Premier lieu vu (connexion) : retenu sans bandes. Rien en combat
+-- ni filtres coupés. Rend vrai quand les bandes arrivent : l'appelant pose alors NS.ApplyFilters(true),
+-- un seul passage par événement (chaque passage use un essai du préréglage de lieu refusé).
+-- Zone sans nom entre deux passages : la sous-zone quittée reste la dernière vue, y revenir ne
+-- relance pas les bandes.
+function NS.CheckZoneEntrance()
+    local zone = NS.CurrentZone()
+    local subzone = GetSubZoneText and GetSubZoneText()
+    if type(subzone) ~= "string" then subzone = "" end
+    local known = lastZone ~= nil
+    local newZone = zone ~= nil and zone ~= lastZone
+    if newZone then lastSubzone = nil end
+    local newSubzone = subzone ~= "" and subzone ~= lastSubzone
+    if zone ~= nil then lastZone = zone end
+    if subzone ~= "" then lastSubzone = subzone end
+    local mode = NS.db.filters.zoneBars
+    if not known or mode == 0 or hidden or InCombatLockdown() then return false end
+    if newZone or (mode == 2 and newSubzone) then
+        StartEntrance()
+        return true
+    end
+    return false
+end
+
+-- Début d'un combat (PLAYER_REGEN_DISABLED, Panorama.lua) : bandes d'entrée retirées.
+function NS.EndZoneEntrance()
+    if not entrance then return end
+    entrance = false
+    entranceToken = entranceToken + 1
+    NS.ApplyFilters(true)
 end
 
 function NS.FiltersHidden()

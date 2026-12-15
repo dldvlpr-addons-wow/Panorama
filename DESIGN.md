@@ -80,17 +80,18 @@ Répond en permanence à « pourquoi le monde a cette couleur ». Remplace les �
 
 Valeur = look + source. Look : nom du filtre du joueur appliqué (`NS.CustomFilterName`), sinon teinte
 et intensité (`STATUS_TINT`, « Sépia 50 % »), sinon `STATUS_NO_TINT`. Jour et nuit : teinte de nuit
-quand `NS.NightFactor()` ≥ 0.5, de jour sinon. Source, de la plus forte à la plus faible :
+quand `NS.NightFactor()` ≥ 0.5, de jour sinon ; teinte d'aube ou d'heure dorée (si choisie) quand
+`NS.PhaseFactors()` la donne à 0.5 ou plus, avant la nuit. Source, de la plus forte à la plus faible :
 
 | Cas (premier vrai) | Source affichée | Bouton | Cible du bouton |
 |---|---|---|---|
 | Onglet Mes filtres ouvert, pas de recherche, filtre ouvert différent du look du monde | `STATUS_PREVIEW_FILTER` | aucun | — |
-| Selon le lieu | `STATUS_BY_PLACE` : imposé par le lieu (zone réglée ou lieu, moment) | `STATUS_EDIT_RULE` | onglet Ambiance, règle de la zone réglée sinon du lieu (même choix que l'ouverture) |
+| Selon le lieu | `STATUS_BY_PLACE` : imposé par le lieu (zone réglée ou lieu seul, sans le moment : le bandeau reste court, « Ici » le dit) | `STATUS_EDIT_RULE` (« Modifier la règle ») | onglet Ambiance, règle de la zone réglée sinon du lieu (même choix que l'ouverture) |
 | Jour et nuit, aucun filtre du joueur choisi en Base | `STATUS_SET_BY` : Jour et nuit (Jour, Nuit, Aube et crépuscule) | `STATUS_EDIT` | onglet Ambiance |
 | Sinon | `STATUS_BY_YOU` | `STATUS_EDIT` | onglet Ambiance (caché s'il est déjà ouvert) |
 | `STATUS_BY_PLACE` | imposé par le lieu (%s) | set by the place (%s) |
 
-Exemples : « Look actuel : Brume · imposé par le lieu (Forêt d'Elwynn, Jour) » ;
+Exemples : « Look actuel : Brume · imposé par le lieu (Forêt d'Elwynn) » ;
 « Look actuel : Chaude 25 % · imposé par Jour et nuit (Jour) » ;
 « Look actuel : Sépia 50 % · choisi par vous ». Séparateur « · » (déjà dans les polices, utilisé par `DetectedText`).
 
@@ -111,7 +112,10 @@ Exemples : « Look actuel : Brume · imposé par le lieu (Forêt d'Elwynn, Jour)
 Qualité, Interface et Avancé réunis. Bloc préréglages (136-184), puis la liste.
 
 - Ligne 1 (136-156) : « Préréglages » `GameFontNormal` or à x 14. À droite (-14), seulement tant qu'un
-  lieu impose ses réglages graphiques : « Ici : Bas · 400 » (`PLACE_PRESET_ACTIVE`). Mode avancé :
+  lieu impose ses réglages graphiques : « Ici : Bas · 400 » (`PLACE_PRESET_ACTIVE`). Après le titre,
+  `panel.currentPreset` (`GameFontHighlightSmall`, couleur aide) : « Actuel : %s » (`OPT_CURRENT_PRESET`,
+  `NS.PresetSummary` : préréglage reconnu, sinon le plus proche + « modifié », sinon « personnalisé ») ;
+  quand un lieu impose ses réglages, « Les vôtres : %s » (`OPT_YOUR_PRESET`). Mode avancé :
   bouton gris (texte + 24, min 100) qui ouvre l'onglet Ambiance sur la règle en cause. Mode simple :
   texte `GameFontHighlightSmall` couleur aide, sans bouton. Infobulle `PLACE_PRESET_TIP` dans les deux
   cas. Plus de bouton « Par lieu » quand aucun lieu n'impose rien.
@@ -128,11 +132,11 @@ Sections, dans l'ordre (mode avancé) :
 |---|---|
 | Distance d'affichage (`SECTION_VIEW`) | farclip, horizonfarclip, volumeFog, volumeFogLevel |
 | Végétation et détails (`SECTION_VEGETATION`) | detailDoodleDensity, groundEffectDensity, groundEffectDist |
-| Ombres et lumière (`SECTION_SHADOWS`) | shadowLevel, shadowSoft, shadowTextureSize, sunShafts, SSAO, SSFX |
+| Ombres et lumière (`SECTION_SHADOWS`) | shadowLevel, shadowSoft, shadowTextureSize, sunShafts, SSAO, SSFX, graphicsComputeEffects, graphicsLightMode |
 | Environnement (`SECTION_ENVIRONMENT`) | waterDetail, skyCloudLod, WeatherDensity, physicsLevel |
-| Image (`SECTION_IMAGE`) | gxMultisample, ResampleAlwaysSharpen, ResampleSharpness, LowLatencyMode, bloomUserMult, Contrast, Brightness, Gamma, ffxDeath, violenceLevel, ProjectedTextures, spellClutter |
+| Image (`SECTION_IMAGE`) | gxMultisample, ResampleAlwaysSharpen, ResampleSharpness, LowLatencyMode, bloomUserMult, Contrast, Brightness, Gamma, ffxDeath, violenceLevel, ProjectedTextures, spellClutter (sans `menu` : aucun menu du jeu ne l'écrit), graphicsSpellDensity |
 | Caméra, souris et interface (`SECTION_CAMERA`) | cameraDistanceMaxZoomFactor, rawMouseEnable, screenshotQuality, cameraZoomSpeed |
-| Experts (`SECTION_EXPERT`), **repliée par défaut**, en dernier | reflectionMode, rippleDetail, terrainLodDist, wmoLodDist, entityLodDist, doodadLodScale, lodObjectCullSize, lodObjectFadeScale, horizonStart, groundEffectFade, particleMTDensity, DepthBasedOpacity |
+| Experts (`SECTION_EXPERT`, « Experts »), **repliée par défaut**, en dernier, par sous-titres | Eau (`SUBTITLE_WATER`) : reflectionMode, rippleDetail, DepthBasedOpacity ; Distances de détail (`SUBTITLE_DETAIL`) : terrainLodDist, wmoLodDist, entityLodDist, doodadLodScale, lodObjectCullSize, lodObjectFadeScale, horizonStart, groundEffectFade ; Particules (`SUBTITLE_PARTICLES`) : particleMTDensity, particleDensity ; Ombres (`SUBTITLE_SHADOWS`) : shadowMode, shadowNumCascades ; Personnages (`SUBTITLE_CHARACTERS`) : componentTexLoadLimit, componentTexCacheSize, componentCompress, bodyQuota, M2UseThreads |
 
 Experts : clé `SECTION_EXPERT` absente de `NS.db.collapsed` = repliée ; ouverte par le joueur : `false`
 enregistré. Les autres sections restent ouvertes par défaut. Titre de section : compteur « n modifiés »
@@ -195,25 +199,33 @@ libellés Mode, Ici, Filtre, Règle + 12) :
   blanc (lieu ou zone réglée · moment · réglages graphiques imposés), 1 ligne, tronqué avec infobulle.
   C'est l'information la plus grosse du bloc.
 - Ligne Filtre (-206, `LOOK_FILTER`), **hors Selon le lieu** (modes Fixe et Jour et nuit, les deux
-  modes d'affichage) : menu 220 `panel.customFilterMenu`, défilant au-delà de 320 : radio « Base »
-  (`LOOK_BASE`), puis un radio par filtre du joueur. Écrit `NS.db.filters.customFilter` (0 = Base,
-  n = filtre du joueur n). Infobulle `LOOK_FILTER_TIP`. Base se règle dans la liste ; un filtre du
+  modes d'affichage) : menu 220 `panel.customFilterMenu`, défilant au-delà de 320 : radio 0
+  (`CUSTOM_FILTER_NONE`, « Réglages ci-dessous »), puis un radio par filtre du joueur. Écrit `NS.db.filters.customFilter` (0 = réglages de la liste,
+  n = filtre du joueur n). Infobulle `LOOK_FILTER_TIP` (commence par « Réglages ci-dessous : »). Base se règle dans la liste ; un filtre du
   joueur dans l'onglet Mes filtres.
 - Ligne Règle (mode avancé, `panel.ruleRow`) : « Règle » (`AMBIANCE_EDIT`), à -206 sans ligne Filtre,
   -234 avec (décalée de -28 dans `Layout`). Menu 220 du contexte édité (zones, puis groupes de
-  contextes, sous-menu « Toutes les zones » par continent : contenu actuel), puis bouton « Revenir au
-  type de zone » (`AMBIANCE_ZONE_RESET`, texte + 24, min 100) quand une zone est éditée. À l'ouverture
+  contextes, sous-menu « Toutes les zones » par continent : contenu actuel). Groupes, dans l'ordre :
+  Zones, Donjon et intérieur, Zones de repos (`AMBIANCE_GROUP_REST` : `AMBIANCE_INN` « Zone de repos,
+  intérieur », `AMBIANCE_CITY` « Zone de repos, extérieur », infobulle `AMBIANCE_REST_TIP`), Météo, Type
+  de zone, Ciel ; l'entrée Aube et crépuscule porte l'infobulle `AMBIANCE_DUSK_TIP` (heures). Puis bouton
+  (texte + 24, min 100) quand une zone est éditée : « Revenir au type de zone » (`AMBIANCE_ZONE_RESET`),
+  ou, pour une sous-zone (« Cette sous-zone »), « Retour à la zone » (`AMBIANCE_SUBZONE_RESET`, rouvre
+  la zone parente si elle a ses propres réglages, sinon le type de zone). Infobulle
+  `AMBIANCE_ZONE_RESET_TIP` : supprime les réglages de ce lieu, il suit de nouveau sa zone ou son type de zone. À l'ouverture
   de la fenêtre, la règle ouverte est celle du lieu du joueur (comportement actuel).
 
 Début de la liste : 196, + 28 avec la ligne Filtre, + 28 en mode avancé (196, 224 ou 252).
 
-Liste, dans l'ordre (`NS.filterSettings`) :
+Liste, dans l'ordre (`NS.filterSettings`). En mode avancé, les sections de règle (Image, Look, notes
+`RULE_LOOK_OFF` et `AMBIANCE_RULES_ADVANCED`) sont créées en tête (`CreateRuleSections`), juste sous le
+bloc, avant Jour et nuit ; le tableau les garde en fin, pour mémoire :
 
 | Section (clé) | Contenu | Visible |
 |---|---|---|
-| Jour et nuit (`SECTION_DAYNIGHT`) | tintDay, tintDayStrength, tintNight, tintNightStrength | mode Jour et nuit, les deux modes d'affichage |
+| Jour et nuit (`SECTION_DAYNIGHT`) | tintDay, tintDayStrength, tintNight, tintNightStrength ; puis, mode avancé seulement, sous-titre « Aube et heure dorée » (`SUBTITLE_PHASES`) : tintDawn, tintDawnStrength, tintGolden, tintGoldenStrength. Aube et heure dorée : menus (ligne à `names`, menu 220 comme le Ciel), pas de vignettes | mode Jour et nuit |
 | Réglages du filtre (`SECTION_LOOK_FILTER`) | filtre du joueur choisi : note `LOOK_FROM_FILTER` + bouton gris « Modifier le filtre » (`RULE_EDIT_FILTER`, ouvre Mes filtres sur ce filtre). Sinon Teinte (vignettes, `tint`), Intensité (`tintStrength`) ; puis Vignettage, Grain | Fixe et Jour et nuit ; Teinte et Intensité cachées en Jour et nuit (remplacées par les teintes de jour et de nuit) |
-| Ciel et bandes noires (`SECTION_LOOK_FRAME`) | Ciel, Intensité du ciel, Bandes noires (`NS.db.filters`) | Ciel et Intensité du ciel cachés en Selon le lieu ; Bandes noires toujours |
+| Ciel, bandes et mouvement (`SECTION_LOOK_FRAME`) | Teinte vivante (`tintDrift`, `NS.db.filters`, en tête), Ciel, Intensité du ciel, Bandes noires, Bandes à l'arrivée (menu : Désactivées, Nouvelle zone, Zone et sous-zone), leur hauteur et leur durée (grisées si Désactivées) | Ciel et Intensité du ciel cachés en Selon le lieu ; bandes toujours |
 | Image (`SECTION_RULE_IMAGE`) | Préréglage, Distance des décors de la règle | mode avancé, règle de lieu ou de zone (agit dans tous les modes) |
 | Look (`SECTION_RULE_LOOK`) | Filtre (`customFilter` de la règle), Teinte, Intensité, Vignettage, Grain ; règle de moment : Ciel, Intensité du ciel | mode avancé et Selon le lieu ; sinon une ligne note `RULE_LOOK_OFF` à la place |
 
@@ -226,7 +238,7 @@ Liste, dans l'ordre (`NS.filterSettings`) :
   `STATUS_PREVIEW` supprimés).
 - Mode simple : blocs Mode, Ici et Filtre ; section Jour et nuit en mode Jour et nuit ; en Selon le lieu,
   une ligne note `AMBIANCE_RULES_ADVANCED`. Les règles livrées s'appliquent quand même.
-- Recherche : trouve les lignes de Réglages du filtre et de Ciel et bandes noires. Les lignes de règle
+- Recherche : trouve les lignes de Réglages du filtre et de Ciel, bandes et mouvement. Les lignes de règle
   restent hors recherche (copies de ces lignes).
 - En Selon le lieu, les lignes du look de base (`NS.ambianceKeys`) quittent l'onglet ; la recherche les montre
   grisées avec `UNAVAILABLE_BY_PLACE`, et la commande slash les refuse avec ce texte. Bandes noires jamais grisées.
@@ -255,18 +267,37 @@ défilement à 0. Clic sur un onglet pendant une recherche : recherche vidée.
 
 ### Menu Options
 
-Ouvert par le bouton Options de l'en-tête, menu Blizzard (`SetupMenu`), dans cet ordre :
+Ouvert par le bouton Options de l'en-tête, menu maison (`NS.CreateDropdown`, DropdownMenu.lua : le menu
+Blizzard ouvert par un addon est bloqué en mode manette), dans cet ordre :
 
 1. « Langue » (`OPT_LANGUAGE`) : sous-menu de radios, « Langue du jeu » (`OPT_LANGUAGE_AUTO`) puis les
    10 langues écrites dans leur langue. Un choix enregistre `NS.db.locale` et recharge l'interface.
    Infobulle `OPT_LANGUAGE_TIP`.
 2. Case « Appliquer à chaque connexion » (`OPT_APPLY_ON_LOGIN`), infobulle `OPT_APPLY_ON_LOGIN_TIP`.
 3. Case « Bouton de la minimap » (`OPT_MINIMAP_BUTTON`), infobulle `OPT_MINIMAP_BUTTON_TIP`.
-4. Séparateur (`CreateDivider`).
-5. « Tout réinitialiser… » (`OPT_RESET_ALL`), texte rouge destructif `|cffff1a1a` (1, 0.1, 0.1),
+4. Case « Compteur d'IPS à l'écran » (`OPT_FPS_COUNTER`), infobulle `OPT_FPS_COUNTER_TIP` : montre ou
+   cache `FpsCounter.lua` (cadre 70 x 20 déplaçable, fond noir alpha 0.4, `GameFontHighlightOutline`).
+5. « Premiers pas… » (`FIRST_LAUNCH_OPEN`), infobulle `FIRST_LAUNCH_OPEN_TIP`, rouvre la fenêtre de
+   choix guidé (§ Choix guidé).
+6. Séparateur (`CreateDivider`).
+7. « Tout réinitialiser… » (`OPT_RESET_ALL`), texte rouge destructif `|cffff1a1a` (1, 0.1, 0.1),
    infobulle `OPT_RESET_ALL_TIP`, ouvre la confirmation `PANORAMA_RESET_ALL` existante.
 
 Infobulles d'élément de menu : `SetTooltip` de la description d'élément.
+
+### Choix guidé (FirstLaunch.lua)
+
+Fenêtre `PanoramaFirstLaunchFrame`, `BasicFrameTemplate` 380 x 236, centrée, strate `DIALOG`, déplaçable,
+fermée par Échap (`UISpecialFrames`). Ouverte au premier lancement et par le menu Options.
+- Titre `FIRST_LAUNCH_TITLE` ; texte `FIRST_LAUNCH_TEXT` (`GameFontHighlight`) à (16, -36).
+- Libellés `GameFontNormal` à x 16 ; menus `NS.CreateDropdown` à x 150 jusqu'au bord droit -16 :
+  « Graphismes » (y -112 : Mes réglages, puis les 4 préréglages livrés) et « Ambiance » (y -148 :
+  Fixe, Jour et nuit, Selon le lieu).
+- Infobulle sur chaque radio : préréglages `PRESET_*_DESC` ; modes `MODE_FIXED_TIP`, `MODE_DAYNIGHT_TIP`,
+  `MODE_AUTO_TIP`. `FIRST_LAUNCH_TEXT` dit comment rouvrir Panorama (`/pano` ou bouton de la minicarte).
+- Bouton `UIPanelButtonTemplate` 120 x 24 en bas à droite (-16, 14) : « Fermer » (`CLOSE`) tant que rien
+  de choisi ne change, `FIRST_LAUNCH_APPLY` sinon.
+- Ouverture : Mes réglages et le mode en cours. Appliquer : un seul pas d'annulation. Fermer : rien n'est écrit.
 
 ### Pied (620-656)
 
@@ -412,11 +443,11 @@ Selon le lieu : elles sont cachées, la règle les remplace.
 - Libellé `TOPLEFT` (10, -8), largeur 276, `SetMaxLines(2)` ; ligne dépendante : (22, -8), largeur 264.
 - Contrôles : point `LEFT` à (x, -14) depuis le haut de la ligne, centrés sur la première ligne du libellé.
 - Infobulle (survol du libellé, `ANCHOR_RIGHT`) : libellé blanc ; aide complète (`_tip`) en couleur
-  aide ; mention de redémarrage ; « aussi dans un menu du jeu » ; raison de désactivation en or.
+  aide ; mention de redémarrage ; « aussi dans un menu du jeu » ; coût estimé en IPS (`OPT_FPS_COST`, `NS.fpsCost`) ; raison de désactivation en or.
 - Curseur numérique : piste 172 x 16 à x 296 (poignée `UI-SliderBar-Button-Horizontal`, piste noire 0.6
   de 6 de haut), boîte de saisie à x 480 (296 + 184). Repère de défaut : trait 1 x 10 blanc 0.35.
-- Valeur nommée (`names` : Faible latence, Filtre d'une règle, Ciel, contraste…) : `WowStyle1DropdownTemplate`
-  220 à x 296, une option par valeur, défilant au-delà de 320 de haut.
+- Valeur nommée (`names` : Faible latence, Filtre d'une règle, Ciel, contraste…) : `NS.CreateDropdown`
+  (aspect `WowStyle1DropdownTemplate`) 220 à x 296, une option par valeur, défilant au-delà de 320 de haut.
 - Case (booléen) : `UICheckButtonTemplate` 26 x 26 à x 292 (la case dessinée tombe sur x 296), sans texte.
 - Choix (`choices`) : `UIRadioButtonTemplate` 16 x 16 à partir de x 296, texte `GameFontHighlightSmall`
   4 après, 12 entre deux choix.
@@ -431,7 +462,7 @@ Sert seulement à `LOOK_FROM_FILTER`, `RULE_LOOK_FROM_FILTER`, `RULE_LOOK_OFF` e
 
 ### Sous-titre de section
 
-Hauteur 24, texte `GameFontNormal` or à x 10, ni fond ni repli. Seulement dans la section Experts.
+Hauteur 24, texte `GameFontNormal` or à x 10, ni fond ni repli. Dans la section Experts (`{ subtitle = ... }` de `NS.settings`) et dans Jour et nuit (`SUBTITLE_PHASES`, mode avancé).
 
 ### Boîte de saisie
 
@@ -449,7 +480,7 @@ Hauteur 24, texte `GameFontNormal` or à x 10, ni fond ni repli. Seulement dans 
 ## 8. Composant : grille de vignettes de teinte
 
 Remplace le curseur de `tint` (Base), de la couleur d'un filtre du joueur (Mes filtres), de `tintDay` et
-`tintNight` (Ambiance, Jour et nuit) et de la teinte d'une règle. L'intensité remise à son défaut au
+`tintNight` (Ambiance, Jour et nuit) et de la teinte d'une règle (`TINT_ROWS` = tint, tintDay, tintNight ; Aube et heure dorée sont des menus). L'intensité remise à son défaut au
 clic est celle nommée par `strength` (`tintStrength` pour un filtre du joueur).
 
 - Libellé sur la ligne de 28 comme une ligne normale ; bouton Défaut à x 532, y -14.
@@ -510,15 +541,14 @@ Nouvelles clés (texte frFR / enUS ; les 8 autres langues à traduire) :
 | `STATUS_SET_BY` | imposé par %s (%s) | set by %s (%s) |
 | `STATUS_BY_YOU` | choisi par vous | chosen by you |
 | `STATUS_PREVIEW_FILTER` | aperçu, le look actuel reprend hors de cet onglet | preview, the current look resumes outside this tab |
-| `STATUS_EDIT_RULE` | Modifier cette règle | Edit this rule |
+| `STATUS_EDIT_RULE` | Modifier la règle | Edit rule |
 | `STATUS_EDIT` | Modifier | Edit |
 | `STATUS_TIP` | Le plus fort l'emporte : le mode d'ambiance (Selon le lieu, puis Jour et nuit), puis le filtre choisi dans l'onglet Ambiance. Un filtre choisi remplace la teinte, le vignettage et le grain. | The strongest wins: the ambiance mode (By place, then Day and night), then the filter chosen in the Ambiance tab. A chosen filter replaces tint, vignette and grain. |
 | `LOOK_FILTER` | Filtre | Filter |
-| `LOOK_FILTER_TIP` | Base : la teinte, le vignettage et le grain réglés ci-dessous. Un de vos filtres : sa couleur, son vignettage, son grain, et son contraste, sa luminosité et son gamma. Modes Fixe et Jour et nuit. | Base: the tint, vignette and grain set below. One of your filters: its colour, vignette, grain, and its contrast, brightness and gamma. Fixed and Day and night modes. |
-| `LOOK_BASE` | Base | Base |
+| `LOOK_FILTER_TIP` | Réglages ci-dessous : la teinte, le vignettage et le grain réglés ci-dessous. Un de vos filtres : sa couleur, son vignettage, son grain, et son contraste, sa luminosité et son gamma. Modes Fixe et Jour et nuit. | Settings below: the tint, vignette and grain set below. One of your filters: its colour, vignette, grain, and its contrast, brightness and gamma. Fixed and Day and night modes. |
 | `SECTION_LOOK_FILTER` | Réglages du filtre | Filter settings |
-| `SECTION_LOOK_FRAME` | Ciel et bandes noires | Sky and black bars |
-| `SECTION_EXPERT` | Experts (console seulement) | Experts (console only) |
+| `SECTION_LOOK_FRAME` | Ciel, bandes et mouvement | Sky, bars and motion |
+| `SECTION_EXPERT` | Experts | Experts |
 | `TAB_HDR` | HDR | HDR |
 | `SECTION_HDR` | Sortie HDR | HDR output |
 | `SECTION_RULE_IMAGE` | Image | Image |
@@ -532,6 +562,17 @@ Nouvelles clés (texte frFR / enUS ; les 8 autres langues à traduire) :
 | `AMBIANCE_RULES_ADVANCED` | Les règles par lieu se règlent en mode Avancé. | Rules per place are set in Advanced mode. |
 | `AMBIANCE_FIXED` | Fixe | Fixed |
 | `UNAVAILABLE_BY_PLACE` | Réglé par le mode Selon le lieu. | Set by By place mode. |
+| `SUBTITLE_PHASES` | Aube et heure dorée | Dawn and golden hour |
+| `SUBTITLE_WATER`, `SUBTITLE_DETAIL`, `SUBTITLE_PARTICLES`, `SUBTITLE_SHADOWS`, `SUBTITLE_CHARACTERS` | Eau, Distances de détail, Particules, Ombres, Personnages | Water, Detail distances, Particles, Shadows, Characters |
+| `AMBIANCE_SUBZONE_RESET` | Retour à la zone | Back to zone |
+| `AMBIANCE_ZONE_RESET_TIP` | Supprime les réglages de ce lieu : il suit de nouveau sa zone, ou son type de zone. | Removes the settings of this place: it follows its zone again, or its zone type. |
+| `AMBIANCE_GROUP_REST` | Zones de repos | Rest areas |
+| `AMBIANCE_INN`, `AMBIANCE_CITY` | Zone de repos, intérieur ; Zone de repos, extérieur | Rest area, indoors; Rest area, outdoors |
+| `OPT_CURRENT_PRESET`, `OPT_YOUR_PRESET` | Actuel : %s ; Les vôtres : %s | Current: %s; Yours: %s |
+| `OPT_FPS_COST` | Coût estimé en IPS : %s. | Estimated FPS cost: %s. |
+| `OPT_FPS_COUNTER` | Compteur d'IPS à l'écran | On-screen FPS counter |
+| `MODE_FIXED_TIP`, `MODE_DAYNIGHT_TIP`, `MODE_AUTO_TIP` | infobulles des modes du choix guidé | tooltips of the first-launch modes |
+| `STATUS_FILTERS_HIDDEN` | effets à l'écran coupés (/pano filters) | overlays off (/pano filters) |
 
 Textes modifiés (même clé) :
 
@@ -560,7 +601,7 @@ Textes modifiés (même clé) :
 Clés retirées : `TAB_QUALITY`, `TAB_FILTERS`, `TAB_INTERFACE`, `TAB_ADVANCED`,
 `OPT_ADVANCED_MODE`, `OPT_ADVANCED_MODE_TIP`, `OPT_SUBTITLE`, `SECTION_HDR`,
 `SECTION_ADVANCED`, `SECTION_FILTERS`, `CUSTOM_FILTER_EDIT`, `CUSTOM_FILTER_TIP`,
-`PLACE_PRESET_BUTTON`, `AMBIANCE_AUTO_TIP` (plus aucun appelant), `TAB_LOOK`, `STATUS_PREVIEW`.
+`PLACE_PRESET_BUTTON`, `AMBIANCE_AUTO_TIP` (plus aucun appelant), `TAB_LOOK`, `STATUS_PREVIEW`, `LOOK_BASE`.
 
 Clés gardées : `OPT_UNDO`, `OPT_UNDO_TIP`, `OPT_REDO`, `OPT_REDO_TIP` (boutons du pied) ;
 `AMBIANCE_DETECTED` (sortie de `/pano status`).

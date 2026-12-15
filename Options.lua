@@ -79,9 +79,10 @@ local function EditedContext()
     return Context(editedContext == "zone" and NS.ZoneBiome(editedZone) or editedContext)
 end
 
--- Valeur du bouton Défaut d'une ligne de règle : valeur livrée, ou valeur du biome pour une zone.
+-- Valeur du bouton Défaut d'une ligne de règle : valeur livrée, ou valeur du biome pour une zone
+-- (de sa zone réglée pour une sous-zone).
 local function AmbianceDefault(key)
-    if editedContext == "zone" then return NS.db.ambiance.contexts[NS.ZoneBiome(editedZone)][key] end
+    if editedContext == "zone" then return NS.ZoneSource(editedZone)[key] end
     return Context(editedContext).values[key]
 end
 
@@ -90,7 +91,7 @@ end
 local function RuleValues(write)
     if editedContext == "zone" then
         return NS.db.ambiance.zones[editedZone] or (write and NS.CustomizeZone(editedZone))
-            or NS.db.ambiance.contexts[NS.ZoneBiome(editedZone)]
+            or NS.ZoneSource(editedZone)
     end
     return NS.db.ambiance.contexts[editedContext]
 end
@@ -116,9 +117,13 @@ local function FollowsDayNight(setting)
     return NS.db.filters.autoDayNight and (setting.key == "tint" or setting.key == "tintStrength")
 end
 
--- Lignes que le filtre du joueur remplace, teintes de jour et de nuit comprises (voir RenderValues).
+-- Lignes que le filtre du joueur remplace, teintes de jour, de nuit, d'aube et d'heure dorée comprises
+-- (voir RenderValues).
 local REPLACED_BY_CUSTOM_FILTER = { tint = true, tintStrength = true, vignette = true, grain = true,
-                                    tintDay = true, tintDayStrength = true, tintNight = true, tintNightStrength = true }
+                                    tintDay = true, tintDayStrength = true, tintNight = true, tintNightStrength = true,
+                                    tintDawn = true, tintDawnStrength = true, tintGolden = true, tintGoldenStrength = true }
+-- Lignes affichées en vignettes de teinte.
+local TINT_ROWS = { tint = true, tintDay = true, tintNight = true }
 -- Ligne du look de base remplacée par la règle du lieu en mode Selon le lieu (NS.ambianceKeys d'Ambiance.lua).
 local function SetByPlace(key)
     for _, other in ipairs(NS.ambianceKeys) do
@@ -183,6 +188,29 @@ function NS.CurrentPreset()
         end
         if match and compared then return index end
     end
+end
+
+-- Préréglage en clair, à côté des boutons : nom du préréglage reconnu ; sinon le préréglage livré le
+-- plus proche suivi de « modifié », s'il garde au moins la moitié des valeurs comparées ; sinon
+-- « personnalisé ». Égalité : le premier dans l'ordre (Élevé avant Extra).
+function NS.PresetSummary()
+    local exact = NS.CurrentPreset()
+    if exact then return NS.presets[exact].label end
+    local best, bestShare = nil, 0
+    for index = 1, NS.BUILTIN_PRESETS do
+        local matched, compared = 0, 0
+        for _, setting in ipairs(NS.settings) do
+            local value = setting.cvar and NS.PresetValue(setting, index)
+            if value ~= nil and NS.Exists(setting) then
+                compared = compared + 1
+                if SameValue(setting, NS.db.values[setting.cvar], NS.Sanitize(setting, value)) then matched = matched + 1 end
+            end
+        end
+        local share = compared > 0 and matched / compared or 0
+        if share > bestShare then best, bestShare = index, share end
+    end
+    if best and bestShare >= 0.5 then return L.PRESET_MODIFIED:format(NS.presets[best].label) end
+    return L.PRESET_CUSTOM
 end
 
 local function FormatValue(setting, value)
@@ -321,6 +349,12 @@ local function Layout()
     panel.ruleRow:SetShown(advanced)
     panel.ruleRow:SetPoint("TOPLEFT", panel, "TOPLEFT", 0, filterRow and -28 or 0)
     panel.ambianceReset:SetShown(editedContext == "zone")
+    if editedContext == "zone" then
+        -- « Retour à la zone » seulement si le clic rouvre la zone (elle a ses propres réglages).
+        local parent = NS.ParentZone(editedZone)
+        panel.ambianceReset:SetText(parent and NS.db.ambiance.zones[parent] and L.AMBIANCE_SUBZONE_RESET
+            or L.AMBIANCE_ZONE_RESET)
+    end
     local top = 136
     if tab == "image" then
         top = 192
@@ -378,7 +412,12 @@ local function StatusText()
         local tint, strength = applied.tint, applied.tintStrength
         -- Jour et nuit : jamais avec Selon le lieu, lu dans les filtres de base.
         if applied == base and base.autoDayNight then
-            if NS.NightFactor() >= 0.5 then
+            local dawn, golden = NS.PhaseFactors()
+            if dawn >= 0.5 and base.tintDawn ~= 0 then
+                tint, strength = base.tintDawn, base.tintDawnStrength
+            elseif golden >= 0.5 and base.tintGolden ~= 0 then
+                tint, strength = base.tintGolden, base.tintGoldenStrength
+            elseif NS.NightFactor() >= 0.5 then
                 tint, strength = base.tintNight, base.tintNightStrength
             else
                 tint, strength = base.tintDay, base.tintDayStrength
@@ -396,13 +435,13 @@ local function StatusText()
     if tab == "myfilters" and (NS.previewCustomFilter ~= base.customFilter or NS.db.ambiance.enabled) then
         source = L.STATUS_PREVIEW_FILTER
     elseif NS.db.ambiance.enabled then
-        local place, moment, zone = NS.DetectAmbiance()
+        local place, _, zone = NS.DetectAmbiance()
         local where = zone and NS.db.ambiance.zones[zone] and NS.ZoneName(zone) or ContextLabel(place)
-        if moment then where = where .. ", " .. ContextLabel(moment) end
+        -- Moment omis : le bandeau reste court (allemand, russe), « Ici » de l'onglet Ambiance le dit.
         source = L.STATUS_BY_PLACE:format(where)
         local target = DetectedRule()
         local targetShown = tab == "ambiance" and (not NS.db.advancedMode
-            or (type(target) == "number" and editedContext == "zone" and editedZone == target)
+            or (NS.IsZoneKey(target) and editedContext == "zone" and editedZone == target)
             or editedContext == target)
         if not targetShown then button, action = L.STATUS_EDIT_RULE, "rule" end
     elseif base.autoDayNight and base.customFilter == 0 then
@@ -471,6 +510,8 @@ local function RefreshControls()
         FitButton(panel.placePreset, 100)
         panel.placePresetText:SetText(placeText)
     end
+    -- Lieu qui impose ses réglages : « Les vôtres », le jeu tourne avec ceux du lieu (à droite).
+    panel.currentPreset:SetText((placeText and L.OPT_YOUR_PRESET or L.OPT_CURRENT_PRESET):format(NS.PresetSummary()))
     local current = NS.CurrentPreset()
     for index, button in ipairs(panel.presetButtons) do
         if index == current then button:LockHighlight() else button:UnlockHighlight() end
@@ -776,6 +817,8 @@ local function CreateRowBase(setting, height)
         GameTooltip:SetText(setting.label, 1, 1, 1, 1, true)
         if tipText then GameTooltip:AddLine(tipText, HELP, HELP, HELP, true) end
         if setting.menu then GameTooltip:AddLine(L.ALSO_IN_MENU:format(setting.menu), HELP, HELP, HELP, true) end
+        local cost = setting.cvar and NS.fpsCost[setting.cvar]
+        if cost then GameTooltip:AddLine(L.OPT_FPS_COST:format(L["FPS_COST_" .. cost]), HELP, HELP, HELP, true) end
         local reason = NS.UnavailableReason(setting)
         if reason then GameTooltip:AddLine(reason, 1, 0.82, 0, true) end
         GameTooltip:Show()
@@ -896,8 +939,7 @@ local function CreateRow(setting, item)
     elseif setting.names then
         -- Valeur nommée (Faible latence, Filtre d'une règle, Ciel) : menu déroulant de toutes les valeurs.
         -- Menu relu à chaque ouverture : le Filtre suit les filtres ajoutés, supprimés ou renommés.
-        local dropdown = CreateFrame("DropdownButton", nil, row, "WowStyle1DropdownTemplate")
-        dropdown:SetWidth(220)
+        local dropdown = NS.CreateDropdown(row, 220)
         dropdown:SetPoint("LEFT", row, "TOPLEFT", CONTROL_X, middle)
         local function IsSelected(value) return SameValue(setting, row.Current(), value) end
         local function Select(value)
@@ -1253,11 +1295,10 @@ local function CreateUserPresetMenu(block, x)
             end
         end, timeout = 0, whileDead = true, hideOnEscape = true }
 
-    local dropdown = CreateFrame("DropdownButton", nil, block, "WowStyle1DropdownTemplate")
-    dropdown:SetWidth(596 - x)
+    local dropdown = NS.CreateDropdown(block, 596 - x)
     dropdown:SetPoint("LEFT", panel, "TOPLEFT", x, -172)
     -- Aucun preset du joueur reconnu : le menu porte son titre.
-    if dropdown.SetDefaultText then dropdown:SetDefaultText(L.USER_PRESETS) end
+    dropdown:SetDefaultText(L.USER_PRESETS)
     panel.userPresetMenu = dropdown
     -- Preset courant calculé une fois par construction du menu, pas pour chaque ligne.
     local current
@@ -1296,7 +1337,11 @@ local function CreateImageBlock()
     local block = CreateFrame("Frame", nil, panel)
     block:SetAllPoints()
     panel.imageBlock = block
-    CreateBlockLabels(block, { { text = L.OPT_PRESETS, y = -146 } })
+    local labelEnd = CreateBlockLabels(block, { { text = L.OPT_PRESETS, y = -146 } })
+    -- Préréglage actuel, reconnu ou le plus proche (NS.PresetSummary), après le titre.
+    panel.currentPreset = block:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    panel.currentPreset:SetTextColor(HELP, HELP, HELP)
+    panel.currentPreset:SetPoint("LEFT", panel, "TOPLEFT", labelEnd - 4, -146)
     -- Mode avancé : bouton vers la règle en cause, onglet Ambiance.
     panel.placePreset = CreateGreyButton(block, "", 100, function()
         CommitTyping()
@@ -1344,11 +1389,19 @@ local function CreateImageBlock()
     CreateUserPresetMenu(block, 14 + NS.BUILTIN_PRESETS * (104 + 6))
 end
 
+-- Infobulle d'un élément de menu.
+local function MenuTooltip(description, title, text)
+    description:SetTooltip(function(tooltip)
+        tooltip:SetText(title, 1, 1, 1, 1, true)
+        tooltip:AddLine(text, HELP, HELP, HELP, true)
+    end)
+end
+NS.MenuTooltip = MenuTooltip
+
 -- Ligne Filtre du bloc Ambiance (modes Fixe et Jour et nuit) : Base ou un filtre du joueur, réglé
 -- par les lignes en dessous.
 local function CreateFilterMenu(filterRow, x)
-    local dropdown = CreateFrame("DropdownButton", nil, filterRow, "WowStyle1DropdownTemplate")
-    dropdown:SetWidth(220)
+    local dropdown = NS.CreateDropdown(filterRow, 220)
     dropdown:SetPoint("LEFT", panel, "TOPLEFT", x, -206)
     panel.customFilterMenu = dropdown
     local function IsSelected(index) return NS.db.filters.customFilter == index end
@@ -1362,7 +1415,7 @@ local function CreateFilterMenu(filterRow, x)
     end
     dropdown:SetupMenu(function(_, root)
         root:SetScrollMode(320)   -- autant de filtres que le joueur veut
-        root:CreateRadio(L.LOOK_BASE, IsSelected, Choose, 0)
+        root:CreateRadio(L.CUSTOM_FILTER_NONE, IsSelected, Choose, 0)
         for index in ipairs(NS.db.customFilters) do
             root:CreateRadio(NS.CustomFilterName(index), IsSelected, Choose, index)
         end
@@ -1378,8 +1431,7 @@ local function CreateMyFiltersBlock()
     panel.myFiltersBlock = block
     local x = CreateBlockLabels(block, { { text = L.LOOK_FILTER, y = -150 },
                                          { text = L.CUSTOM_FILTER_RENAME, y = -178 } })
-    local dropdown = CreateFrame("DropdownButton", nil, block, "WowStyle1DropdownTemplate")
-    dropdown:SetWidth(220)
+    local dropdown = NS.CreateDropdown(block, 220)
     dropdown:SetPoint("LEFT", panel, "TOPLEFT", x, -150)
     panel.myFilterMenu = dropdown
     local function IsOpen(index) return editedFilter == index end
@@ -1484,8 +1536,7 @@ local function CreateAmbianceBlock()
                                          { text = L.LOOK_FILTER, y = -206, parent = filterRow },
                                          { text = L.AMBIANCE_EDIT, y = -206, parent = ruleRow, anchor = ruleRow } })
     -- Un seul mode : Jour et nuit et Selon le lieu ne vont jamais ensemble.
-    local mode = CreateFrame("DropdownButton", nil, block, "WowStyle1DropdownTemplate")
-    mode:SetWidth(220)
+    local mode = NS.CreateDropdown(block, 220)
     mode:SetPoint("LEFT", panel, "TOPLEFT", x, -150)
     panel.ambianceMode = mode
     local function IsMode(id)
@@ -1526,18 +1577,17 @@ local function CreateAmbianceBlock()
 
     CreateFilterMenu(filterRow, x)
 
-    local dropdown = CreateFrame("DropdownButton", nil, ruleRow, "WowStyle1DropdownTemplate")
-    dropdown:SetWidth(220)   -- noms de zone longs
+    local dropdown = NS.CreateDropdown(ruleRow, 220)   -- noms de zone longs
     dropdown:SetPoint("LEFT", ruleRow, "TOPLEFT", x, -206)
     panel.ambianceMenu = dropdown
     -- `id` : uiMapID (nombre) pour une zone, id de NS.ambianceContexts sinon.
     local function IsSelected(id)
-        if type(id) == "number" then return editedContext == "zone" and editedZone == id end
+        if NS.IsZoneKey(id) then return editedContext == "zone" and editedZone == id end
         return editedContext == id
     end
     local function Edit(id)
         CommitTyping()
-        if type(id) == "number" then
+        if NS.IsZoneKey(id) then
             editedContext, editedZone = "zone", id
         else
             editedContext = id
@@ -1551,7 +1601,9 @@ local function CreateAmbianceBlock()
         NS.db.ambiance.zones[editedZone] = nil
         -- Filtres et réglages du lieu reposés avant le rafraîchissement d'Edit.
         NS.ApplyFilters()
-        Edit(NS.ZoneBiome(editedZone))
+        -- Sous-zone : retour à sa zone si celle-ci a ses propres réglages, sinon au type de zone.
+        local parent = NS.ParentZone(editedZone)
+        Edit(parent and NS.db.ambiance.zones[parent] and parent or NS.ZoneBiome(editedZone))
     end)
     panel.ambianceReset:SetPoint("LEFT", dropdown, "RIGHT", 8, 0)
     Tooltip(panel.ambianceReset, L.AMBIANCE_ZONE_RESET_TIP)
@@ -1565,15 +1617,23 @@ local function CreateAmbianceBlock()
         if current then
             root:CreateRadio(L.AMBIANCE_ZONE:format(NS.ZoneName(current)), IsSelected, Edit, current)
         end
+        -- Sous-zone du joueur : réglable sur place, rangée sous son nom affiché.
+        local subzone, subzoneName = NS.CurrentSubzone(current)
+        if subzone then
+            local radio = root:CreateRadio(L.AMBIANCE_SUBZONE:format(subzoneName), IsSelected, Edit, subzone)
+            MenuTooltip(radio, L.AMBIANCE_SUBZONE:format(subzoneName), L.AMBIANCE_SUBZONE_TIP)
+        end
         local saved = {}
         for mapID in pairs(NS.db.ambiance.zones) do
-            if mapID ~= current then saved[#saved + 1] = mapID end
+            if mapID ~= current and mapID ~= subzone then saved[#saved + 1] = mapID end
         end
         -- Zone quittée sans réglage propre, encore ouverte.
-        if editedContext == "zone" and editedZone ~= current and not NS.db.ambiance.zones[editedZone] then
+        if editedContext == "zone" and editedZone ~= current and editedZone ~= subzone
+                and not NS.db.ambiance.zones[editedZone] then
             saved[#saved + 1] = editedZone
         end
-        table.sort(saved)
+        -- Zones (nombres) et sous-zones (textes) mêlées : rangées par nom affiché.
+        table.sort(saved, function(a, b) return NS.ZoneName(a) < NS.ZoneName(b) end)
         for _, mapID in ipairs(saved) do root:CreateRadio(NS.ZoneName(mapID), IsSelected, Edit, mapID) end
         -- Sous-menu défilant : toute zone se règle sans y être.
         local function ByName(a, b) return NS.ZoneName(a) < NS.ZoneName(b) end
@@ -1616,7 +1676,8 @@ local function CreateAmbianceBlock()
                 group = context.group
                 root:CreateTitle(L[group])
             end
-            root:CreateRadio(L[context.label], IsSelected, Edit, context.id)
+            local radio = root:CreateRadio(L[context.label], IsSelected, Edit, context.id)
+            if context.tip then MenuTooltip(radio, L[context.label], L[context.tip]) end
         end
     end)
 end
@@ -1661,14 +1722,6 @@ local LANGUAGES = {
     { "zhCN", "简体中文" }, { "zhTW", "繁體中文" },
 }
 
--- Infobulle d'un élément de menu.
-local function MenuTooltip(description, title, text)
-    description:SetTooltip(function(tooltip)
-        tooltip:SetText(title, 1, 1, 1, 1, true)
-        tooltip:AddLine(text, HELP, HELP, HELP, true)
-    end)
-end
-
 -- En-tête : logo et titre, choix Simple / Avancé, menu Options (réglages globaux), bouton Guide.
 local function CreateHeaderBar()
     local logo = panel:CreateTexture(nil, "ARTWORK")
@@ -1704,8 +1757,7 @@ local function CreateHeaderBar()
     advanced:HookScript("OnLeave", function() GameTooltip:Hide() end)
     panel.advancedRadio = advanced
 
-    local menu = CreateFrame("DropdownButton", nil, panel, "WowStyle1DropdownTemplate")
-    menu:SetWidth(110)
+    local menu = NS.CreateDropdown(panel, 110)
     menu:SetPoint("RIGHT", panel, "TOPRIGHT", -14, -44)
     local function IsLanguage(code) return (NS.db.locale or "auto") == code end
     -- Un choix enregistre PanoramaDB.locale puis recharge l'interface : les libellés des réglages sont
@@ -1732,6 +1784,17 @@ local function CreateHeaderBar()
                 if NS.UpdateMinimapButton then NS.UpdateMinimapButton() end
             end)
         MenuTooltip(minimap, L.OPT_MINIMAP_BUTTON, L.OPT_MINIMAP_BUTTON_TIP)
+        local fpsCounter = root:CreateCheckbox(L.OPT_FPS_COUNTER, function() return NS.db.fpsCounter.show end,
+            function()
+                NS.db.fpsCounter.show = not NS.db.fpsCounter.show
+                NS.UpdateFpsCounter()
+            end)
+        MenuTooltip(fpsCounter, L.OPT_FPS_COUNTER, L.OPT_FPS_COUNTER_TIP)
+        local firstLaunch = root:CreateButton(L.FIRST_LAUNCH_OPEN, function()
+            CommitTyping()
+            NS.ShowFirstLaunch()
+        end)
+        MenuTooltip(firstLaunch, L.FIRST_LAUNCH_OPEN, L.FIRST_LAUNCH_OPEN_TIP)
         root:CreateDivider()
         -- Seule action destructive de la fenêtre : texte rouge.
         local reset = root:CreateButton("|cffff1a1a" .. L.OPT_RESET_ALL .. "|r", function()
@@ -1740,11 +1803,7 @@ local function CreateHeaderBar()
         MenuTooltip(reset, L.OPT_RESET_ALL, L.OPT_RESET_ALL_TIP)
     end)
     -- Texte fixe quel que soit l'état des cases.
-    if menu.OverrideText then
-        menu:OverrideText(L.OPT_OPTIONS)
-    else
-        menu:SetSelectionText(function() return L.OPT_OPTIONS end)
-    end
+    menu:OverrideText(L.OPT_OPTIONS)
     -- Tout remettre par défaut, après confirmation ; Annuler le défait.
     StaticPopupDialogs.PANORAMA_RESET_ALL = { text = L.OPT_RESET_ALL_CONFIRM, button1 = YES, button2 = NO,
         OnAccept = function() CommitTyping() NS.ResetAll() end, timeout = 0, whileDead = true, hideOnEscape = true }
@@ -1868,9 +1927,56 @@ local function CreateList()
         return fields
     end
     local function DayNight() return NS.db.filters.autoDayNight end
+    -- Règle ouverte : en tête de l'onglet Ambiance, juste sous le menu Règle qui la choisit.
+    local function CreateRuleSections()
+        -- Règle ouverte dans l'onglet Ambiance : réglages graphiques du lieu (agissent dans tous les modes),
+        -- puis look du lieu ou du moment (Selon le lieu seulement). Mode avancé.
+        local function Enabled() return NS.db.ambiance.enabled end
+        local function RuleFilter() return RuleValues().customFilter or 0 end
+        local function RuleCopy(setting) return setmetatable({ ambiance = true }, { __index = setting }) end
+        section, title, tab, headerPending, subsection = "SECTION_RULE_IMAGE", L.SECTION_RULE_IMAGE, "ambiance", true, nil
+        for _, setting in ipairs(NS.placeSettings) do CreateRow(RuleCopy(setting), Item({})) end
+        section, title, headerPending = "SECTION_RULE_LOOK", L.SECTION_RULE_LOOK, true
+        local ambianceKeys = {}
+        for _, key in ipairs(NS.ambianceKeys) do ambianceKeys[key] = true end
+        for _, setting in ipairs(NS.filterSettings) do
+            if ambianceKeys[setting.key] then
+                if REPLACED_BY_CUSTOM_FILTER[setting.key] then
+                    -- Filtre du joueur choisi par la règle : ses lignes le remplacent, cachées.
+                    local item = Item({ when = function() return Enabled() and RuleFilter() == 0 end })
+                    if setting.key == "tint" then
+                        CreateTintRow(RuleCopy(setting), item)
+                    else
+                        CreateRow(RuleCopy(setting), item)
+                    end
+                else
+                    CreateRow(RuleCopy(setting), Item({ when = Enabled }))
+                end
+                if setting.key == "customFilter" then
+                    CreateNote(function() return L.RULE_LOOK_FROM_FILTER:format(NS.CustomFilterName(RuleFilter()) or "") end,
+                        Item({ ambianceKey = "customFilter",
+                               when = function() return Enabled() and NS.CustomFilterName(RuleFilter()) ~= nil end }),
+                        L.RULE_EDIT_FILTER, function()
+                            CommitTyping()
+                            local index = RuleFilter()
+                            if not NS.db.customFilters[index] then return end
+                            editedFilter = index
+                            OpenTab("myfilters")
+                            NS.RefreshOptions()
+                        end)
+                end
+            end
+        end
+        CreateNote(function() return L.RULE_LOOK_OFF end, Item({ when = function() return not Enabled() end }))
+        -- Mode simple, Selon le lieu : les règles livrées s'appliquent, elles se règlent en mode avancé.
+        section, headerPending, subsection = nil, false, nil
+        CreateNote(function() return L.AMBIANCE_RULES_ADVANCED end,
+            Item({ basic = true, when = function() return not NS.db.advancedMode and Enabled() end }))
+    end
     for _, list in ipairs({ NS.settings, NS.filterSettings }) do
         for _, setting in ipairs(list) do
             if setting.title then
+                if setting.titleKey == "SECTION_DAYNIGHT" then CreateRuleSections() end
                 section, title, tab, headerPending, subsection = setting.titleKey, setting.title, setting.tab, true, nil
             elseif setting.subtitle then
                 if headerPending then
@@ -1909,8 +2015,15 @@ local function CreateList()
                 -- Mode Jour et nuit : réglé par le menu Mode du bloc Ambiance, sans ligne.
             elseif setting.key or NS.Exists(setting) then
                 local item
+                if setting.key == "tintDawn" then
+                    -- Aube et heure dorée sous la nuit, sous un sous-titre.
+                    subsection = L.SUBTITLE_PHASES
+                    CreateSubtitle(subsection, section, tab)
+                end
                 if section == "SECTION_DAYNIGHT" then
-                    item = Item({ basic = true, when = DayNight })
+                    -- Aube et heure dorée : mode avancé seulement.
+                    local phase = setting.key:find("^tintDawn") or setting.key:find("^tintGolden")
+                    item = Item({ basic = not phase, when = DayNight })
                 elseif setting.key == "tint" or setting.key == "tintStrength" then
                     -- Remplacées par le filtre choisi, ou par les teintes de jour et de nuit.
                     item = Item({ basic = setting.basic, when = function() return Base() and not DayNight() end })
@@ -1921,7 +2034,7 @@ local function CreateList()
                 else
                     item = Item({ basic = setting.basic })
                 end
-                if setting.key == "tint" or setting.key == "tintDay" or setting.key == "tintNight" then
+                if TINT_ROWS[setting.key] then
                     CreateTintRow(setting, item)
                 else
                     CreateRow(setting, item)
@@ -1929,50 +2042,6 @@ local function CreateList()
             end
         end
     end
-
-    -- Règle ouverte dans l'onglet Ambiance : réglages graphiques du lieu (agissent dans tous les modes),
-    -- puis look du lieu ou du moment (Selon le lieu seulement). Mode avancé.
-    local function Enabled() return NS.db.ambiance.enabled end
-    local function RuleFilter() return RuleValues().customFilter or 0 end
-    local function RuleCopy(setting) return setmetatable({ ambiance = true }, { __index = setting }) end
-    section, title, tab, headerPending, subsection = "SECTION_RULE_IMAGE", L.SECTION_RULE_IMAGE, "ambiance", true, nil
-    for _, setting in ipairs(NS.placeSettings) do CreateRow(RuleCopy(setting), Item({})) end
-    section, title, headerPending = "SECTION_RULE_LOOK", L.SECTION_RULE_LOOK, true
-    local ambianceKeys = {}
-    for _, key in ipairs(NS.ambianceKeys) do ambianceKeys[key] = true end
-    for _, setting in ipairs(NS.filterSettings) do
-        if ambianceKeys[setting.key] then
-            if REPLACED_BY_CUSTOM_FILTER[setting.key] then
-                -- Filtre du joueur choisi par la règle : ses lignes le remplacent, cachées.
-                local item = Item({ when = function() return Enabled() and RuleFilter() == 0 end })
-                if setting.key == "tint" then
-                    CreateTintRow(RuleCopy(setting), item)
-                else
-                    CreateRow(RuleCopy(setting), item)
-                end
-            else
-                CreateRow(RuleCopy(setting), Item({ when = Enabled }))
-            end
-            if setting.key == "customFilter" then
-                CreateNote(function() return L.RULE_LOOK_FROM_FILTER:format(NS.CustomFilterName(RuleFilter()) or "") end,
-                    Item({ ambianceKey = "customFilter",
-                           when = function() return Enabled() and NS.CustomFilterName(RuleFilter()) ~= nil end }),
-                    L.RULE_EDIT_FILTER, function()
-                        CommitTyping()
-                        local index = RuleFilter()
-                        if not NS.db.customFilters[index] then return end
-                        editedFilter = index
-                        OpenTab("myfilters")
-                        NS.RefreshOptions()
-                    end)
-            end
-        end
-    end
-    CreateNote(function() return L.RULE_LOOK_OFF end, Item({ when = function() return not Enabled() end }))
-    -- Mode simple, Selon le lieu : les règles livrées s'appliquent, elles se règlent en mode avancé.
-    section, headerPending, subsection = nil, false, nil
-    CreateNote(function() return L.AMBIANCE_RULES_ADVANCED end,
-        Item({ basic = true, when = function() return not NS.db.advancedMode and Enabled() end }))
 
     -- Tab suit l'ordre d'affichage, recherche multi-onglets comprise.
     for _, item in ipairs(items) do

@@ -1,5 +1,57 @@
 # Changelog
 
+## 1.11.0
+
+### New
+**Ambiance and filters**
+- **Rest area, indoors** and **Rest area, outdoors**: two new By place rules, grouped under Rest areas
+  in the Rule menu. Indoors covers every building of an inn or a city and comes before Indoors;
+  outdoors (streets of capitals and towns) comes after the weather and before the zone type. A zone
+  you set yourself comes first.
+- **This subzone** (By place, Rule menu): a town or a camp gets its own tint, vignette and grain,
+  starting from its zone, and comes before the zone. Saved under the name the game shows.
+  **Back to zone** removes its values.
+- **Dawn tint** and **Golden hour tint** (Day and night mode, Advanced): two more tints, from 5:00 to
+  7:00 and from 17:00 to 19:00 (server time), set from a menu under the night tint. None by default.
+- **Living tint**: the tint strength rises and falls slowly, by about 15 %. Off by default.
+- **Bars on arrival**: black bars slide in when you enter a new zone (or also a named subzone),
+  stay a few seconds, then slide out. Trigger, height and duration are set in the Ambiance tab
+  (Advanced). Off by default, never in combat.
+- **Black bars** slide in and out when you change them.
+
+**Graphics settings**
+- **11 new settings**: compute effects and secondary lighting (Shadows and lighting), spell effect
+  density (Image, next to Reduce spell effects), and in Experts: particle limit, shadow mode, shadow
+  cascades, character texture loading, cache and compression, detailed characters, multithreaded
+  animations. Secondary lighting and spell effect density are hidden when the game says your computer
+  does not support them.
+- **Experts** section (was "Experts (console only)") grouped by subtitles: water, detail distances,
+  particles, shadows, characters.
+- **Estimated FPS cost** in the help of each costly setting: low, medium or high. An estimate, not a
+  measurement.
+- **Current preset** next to the preset buttons: the preset you have, or the closest one followed
+  by "modified", or "custom".
+
+**Window**
+- **Welcome window**: on first install, pick a graphics preset and an ambiance mode in one step.
+  Options > Getting started… opens it again.
+- **On-screen FPS counter** (Options menu): frames per second outside the window, on a dark
+  background. Drag it to move it.
+- **Ambiance tab** easier to read in Advanced mode: the rule you pick in the Rule menu shows right
+  below it; night tint right after the day tint; Living tint moves to **Sky, bars and motion**.
+- **Current look** bar shorter: the place without the time of day, button **Edit rule**.
+- **Yours:** next to the presets while a place applies its own graphics.
+- The Filter menu says **Settings below** everywhere (was "Base" in the Ambiance tab).
+
+### Fixed
+- **Gamepad UI (WoW Forever)**: opening a menu of the Panorama window or the minimap menu no longer
+  shows "Panorama has been blocked from an action only available to the Blizzard UI". Panorama's
+  menus no longer use the game's menu system: they keep the same look and the same choices.
+- **Reduce spell effects** no longer claims to be the game's Spell Density menu: that menu sets Spell
+  effect density.
+- **Estimated FPS cost** no longer shown on Reduce spell effects and small object culling, which gain
+  frames.
+
 ## 1.10.1
 
 ### Fixed

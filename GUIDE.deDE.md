@@ -22,15 +22,15 @@ Der Minimap-Button:
 |---|---|
 | **Einfach**, **Erweitert** (neben dem Titel) | Einfach: Jeder Reiter zeigt eine kurze Liste der wichtigsten Einstellungen, ohne Abschnitte. Erweitert: alle Einstellungen, nach Abschnitten, mit den Regeln pro Ort und dem Abschnitt Experten. Bei der Erstinstallation ist es Einfach; wenn du Panorama schon benutzt hast, ist es Erweitert. Die Suche findet immer alle Einstellungen. |
 | Anleitung (oben rechts) | Öffnet diese Anleitung im Spiel. |
-| Menü **Optionen** (oben rechts) | **Sprache** (Spielsprache oder eine von zehn Sprachen; eine Änderung lädt die Oberfläche neu), **Bei jedem Einloggen anwenden**, **Minimap-Button**, **Alles zurücksetzen…**. |
-| **Aktuelles Aussehen:** (Leiste unter dem Titel) | Das Aussehen, das gerade auf der Welt liegt, und wer es vorgibt: du, Tag und Nacht oder der Ort. Ihr Button (**Bearbeiten**, **Diese Regel bearbeiten**) öffnet die Stelle, an der du es änderst. Fahre mit der Maus über die Leiste, um zu sehen, was Vorrang hat. |
+| Menü **Optionen** (oben rechts) | **Sprache** (Spielsprache oder eine von zehn Sprachen; eine Änderung lädt die Oberfläche neu), **Bei jedem Einloggen anwenden**, **Minimap-Button**, **FPS-Anzeige auf dem Bildschirm** (Bilder pro Sekunde außerhalb des Fensters; zum Verschieben ziehen), **Erste Schritte…** (das Willkommensfenster), **Alles zurücksetzen…**. |
+| **Aktuelles Aussehen:** (Leiste unter dem Titel) | Das Aussehen, das gerade auf der Welt liegt, und wer es vorgibt: du, Tag und Nacht oder der Ort. Ihr Button (**Bearbeiten**, **Regel bearbeiten**) öffnet die Stelle, an der du es änderst. Fahre mit der Maus über die Leiste, um zu sehen, was Vorrang hat. |
 | Reiter | **Bild** (Grafikqualität), **HDR**, **Stimmung** (Aussehen der Welt), **Meine Filter**. Der geöffnete Reiter wird gespeichert. |
 | Suchfeld (rechts neben den Reitern) | Gib ein Wort ein, um die passenden Einstellungen aller Reiter aufzulisten. Leere es, um zurückzukehren. |
-| Voreinstellungen (Reiter Bild) | Niedrig, Mittel, Hoch, Extra. Die Voreinstellung, die zu deinen Einstellungen passt, ist hervorgehoben. |
+| Voreinstellungen (Reiter Bild) | Niedrig, Mittel, Hoch, Extra. Die Voreinstellung, die zu deinen Einstellungen passt, ist hervorgehoben. **Aktuell:** daneben nennt deine Voreinstellung oder die nächstliegende mit dem Zusatz „geändert“ oder „benutzerdefiniert“. Solange ein Ort eigene Grafik vorgibt, steht dort **Deins:**. |
 | Fußzeile | **Rückgängig** macht deine letzte Änderung rückgängig: Regler, Feld, Voreinstellung, Filter, Stimmung oder Alles zurücksetzen. **Wiederholen** stellt sie wieder her. Die letzten 20 Änderungen bleiben bis `/reload` erhalten. **Neu starten** startet die Grafik-Engine neu. In der Mitte steht die Bildrate (FPS). |
 
-Klicke im Modus Erweitert auf einen Abschnittstitel, um ihn ein- oder auszuklappen. Der Abschnitt **Experten (nur Konsole)** ist
-zunächst eingeklappt. Ein Abschnittstitel zeigt, wie viele seiner Einstellungen du geändert hast.
+Klicke im Modus Erweitert auf einen Abschnittstitel, um ihn ein- oder auszuklappen. Der Abschnitt **Experten** ist
+zunächst eingeklappt; ihre Einstellungen sind nach Untertiteln gruppiert: Wasser, Detailentfernungen, Partikel, Schatten, Charaktere. Ein Abschnittstitel zeigt, wie viele seiner Einstellungen du geändert hast.
 
 ### Eine Einstellungszeile
 
@@ -46,7 +46,8 @@ zunächst eingeklappt. Ein Abschnittstitel zeigt, wie viele seiner Einstellungen
 - **Ausgegraute Zeile**: Sie hängt von einer anderen Einstellung ab, die aus ist (zum Beispiel **Qualität des volumetrischen Nebels**
   ohne **Volumetrischer Nebel**, Farbtonstärke ohne Farbton), oder ein Modus legt sie fest. Fahre mit der Maus über die Beschriftung, um den Grund zu sehen.
   Eine Zeile, die von einer anderen abhängt, ist nach rechts eingerückt, direkt unter ihr.
-- Fahre mit der Maus über eine Beschriftung, um die ganze Hilfe zu lesen.
+- Fahre mit der Maus über eine Beschriftung, um die ganze Hilfe zu lesen. Bei einer aufwendigen Einstellung endet die Hilfe mit den **geschätzten FPS-Kosten**:
+  gering, mittel oder hoch. Eine Schätzung, keine Messung.
 
 ## 3. Voreinstellungen
 
@@ -76,11 +77,14 @@ Das Menü **Meine Voreinstellungen** am Ende der Voreinstellungsreihe enthält d
 
 Der Reiter Stimmung legt das Aussehen der Welt fest: Effekte über dem Bild. Sie ändern keine Spieleinstellung.
 
+Bei der Erstinstallation bietet ein Willkommensfenster eine Grafikvoreinstellung und einen Stimmungsmodus an.
+Nichts ändert sich vor dem Klick auf **Anwenden**. **Optionen > Erste Schritte…** öffnet es erneut.
+
 - **Modus** (oben im Reiter): **Fest** (derselbe Filter überall), **Tag und Nacht** (ein Tagfarbton und ein
   Nachtfarbton) oder **Nach Ort** (siehe unten). Standardmäßig Fest.
 - **Hier**: der Ort und die Tageszeit, die gerade erkannt werden. Hat ein Dungeon, ein Innenraum oder das Wetter
   Vorrang vor einer von dir eingestellten Zone, wird das angezeigt.
-- **Filter** (Modi Fest und Tag und Nacht): **Basis** nutzt die Zeilen darunter. Einer deiner Filter
+- **Filter** (Modi Fest und Tag und Nacht): **Einstellungen unten** nutzt die Zeilen darunter. Einer deiner Filter
   (Reiter Meine Filter) ersetzt Farbton, Vignette und Filmkorn und bringt seinen Kontrast,
   seine Helligkeit und sein Gamma mit. **Filter bearbeiten** öffnet ihn im Reiter Meine Filter.
 - **Farbton**: Klicke auf eine Vorschau, um ihn sofort anzuwenden (Sepia, Warm, Kalt, Nacht, Smaragd,
@@ -91,10 +95,19 @@ Der Reiter Stimmung legt das Aussehen der Welt fest: Effekte über dem Bild. Sie
   auf, nach Tag und Nacht des Spiels. Sie ersetzen den Farbton. Der Wechsel erfolgt allmählich von 19 bis
   21 Uhr und von 5 bis 7 Uhr (Serverzeit). Einer deiner Filter, den du in der Zeile Filter wählst,
   ersetzt sie.
+- **Morgenröte-Tönung** und **Tönung der goldenen Stunde** (Modus Tag und Nacht, Erweitert, unter dem Nachtfarbton): zwei weitere
+  Tönungen, per Menü gewählt, eingeblendet von 5 bis 7 Uhr und von 17 bis 19 Uhr (Serverzeit), am stärksten um 6 und 18 Uhr.
+  **Keiner** (Standard) behält die Tag- und Nachttönung.
+- **Lebendige Tönung** (Erweitert, erste Zeile von **Himmel, Balken und Bewegung**): Die Stärke der Tönung steigt und fällt langsam um etwa 15 %, damit das Bild
+  nie starr wirkt.
 - **Himmel**: dieselben Farben als Verlauf, oben am Bildschirm voll und unten heller.
   **Himmelsstärke** legt fest, wie stark er ist.
-- **Schwarze Balken**: Balken oben und unten, jeweils 0 bis 20 % des Bildschirms, in jedem Modus. Das Spiel rendert
+- **Schwarze Balken**: Balken oben und unten, jeweils 0 bis 20 % des Bildschirms, in jedem Modus. Sie gleiten ein und aus, wenn du sie änderst. Das Spiel rendert
   weiterhin, was sie verdecken, daher steigern sie die Bildrate nicht.
+- **Balken bei Ankunft** (Erweitert): Schwarze Balken gleiten herein, wenn du eine **Neue Zone**
+  betrittst, oder mit **Zone und Teilgebiet** auch einen benannten Ort (eine Stadt, ein Lager), bleiben
+  einige Sekunden und gleiten wieder hinaus. **Höhe der Ankunftsbalken** und **Dauer der Ankunftsbalken**
+  stellen sie ein. Nie im Kampf; höhere feste schwarze Balken behalten ihre Höhe.
 
 Im Modus Einfach zeigt der Reiter den Modus, den Ort, den Filter, den Farbton und seine Stärke sowie die
 Tag- und Nachtfarbtöne. Vignette, Filmkorn, Himmel und schwarze Balken gibt es im Modus Erweitert.
@@ -106,22 +119,26 @@ Im Modus **Nach Ort** ändern sich Tönung, Himmel, Vignette und Körnung von se
 - Die Zeilen des Modus Fest sind ausgeblendet: Die Regel des Ortes ersetzt sie. Nur die schwarzen Balken bleiben.
   Ihre Werte bleiben gespeichert und kehren zurück, wenn du den Modus wechselst.
   Im Modus Einfach gelten die mitgelieferten Regeln; wähle Erweitert, um sie zu bearbeiten.
-- **Ort**: legt Tönung, Vignette und Körnung fest. Reihenfolge: Dungeon oder Schlachtzug, Innenraum,
-  Wetter (Regen, Schnee, Sandsturm), dann die Art der Zone: gemäßigte Lande, Wüsten und Ödland,
+- **Ort**: legt Tönung, Vignette und Körnung fest. Reihenfolge: Dungeon oder Schlachtzug, Ruhezone innen (jedes Gebäude eines Gasthauses oder einer Stadt), Innenraum,
+  Wetter (Regen, Schnee, Sandsturm), Ruhezone außen (Straßen der Hauptstädte und Ortschaften), dann die Art der Zone: gemäßigte Lande, Wüsten und Ödland,
   Schneelande, Dschungel und Sumpf, verderbte Lande, Vulkanlande, Arkane Wälder. Eine noch unbekannte
   Zone zählt als gemäßigt. Wetter zählt nur, wenn die Wetterintensität über 0 liegt.
 - **Tageszeit**: legt den Himmel fest (Tag, Morgen- und Abenddämmerung, Nacht). Die Nacht folgt
   Tag und Nacht des Spiels, die Dämmerung der Serverzeit. Kein Himmel in Innenräumen oder im Dungeon.
-- **Regel** (Modus Erweitert): wähle eine Regel und stelle sie darunter ein. Der Button
+- **Regel** (Modus Erweitert): wähle eine Regel und stelle sie in den Abschnitten direkt darunter ein. Der Button
   Standard gibt den mitgelieferten Wert dieser Regel zurück. Wenn sich das Fenster zum ersten Mal öffnet, ist die Regel des Ortes, an dem du bist, geöffnet.
-  Das Menü hat fünf Gruppen: **Zonen** (die Zone, in der du bist, und die von dir eingestellten Zonen), **Dungeon und Innenraum**, **Wetter**, **Zonentyp** und **Himmel (Tageszeit)**.
-  Die ersten vier stellen Tönung, Vignette, Körnung und eine Grafikvoreinstellung ein: Es gilt immer nur ein Ort, in der oben genannten Reihenfolge.
+  Das Menü hat sechs Gruppen: **Zonen** (die Zone, in der du bist, und die von dir eingestellten Zonen), **Dungeon und Innenraum**, **Ruhezonen**, **Wetter**, **Zonentyp** und **Himmel (Tageszeit)**.
+  Die ersten fünf stellen Tönung, Vignette, Körnung und eine Grafikvoreinstellung ein: Es gilt immer nur ein Ort, in der oben genannten Reihenfolge.
   Die letzte stellt den Himmel ein. Für den Anfang musst du nichts einstellen: Jede Regel hat bereits ihre Werte.
 - **Diese Zone**: erste Wahl desselben Menüs, mit dem Namen der Zone, in der du dich befindest. Wähle
   sie, um dieser Zone eine eigene Tönung, Vignette und Körnung zu geben, ausgehend von ihrer Art der
   Zone. Sie hat dann Vorrang vor der Art der Zone, aber nach Dungeon, Innenraum und Wetter. Die
   Zonen, die du eingestellt hast, bleiben im Menü. **Zurück zum Zonentyp** (neben dem Menü) entfernt die Werte der Zone: sie folgt
   wieder ihrer Art der Zone.
+  Bei einem Teilgebiet entfernt **Zurück zur Zone** seine Werte: Es folgt wieder seiner Zone oder seiner Art der Zone.
+- **Dieses Teilgebiet**: nächste Wahl des Menüs, mit dem Namen des Ortes, an dem du dich befindest (eine Stadt,
+  ein Lager). Wähle es, um diesem Ort eigene Werte zu geben, ausgehend von denen seiner Zone. Es hat dann Vorrang
+  vor der Zone. Es wird unter dem vom Spiel angezeigten Namen gespeichert: Ändern der Spielsprache lässt es verloren gehen.
 - **Alle Zonen**: Untermenü desselben Menüs, mit allen bekannten Zonen. Wähle eine, um sie einzustellen, ohne dort zu sein. Die Zonen sind nach Kontinent geordnet.
 - **Voreinstellung** und **Sichtweite der Umgebung** (Abschnitt **Bild** eines Ortes oder einer Zone): Sie gelten, solange du an diesem Ort bist, über deinen eigenen Einstellungen, in jedem Stimmungsmodus. Die Sichtweite des Ortes hat Vorrang vor der Sichtweite der Voreinstellung. Deine eigenen Einstellungen bleiben gespeichert und kommen zurück, wenn du gehst. **Meine Einstellungen** ändert nichts. Beispiel: Niedrig in Dungeons, Extra in einer Zone, die du magst. In einem Dungeon oder Schlachtzug stellt die erste Auswahl des Menüs nur diesen Dungeon ein. Im Reiter Bild erscheint neben den Voreinstellungen **Hier: …**, solange ein Ort eigene Werte vorgibt; im Modus Erweitert öffnet es diese Regel. Im Kampf wartet die Änderung bis zum Ende des Kampfes.
 - **Filter** (erste Zeile des Abschnitts **Aussehen** eines Ortes oder einer Zone): Dieser Ort nutzt einen deiner Filter aus dem Reiter Meine Filter, mit dessen Kontrast, Helligkeit und Gamma. **Einstellungen unten**: Tönung, Vignette und Körnung der Regel. Der Abschnitt Aussehen gilt nur im Modus Nach Ort.
@@ -136,7 +153,7 @@ Im Reiter Meine Filter kannst du beliebig viele eigene Filter erstellen. Der ge�
 - **Kontrast**, **Helligkeit**, **Gamma**: Bildeinstellungen, die der Filter dem Spiel gibt, solange er angewendet wird; deine eigenen Werte kehren danach zurück. Meine Einstellungen: nichts ändert sich. Je nach Anzeigemodus können sie wirkungslos bleiben.
 - Im Modus Einfach zeigt der Reiter nur den Farbton und die Farbtonstärke.
 - Solange der Reiter geöffnet ist, ist der angezeigte Filter live im Spiel zu sehen. Die Leiste **Aktuelles Aussehen:** sagt, wenn es nur eine Vorschau ist.
-- So nutzt du einen Filter: Wähle ihn in der Zeile **Filter** des Reiters Stimmung (Modi Fest und Tag und Nacht) oder für einen Ort oder eine Zone (Modus Nach Ort). Er ersetzt dann Farbton, Vignette und Filmkorn. **Basis** oder **Einstellungen unten**: nichts ändert sich.
+- So nutzt du einen Filter: Wähle ihn in der Zeile **Filter** des Reiters Stimmung (Modi Fest und Tag und Nacht) oder für einen Ort oder eine Zone (Modus Nach Ort). Er ersetzt dann Farbton, Vignette und Filmkorn. **Einstellungen unten**: nichts ändert sich.
 
 ## 6. Deine Werte und das Spiel
 

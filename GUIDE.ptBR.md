@@ -22,14 +22,14 @@ O botão do minimapa:
 |---|---|
 | **Simples**, **Avançado** (ao lado do título) | Simples: cada aba mostra uma lista curta das configurações principais, sem seções. Avançado: todas as configurações, por seção, com as regras por lugar e a seção Especialistas. Na primeira instalação fica Simples; se você já usava o Panorama, fica Avançado. A busca sempre encontra todas as configurações. |
 | Guia (canto superior direito) | Abre este guia no jogo. |
-| Menu **Opções** (canto superior direito) | **Idioma** (idioma do jogo ou um de dez idiomas; mudá-lo recarrega a interface), **Aplicar a cada conexão**, **Botão do minimapa**, **Redefinir tudo…**. |
-| **Visual atual:** (barra sob o título) | O visual no mundo agora, e quem o define: você, Dia e noite ou o lugar. O botão dela (**Editar**, **Editar esta regra**) abre onde mudá-lo. Passe o mouse sobre a barra para ver qual vem primeiro. |
+| Menu **Opções** (canto superior direito) | **Idioma** (idioma do jogo ou um de dez idiomas; mudá-lo recarrega a interface), **Aplicar a cada conexão**, **Botão do minimapa**, **Contador de FPS na tela** (quadros por segundo fora da janela; arraste-o para movê-lo), **Primeiros passos…** (a janela de boas-vindas), **Redefinir tudo…**. |
+| **Visual atual:** (barra sob o título) | O visual no mundo agora, e quem o define: você, Dia e noite ou o lugar. O botão dela (**Editar**, **Editar regra**) abre onde mudá-lo. Passe o mouse sobre a barra para ver qual vem primeiro. |
 | Abas | **Imagem** (qualidade gráfica), **HDR**, **Ambiente** (visual do mundo), **Meus filtros**. A aba aberta é lembrada. |
 | Caixa de busca (à direita das abas) | Digite uma palavra para listar as configurações correspondentes de todas as abas. Limpe-a para voltar. |
-| Predefinições (aba Imagem) | Baixa, Média, Alta, Extra. A predefinição que combina com suas configurações fica destacada. |
+| Predefinições (aba Imagem) | Baixa, Média, Alta, Extra. A predefinição que combina com suas configurações fica destacada. **Atual:** ao lado indica sua predefinição, ou a mais próxima seguida de «modificada», ou «personalizada». Enquanto um lugar aplica seus próprios gráficos, mostra **Seu:**. |
 | Rodapé | **Desfazer** cancela sua última alteração: controle deslizante, caixa, predefinição, filtro, ambiente ou Redefinir tudo. **Refazer** a recoloca. As últimas 20 alterações ficam guardadas até `/reload`. **Reiniciar** reinicia o motor gráfico. No centro, os quadros por segundo (FPS). |
 
-No modo Avançado, clique no título de uma seção para recolhê-la ou expandi-la. A seção **Especialistas (só console)** começa recolhida. O título de uma seção mostra quantas das suas configurações você mudou.
+No modo Avançado, clique no título de uma seção para recolhê-la ou expandi-la. A seção **Especialistas** começa recolhida; suas configurações são agrupadas por subtítulos: água, distâncias de detalhe, partículas, sombras, personagens. O título de uma seção mostra quantas das suas configurações você mudou.
 
 ### Uma linha de configuração
 
@@ -43,7 +43,8 @@ No modo Avançado, clique no título de uma seção para recolhê-la ou expandi-
 - **Linha acinzentada**: depende de outra configuração que está desligada (por exemplo, **Qualidade da neblina volumétrica** sem
   **Neblina volumétrica**, a intensidade da tonalidade sem tonalidade), ou um modo a define.
   Passe o mouse sobre o rótulo para ver o motivo. Uma linha que depende de outra fica deslocada para a direita, logo abaixo dela.
-- Passe o mouse sobre um rótulo para ler a ajuda completa.
+- Passe o mouse sobre um rótulo para ler a ajuda completa. Em uma configuração custosa, a ajuda termina com seu **custo estimado em FPS**:
+  baixo, médio ou alto. Uma estimativa, não uma medição.
 
 ## 3. Predefinições
 
@@ -73,11 +74,14 @@ O menu **Minhas predefinições**, no fim da linha de predefinições, guarda su
 
 A aba Ambiente define o visual do mundo: efeitos sobre a imagem. Eles não mudam nenhuma configuração do jogo.
 
+Na primeira instalação, uma janela de boas-vindas oferece uma predefinição gráfica e um modo de ambiente. Nada
+muda antes de você clicar em **Aplicar**. **Opções > Primeiros passos…** a abre de novo.
+
 - **Modo** (topo da aba): **Fixo** (o mesmo filtro em todo lugar), **Dia e noite** (uma tonalidade diurna e uma
   noturna) ou **Por lugar** (veja abaixo). Fixo por padrão.
 - **Aqui**: o lugar e a hora do dia detectados agora. Quando uma masmorra, um
   interior ou o clima vem antes de uma zona que você ajustou, ela indica isso.
-- **Filtro** (modos Fixo e Dia e noite): **Base** usa as linhas abaixo. Um dos seus filtros
+- **Filtro** (modos Fixo e Dia e noite): **Ajustes abaixo** usa as linhas abaixo. Um dos seus filtros
   (aba Meus filtros) substitui a tonalidade, a vinheta e a granulação, e traz o seu contraste,
   o seu brilho e a sua gama. **Editar filtro** o abre na aba Meus filtros.
 - **Tonalidade**: clique em uma miniatura para aplicá-la na hora (sépia, quente, fria, noite, esmeralda, crepúsculo).
@@ -87,10 +91,19 @@ A aba Ambiente define o visual do mundo: efeitos sobre a imagem. Eles não mudam
 - **Tonalidade diurna** e **Tonalidade noturna** (modo Dia e noite): o Panorama aplica a tonalidade diurna de dia e a tonalidade noturna
   à noite, segundo o dia e a noite do jogo. Elas substituem a tonalidade. A mudança é gradual das 19h às 21h e das 5h
   às 7h (horário do servidor). Um dos seus filtros escolhido na linha Filtro as substitui.
+- **Tom do amanhecer** e **Tom da hora dourada** (modo Dia e noite, Avançado, sob a tonalidade noturna): dois tons a mais, escolhidos em um menu, misturados das
+  5:00 às 7:00 e das 17:00 às 19:00 (horário do servidor), mais fortes às 6:00 e às 18:00. **Nenhum** (padrão)
+  mantém os tons de dia e de noite.
+- **Tom vivo** (Avançado, primeira linha de **Céu, barras e movimento**): a intensidade do tom sobe e desce devagar, cerca de 15 %, para a imagem nunca parecer
+  parada.
 - **Céu**: as mesmas cores em gradiente, cheias no alto da tela e mais claras embaixo.
   **Intensidade do céu** define a força.
-- **Barras pretas**: barras em cima e embaixo, de 0 a 20 % da tela cada uma, em todos os modos. O jogo ainda renderiza o que elas
+- **Barras pretas**: barras em cima e embaixo, de 0 a 20 % da tela cada uma, em todos os modos. Elas deslizam para dentro e para fora quando você as muda. O jogo ainda renderiza o que elas
   escondem, então não aumentam a taxa de quadros.
+- **Barras na chegada** (Avançado): barras pretas deslizam para dentro ao entrar em uma **Zona nova**, ou
+  com **Zona e subzona** também em um lugar com nome (uma cidade, um acampamento), ficam alguns segundos
+  e saem. **Altura das barras na chegada** e **Duração das barras na chegada** as ajustam. Nunca em
+  combate; barras pretas fixas mais altas mantêm a altura.
 
 No modo Simples, a aba mostra o modo, o lugar, o filtro, a tonalidade e sua intensidade, e as
 tonalidades diurna e noturna. Vinheta, granulação, céu e barras pretas ficam no modo Avançado.
@@ -102,23 +115,27 @@ No modo **Por lugar**, a tonalidade, o céu, a vinheta e a granulação mudam so
 - As linhas do modo Fixo ficam ocultas: a regra do lugar as substitui. Só as barras pretas permanecem.
   Os valores delas continuam salvos e voltam quando você muda o modo.
   No modo Simples, as regras fornecidas se aplicam; escolha Avançado para editá-las.
-- **Lugar**: define o tom, a vinheta e a granulação. Ordem: masmorra ou raide, interior, clima (chuva,
-  neve, tempestade de areia), depois o tipo de zona: terras temperadas, desertos e terras áridas,
+- **Lugar**: define o tom, a vinheta e a granulação. Ordem: masmorra ou raide, área de descanso interior (qualquer prédio de uma estalagem ou cidade), interior, clima (chuva,
+  neve, tempestade de areia), área de descanso exterior (ruas de capitais e vilas), depois o tipo de zona: terras temperadas, desertos e terras áridas,
   terras nevadas, selva e pântano, terras corrompidas, terras vulcânicas, florestas arcanas. Uma zona
   ainda desconhecida conta como temperada. O clima só conta quando Intensidade do clima é maior que
   0.
 - **Hora do dia**: define o céu (dia, amanhecer e entardecer, noite). A noite segue o dia e a noite
   do jogo; o amanhecer e o entardecer seguem a hora do servidor. Sem céu em interiores nem em
   masmorras.
-- **Regra** (modo Avançado): escolha uma regra e ajuste-a abaixo. O botão Padrão devolve o
+- **Regra** (modo Avançado): escolha uma regra e ajuste-a nas seções logo abaixo. O botão Padrão devolve o
   valor fornecido para essa regra. Na primeira vez que a janela abre, a regra do lugar onde você está fica aberta.
-  O menu tem cinco grupos: **Zonas** (a zona em que você está e as que você ajustou), **Masmorra e interior**, **Clima**, **Tipo de zona** e **Céu (hora)**.
-  Os quatro primeiros ajustam o tom, a vinheta, a granulação e uma predefinição gráfica: só um lugar se aplica por vez, na ordem indicada acima.
+  O menu tem seis grupos: **Zonas** (a zona em que você está e as que você ajustou), **Masmorra e interior**, **Áreas de descanso**, **Clima**, **Tipo de zona** e **Céu (hora)**.
+  Os cinco primeiros ajustam o tom, a vinheta, a granulação e uma predefinição gráfica: só um lugar se aplica por vez, na ordem indicada acima.
   O último ajusta o céu. Não é preciso ajustar nada para começar: cada regra já tem seus valores.
 - **Esta zona**: primeira opção do mesmo menu, com o nome da zona em que você está. Escolha-a para dar
   a esta zona seu próprio tom, vinheta e granulação, partindo do seu tipo de zona. Ela passa então
   antes do tipo de zona, mas depois de masmorra, interior e clima. As zonas que você ajusta
   continuam no menu. **Voltar ao tipo de zona** (ao lado do menu) remove os valores da zona: ela volta a seguir seu tipo de zona.
+  Em uma subzona, **Voltar à zona** remove seus valores: ela volta a seguir sua zona, ou seu tipo de zona.
+- **Esta subzona**: próxima opção do menu, com o nome do lugar em que você está (uma cidade, um acampamento).
+  Escolha-a para dar a este lugar valores próprios, partindo dos da sua zona. Ela passa então antes da zona.
+  É salva com o nome mostrado pelo jogo: mudar o idioma do jogo a perde.
 - **Todas as zonas**: submenu do mesmo menu, com todas as zonas conhecidas. Escolha uma para ajustá-la sem estar lá. As zonas são organizadas por continente.
 - **Predefinição** e **Distância do cenário** (seção **Imagem** de um lugar ou de uma zona): elas se aplicam enquanto você está nesse lugar, por cima dos seus próprios ajustes, qualquer que seja o modo de ambiente. A distância do cenário do lugar vem antes da distância da predefinição. Seus próprios ajustes são mantidos e voltam quando você sai. **Meus ajustes** não muda nada. Exemplo: Baixa em masmorras, Extra em uma zona de que você gosta. Em uma masmorra ou raide, a primeira opção do menu ajusta só essa masmorra. Na aba Imagem, **Aqui: …** aparece ao lado das predefinições enquanto um lugar aplica as suas; no modo Avançado, ele abre essa regra. Em combate, a mudança espera o fim do combate.
 - **Filtro** (primeira linha da seção **Visual** de um lugar ou de uma zona): esse lugar usa um dos seus filtros da aba Meus filtros, com o contraste, o brilho e a gama dele. **Ajustes abaixo**: a tonalidade, a vinheta e a granulação da regra. A seção Visual só se aplica no modo Por lugar.
@@ -133,7 +150,7 @@ A aba Meus filtros permite criar quantos filtros seus você quiser. O filtro abe
 - **Contraste**, **Brilho**, **Gama**: ajustes de imagem que o filtro dá ao jogo enquanto está aplicado; depois voltam os seus próprios valores. Meus ajustes: nada muda. Dependendo do modo de exibição, podem não ter efeito.
 - No modo Simples, a aba mostra só a tonalidade e a intensidade da tonalidade.
 - Enquanto a aba está aberta, o filtro exibido aparece ao vivo no jogo. A barra **Visual atual:** indica quando é apenas uma prévia.
-- Para usar um filtro: escolha-o na linha **Filtro** da aba Ambiente (modos Fixo e Dia e noite), ou de um lugar ou de uma zona (modo Por lugar). Ele substitui então a tonalidade, a vinheta e a granulação. **Base** ou **Ajustes abaixo**: nada muda.
+- Para usar um filtro: escolha-o na linha **Filtro** da aba Ambiente (modos Fixo e Dia e noite), ou de um lugar ou de uma zona (modo Por lugar). Ele substitui então a tonalidade, a vinheta e a granulação. **Ajustes abaixo**: nada muda.
 
 ## 6. Seus valores e o jogo
 

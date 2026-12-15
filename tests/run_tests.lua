@@ -90,6 +90,10 @@ local instance, indoors, weather, hour, mapID = { false }, false, { type = 0, in
 local parents = { [1426] = 1415, [1415] = 947, [947] = 0, [9999] = 1414, [1414] = 947, [5555] = 1426 }
 IsInInstance = function() return instance[1], instance[2] end
 IsIndoors = function() return indoors end
+-- Zone de repos (auberge, ville) et nom de la sous-zone affiché par le jeu.
+local resting, subzoneText = false, ""
+IsResting = function() return resting end
+GetSubZoneText = function() return subzoneText end
 C_Weather = { GetCurrentWeather = function() return weather end }
 local minute = 0
 GetGameTime = function() return hour, minute end
@@ -124,6 +128,10 @@ for sourcePath in sources:lines() do
     end
 end
 sources:close()
+-- Titre de section traduit au chargement (setting.title), clé dans setting.titleKey : comparer la clé.
+local optionsCode = assert(io.open("Options.lua", "rb")):read("*a")
+assert(not optionsCode:find('setting%.title == "SECTION_') and optionsCode:find('setting.titleKey == "SECTION_DAYNIGHT"', 1, true),
+    "Options : sections de règle créées sur la clé du titre")
 for _, list in ipairs({ ns.settings, ns.filterSettings, ns.customFilterSettings }) do
     for _, setting in ipairs(list) do
         assert(setting.title or setting.subtitle or (setting.label and setting.tip),
@@ -134,7 +142,7 @@ local doubled = 0
 for _, setting in ipairs(ns.settings) do
     if setting.menu then doubled = doubled + 1 end
 end
-assert(doubled == 28 and ns.L.ALSO_IN_MENU:format(ns.L.MENU_SSAO):find("SSAO"), "menus du jeu marqués")
+assert(doubled == 30 and ns.L.ALSO_IN_MENU:format(ns.L.MENU_SSAO):find("SSAO"), "menus du jeu marqués")
 assert(ns.presets[3].label == "Élevé" and ns.L.PREFIX == ns.locales.frFR.PREFIX, "langue du client")
 assert(PanoramaDB.values.farclip == 1000 and PanoramaDB.values.ffxDeath == true
     and PanoramaDB.values.gxMultisample == 1, "valeurs du jeu reprises")
@@ -449,7 +457,7 @@ local nsCustom = Load({ values = {}, filters = { tint = 7, customFilter = 6 },
                         customFilters = { { tintRed = 40, grain = "x", contrast = 99, name = "Désert" },
                                           "x", { name = "a|cffff0000b" }, { name = "  " }, nil, {} } })
 local customFilters = PanoramaDB.customFilters
-assert(#customFilters == 4 and customFilters[6] == nil and nsCustom.filterSettings[8].max == 4
+assert(#customFilters == 4 and customFilters[6] == nil and nsCustom.filterSettings[12].max == 4
     and customFilters[1].tintRed == 40 and customFilters[1].grain == 0
     and customFilters[1].contrast == 0 and customFilters[2].tintBlue == 100 and customFilters[4].tintStrength == 50,
     "filtres du joueur chargés")
@@ -457,26 +465,34 @@ assert(PanoramaDB.filters.tint == 0 and PanoramaDB.filters.customFilter == 0
     and PanoramaDB.ambiance.contexts.temperate.customFilter == 0, "teinte 7 et filtre 6 inconnus remplacés")
 assert(customFilters[3].name == nil and customFilters[4].name == nil and nsCustom.CustomFilterName(1) == "Désert"
     and nsCustom.CustomFilterName(3) == "Filtre 3" and nsCustom.CustomFilterName(6) == nil
-    and nsCustom.filterSettings[8].names[1] == "Désert" and nsCustom.filterSettings[8].names[0] == "Réglages ci-dessous",
+    and nsCustom.filterSettings[12].names[1] == "Désert" and nsCustom.filterSettings[12].names[0] == "Réglages ci-dessous",
     "noms des filtres du joueur")
 -- Bandes noires à 10 % d'un écran de 1000 de haut : 100 chacune.
 local ns3 = Load({ values = {}, filters = { letterbox = 10, vignette = 50 } })
 handler(frame, "PLAYER_LOGIN")
 assert(#bands == 6 and frame.shown and bands[2].shown and not bands[1].shown and not bands[3].shown
     and not bands[4].shown, "vignette visible, ni teinte, ni grain, ni ciel")
+-- Bandes qui glissent : départ à 0, moitié à mi-fondu (1,5 s), 100 à la fin.
+assert(bands[5].height == 0 and frame.onUpdate, "bandes noires : glissement lancé")
+frame.onUpdate(frame, 0.75)
+assert(bands[5].height == 50, "bandes noires : à mi-chemin")
+frame.onUpdate(frame, 0.75)
 assert(bands[5].shown and bands[6].shown and bands[5].height == 100 and bands[6].height == 100,
     "bandes noires à 10 %")
 PanoramaDB.filters.letterbox = 0
 -- Teinte choisie mais intensité à 0 : rien. Sépia à 100 % : couleur sépia multipliée.
 PanoramaDB.filters.vignette, PanoramaDB.filters.tint, PanoramaDB.filters.tintStrength = 0, 1, 0
 ns3.ApplyFilters()
+-- Bandes retirées : elles glissent jusqu'à 0, le calque reste montré le temps du fondu.
+assert(frame.shown and frame.onUpdate, "bandes retirées : glissement")
+frame.onUpdate(frame, 1.5)
 assert(frame.shown == false and #bands == 6, "calque caché à 0, sans recréation")
 PanoramaDB.filters.tintStrength = 100
 ns3.ApplyFilters()
 assert(frame.shown and bands[1].shown and bands[1].color[2] == 0.82, "teinte sépia")
 -- Aucun filtre enregistré : un filtre ; deux ajoutés, aux valeurs par défaut.
 assert(#PanoramaDB.customFilters == 1 and ns3.AddCustomFilter() == 2 and ns3.AddCustomFilter() == 3
-    and PanoramaDB.customFilters[3].tintStrength == 50 and ns3.filterSettings[8].max == 3, "filtres ajoutés")
+    and PanoramaDB.customFilters[3].tintStrength == 50 and ns3.filterSettings[12].max == 3, "filtres ajoutés")
 -- Filtre du joueur choisi : sa couleur, sa vignette et son grain remplacent ceux de l'onglet Filtres.
 local custom = PanoramaDB.customFilters[2]
 custom.tintRed, custom.tintGreen, custom.tintStrength, custom.vignette = 50, 25, 100, 40
@@ -494,7 +510,7 @@ PanoramaDB.ambiance.zones[1] = { customFilter = 3 }
 ns3.DeleteCustomFilter(2)
 assert(#PanoramaDB.customFilters == 2 and PanoramaDB.filters.customFilter == 2
     and PanoramaDB.ambiance.contexts.desert.customFilter == 0 and PanoramaDB.ambiance.zones[1].customFilter == 2
-    and ns3.filterSettings[8].max == 2 and ns3.CustomFilterName(2) == "Filtre 3", "filtre supprimé, choix suivis")
+    and ns3.filterSettings[12].max == 2 and ns3.CustomFilterName(2) == "Filtre 3", "filtre supprimé, choix suivis")
 ns3.DeleteCustomFilter(1)
 ns3.DeleteCustomFilter(1)
 assert(#PanoramaDB.customFilters == 1 and PanoramaDB.filters.customFilter == 1, "un filtre reste toujours")
@@ -573,6 +589,17 @@ assert(Detect() == "volcanic night", "effets météo coupés : pas d'ambiance m�
 ns5.db.values.WeatherDensity = nil
 indoors = true
 assert(Detect() == "indoor", "intérieur : pas de ciel")
+resting = true
+assert(Detect() == "inn", "auberge : repos et intérieur")
+indoors = false
+assert(Detect() == "snow night", "repos dehors (ville) : pas l'auberge, météo d'abord")
+weather.type = 0
+assert(Detect() == "city night" and select(3, ns5.DetectAmbiance()) == nil, "repos dehors, temps clair : ville")
+ns5.db.ambiance.zones[1427] = {}
+assert(Detect() == "volcanic night" and select(3, ns5.DetectAmbiance()) == 1427, "zone réglée : passe avant la ville")
+ns5.db.ambiance.zones[1427] = nil
+weather.type = 2
+indoors, resting = true, false
 instance = { true, "pvp" }
 assert(Detect() == "indoor", "champ de bataille : pas un donjon")
 instance = { true, "raid" }
@@ -926,6 +953,28 @@ for _, setting in ipairs(ns4.filterSettings) do
 end
 assert(dayNightLabel and ns4.UnavailableReason(strengthSetting):find(dayNightLabel, 1, true),
     "raison : jour/nuit auto, pas la teinte")
+-- Jour et nuit coché, teinte à Aucune : l'intensité nomme sa teinte, pas elle-même.
+PanoramaDB.filters.autoDayNight = true
+for _, pair in ipairs({ { "tintDay", "tintDayStrength" }, { "tintNight", "tintNightStrength" },
+                        { "tintDawn", "tintDawnStrength" }, { "tintGolden", "tintGoldenStrength" } }) do
+    local tintLabel, strength
+    for _, setting in ipairs(ns4.filterSettings) do
+        if setting.key == pair[1] then tintLabel = setting.label end
+        if setting.key == pair[2] then strength = setting end
+    end
+    PanoramaDB.filters[pair[1]] = 0
+    assert(ns4.UnavailableReason(strength) == ns4.L.UNAVAILABLE_REQUIRES:format(tintLabel),
+        "raison de " .. pair[2] .. " : sa teinte")
+end
+PanoramaDB.filters.autoDayNight = false
+-- Bandes à l'arrivée désactivées : hauteur et durée grisées, raison = le menu Bandes à l'arrivée.
+local zoneBarsLabel, zoneBarsHeightSetting
+for _, setting in ipairs(ns4.filterSettings) do
+    if setting.key == "zoneBars" then zoneBarsLabel = setting.label end
+    if setting.key == "zoneBarsHeight" then zoneBarsHeightSetting = setting end
+end
+assert(not ns4.IsAvailable(zoneBarsHeightSetting)
+    and ns4.UnavailableReason(zoneBarsHeightSetting):find(zoneBarsLabel, 1, true), "raison : bandes à l'arrivée")
 -- Mode Selon le lieu : look de base grisé (la règle le remplace), bandes noires et éditeur de règle réglables.
 ns4.db.ambiance.enabled = true
 assert(ns4.UnavailableReason({ key = "vignette" }) == ns4.L.UNAVAILABLE_BY_PLACE, "selon le lieu : vignette de base grisée")
@@ -952,6 +1001,60 @@ SlashCmdList.PANORAMA("low")
 assert(ns4.CurrentPreset() == 1, "préréglage Faible reconnu")
 SlashCmdList.PANORAMA("extra")
 assert(ns4.CurrentPreset() == 4, "préréglage Extra reconnu")
+assert(ns4.PresetSummary() == ns4.presets[4].label, "résumé : préréglage reconnu nommé")
+SlashCmdList.PANORAMA("low")
+ns4.db.values.farclip = 9000
+assert(ns4.PresetSummary() == ns4.L.PRESET_MODIFIED:format(ns4.presets[1].label), "résumé : préréglage le plus proche, modifié")
+for _, setting in ipairs(ns4.settings) do
+    if setting.cvar and setting.levels then ns4.db.values[setting.cvar] = 99 end
+end
+assert(ns4.PresetSummary() == ns4.L.PRESET_CUSTOM, "résumé : loin de tout préréglage, personnalisé")
+-- Seuil : la moitié des valeurs comparées du préréglage le plus proche (arrondie au-dessus) donne
+-- « modifié », une de moins « personnalisé ». Les autres valeurs (99) ne vont à aucun préréglage.
+local lowCompared = {}
+for _, setting in ipairs(ns4.settings) do
+    if setting.cvar and ns4.PresetValue(setting, 1) ~= nil and ns4.Exists(setting) then lowCompared[#lowCompared + 1] = setting end
+end
+local function KeepLow(kept)
+    for position, setting in ipairs(lowCompared) do
+        ns4.db.values[setting.cvar] = position <= kept and ns4.Sanitize(setting, ns4.PresetValue(setting, 1)) or 99
+    end
+end
+local half = math.ceil(#lowCompared / 2)
+KeepLow(half)
+assert(ns4.PresetSummary() == ns4.L.PRESET_MODIFIED:format(ns4.presets[1].label), "résumé : moitié gardée, modifié")
+KeepLow(half - 1)
+assert(ns4.PresetSummary() == ns4.L.PRESET_CUSTOM, "résumé : moins de la moitié, personnalisé")
+SlashCmdList.PANORAMA("low")
+
+-- Coûts estimés : chaque clé est une CVar de NS.settings, coût 1 à 3, libellé présent.
+for cvar, cost in pairs(ns4.fpsCost) do
+    local setting = FindSetting(ns4.settings, cvar)
+    assert(setting, "coût d'une CVar inconnue " .. cvar)
+    assert(cost == 1 or cost == 2 or cost == 3, "coût hors 1-3 " .. cvar)
+    assert(ns4.locales.enUS["FPS_COST_" .. cost], "libellé de coût absent " .. cost)
+end
+
+-- `supported` : réglage absent tant que le client ne le prend pas en charge.
+local lightMode = FindSetting(ns4.settings, "graphicsLightMode")
+cvars.graphicsLightMode = "2"
+C_VideoOptions = nil
+assert(not ns4.Exists(lightMode), "prise en charge inconnue : réglage absent")
+C_VideoOptions = { IsSecondaryLightingSupported = function() return false end }
+assert(not ns4.Exists(lightMode), "non pris en charge : réglage absent")
+C_VideoOptions.IsSecondaryLightingSupported = function() return true end
+assert(ns4.Exists(lightMode), "pris en charge : réglage présent")
+C_VideoOptions, cvars.graphicsLightMode = nil, nil
+-- Chaque `supported` nomme une fonction : réglage présent quand elle dit oui.
+for _, setting in ipairs(ns4.settings) do
+    if setting.supported then
+        C_VideoOptions = { [setting.supported] = function() return true end }
+        cvars[setting.cvar] = "1"
+        assert(ns4.Exists(setting), "supported pris en charge : présent " .. setting.cvar)
+        cvars[setting.cvar] = nil
+    end
+end
+C_VideoOptions = nil
 
 -- Langue choisie : remplace celle du client (frFR) partout, langue inconnue retombe sur le client.
 local de = Load({ locale = "deDE" })
@@ -959,7 +1062,7 @@ local tint
 for _, setting in ipairs(de.filterSettings) do if setting.key == "tint" then tint = setting end end
 assert(de.presets[3].label == de.locales.deDE.PRESET_HIGH and de.L.OPT_UNDO == de.locales.deDE.OPT_UNDO and de.L.PREFIX == de.locales.enUS.PREFIX
     and de.settings[1].title == de.locales.deDE.SECTION_VIEW and de.settings[2].menu == de.locales.deDE.MENU_VIEW_DISTANCE
-    and de.filterSettings[7].title == de.L.SECTION_LOOK_FILTER and tint.names[1] == de.locales.deDE.TINT_SEPIA
+    and de.filterSettings[11].title == de.L.SECTION_LOOK_FILTER and tint.names[1] == de.locales.deDE.TINT_SEPIA
     and tint.label == de.locales.deDE.tint, "langue choisie appliquée")
 local lowLatency
 for _, setting in ipairs(de.settings) do if setting.cvar == "LowLatencyMode" then lowLatency = setting end end
@@ -1467,11 +1570,11 @@ end
 for _, path in ipairs({ "README.md", "DESCRIPTION.md" }) do
     local text = assert(io.open(path, "rb")):read("*a")
     local settingsFound, filtersFound = 0, 0
-    for count in text:gmatch("(%d+) settings") do
+    for count in text:gmatch("(%d+)%s+%a*%s*settings") do
         settingsFound = settingsFound + 1
         assert(tonumber(count) == settingCount, path .. " : " .. count .. " settings, " .. settingCount .. " attendus")
     end
-    for count in text:gmatch("(%d+) filters") do
+    for count in text:gmatch("(%d+)%s+%a*%s*filters") do
         filtersFound = filtersFound + 1
         assert(tonumber(count) == filterCount, path .. " : " .. count .. " filters, " .. filterCount .. " attendus")
     end
@@ -1606,8 +1709,10 @@ print = realPrint
 local opened = 0
 local window = { SetHeight = function(self, height) self.height = height end }
 local nsNews = { L = setmetatable({ NEWS_TITLE = "%s" }, { __index = function(_, key) return key end }),
-                 settings = { { cvar = "groundEffectDist", max = 500 }, { cvar = "shadowTextureSize", choices = { 1024, 4096 } } },
-                 Exists = function() return true end,
+                 settings = { { cvar = "bodyQuota", label = "Personnages détaillés" }, { cvar = "M2UseThreads" },
+                              { cvar = "graphicsLightMode", label = "Éclairage secondaire" }, { cvar = "farclip" } },
+                 -- Éclairage secondaire non géré par ce matériel : absent de la liste.
+                 Exists = function(setting) return setting.cvar ~= "graphicsLightMode" end,
                  BuildTextWindow = function(_, blocks)
                      opened = opened + 1
                      window.blocks = blocks
@@ -1616,16 +1721,20 @@ local nsNews = { L = setmetatable({ NEWS_TITLE = "%s" }, { __index = function(_,
 assert(loadfile("WhatsNew.lua"))("Panorama", nsNews)
 nsNews.db = {}
 nsNews.ShowNewsOnce(true)
-assert(opened == 0 and nsNews.db.newsSeen == "1.10.0", "premier lancement : rien montré, nouveautés vues")
+assert(opened == 0 and nsNews.db.newsSeen == "1.11.0", "premier lancement : rien montré, nouveautés vues")
 nsNews.db = {}
 nsNews.ShowNewsOnce(false)
 nsNews.ShowNewsOnce(false)
 assert(opened == 1 and window.height == 150, "mise à jour : montrée une fois, à la taille du texte")
-local rows = 0
+local listed = {}
 for _, block in ipairs(window.blocks) do
-    if block[1] == "row" then rows = rows + 1 end
+    if block[1] == "li" then listed[#listed + 1] = block[2] end
 end
-assert(rows == 2 and window.blocks[#window.blocks][3] == "4096", "nouveaux maximums listés, choix compris")
+assert(#listed == 2 and listed[1] == "Personnages détaillés" and listed[2] == "M2UseThreads",
+    "nouveaux réglages experts listés : libellé, sinon clé ; réglage absent du client omis")
+for _, block in ipairs(window.blocks) do
+    assert(type(block[2]) == "string" and block[2] ~= "", "bloc de nouveautés sans texte")
+end
 
 -- Avis de version (VersionCheck.lua) : version 1.10.0, en guilde, hors groupe.
 local sent, printed, refuseNext = {}, {}, false
@@ -1671,5 +1780,292 @@ assert(#printed == 1 and printed[1] == "1.11.0 > 1.10.0", "version plus récente
 handler(frame, "CHAT_MSG_ADDON", "AutreAddon", "9.9.9", "GUILD", "X")
 assert(#printed == 1 and #sent == 2, "autre préfixe ignoré")
 print = realPrint
+
+-- Menus déroulants (DropdownMenu.lua) : texte du bouton = premier choix coché, sous-menus compris.
+local nsMenu = {}
+assert(loadfile("DropdownMenu.lua"))("Panorama", nsMenu)
+local menuRoot, chosen = nsMenu.NewMenuRoot(), nil
+local function IsChosen(value) return chosen == value end
+menuRoot:CreateTitle("Zones")
+menuRoot:CreateRadio("A", IsChosen, function(value) chosen = value end, 1)
+local menuSub = menuRoot:CreateButton("Toutes")
+menuSub:SetScrollMode(320)
+menuSub:CreateRadio("B", IsChosen, function(value) chosen = value end, 2)
+menuRoot:CreateDivider()
+assert(nsMenu.MenuSelectionText(menuRoot) == nil, "menu : rien de coché, pas de texte")
+menuSub.children[1].callback(menuSub.children[1].data)
+assert(chosen == 2 and nsMenu.MenuSelectionText(menuRoot) == "B", "menu : choix d'un sous-menu affiché")
+chosen = 1
+assert(nsMenu.MenuSelectionText(menuRoot) == "A", "menu : premier choix coché")
+
+-- Sous-zone : règle propre sous "<uiMapID>|<nom>", copiée de sa zone réglée, passe avant la zone.
+local nsSub = Load({ values = {}, ambiance = { enabled = true,
+    zones = { [1429] = { tint = 6 }, ["1429|Comté-de-l'Or"] = { tint = 1 }, ["oups"] = {} } } })
+instance, indoors, resting, weather.type, hour, mapID, subzoneText = { false }, false, false, 0, 12, 1429, ""
+assert(PanoramaDB.ambiance.zones["oups"] == nil and PanoramaDB.ambiance.zones["1429|Comté-de-l'Or"],
+    "clé de sous-zone gardée, clé illisible oubliée")
+assert(select(3, nsSub.DetectAmbiance()) == 1429, "sans sous-zone : la zone")
+subzoneText = "Comté-de-l'Or"
+assert(select(3, nsSub.DetectAmbiance()) == "1429|Comté-de-l'Or" and nsSub.AppliedFilters().tint == 1,
+    "sous-zone réglée : sa règle")
+subzoneText = "Bois de l'Aube"
+assert(select(3, nsSub.DetectAmbiance()) == 1429 and nsSub.AppliedFilters().tint == 6, "autre sous-zone : la zone")
+local key = nsSub.CurrentSubzone(1429)
+assert(key == "1429|Bois de l'Aube" and nsSub.IsZoneKey(key) and not nsSub.IsZoneKey("temperate")
+    and nsSub.ZoneBiome(key) == "temperate", "clé de sous-zone")
+assert(nsSub.CustomizeZone(key).tint == 6, "sous-zone copiée de sa zone réglée")
+assert(nsSub.CurrentSubzone(-33) == nil, "donjon : pas de sous-zone")
+subzoneText = ""
+
+-- Aube et heure dorée : pleines à 6 h et 18 h, nulles à une heure de distance.
+hour, minute = 6, 0
+local dawn, golden = nsSub.PhaseFactors()
+assert(dawn == 1 and golden == 0, "6 h : aube pleine")
+hour, minute = 17, 30
+dawn, golden = nsSub.PhaseFactors()
+assert(dawn == 0 and golden == 0.5, "17 h 30 : heure dorée à moitié")
+hour, minute = 12, 0
+assert(nsSub.PhaseFactors() == 0, "midi : aucune phase")
+-- Teinte de l'heure dorée (sépia 100 %) à 18 h, aucune teinte d'aube : sépia posé ; à midi, jour seul.
+bands = {}
+local nsPhase = Load({ values = {}, filters = { autoDayNight = true, tintDay = 0, tintGolden = 1,
+                                                tintGoldenStrength = 100 } })
+isDayTime, hour, minute = true, 18, 0
+handler(frame, "PLAYER_LOGIN")
+nsPhase.ApplyFilters()
+-- Couleur lue dans Filter.lua (NS.tints) : le test suit un réglage de la table sans casser.
+local function SameColor(color, expected)
+    for index = 1, 3 do
+        if math.abs(color[index] - expected[index]) > 1e-6 then return false end
+    end
+    return true
+end
+local SEPIA = nsPhase.tints[1]
+assert(bands[1].shown and SameColor(bands[1].color, SEPIA), "heure dorée : sépia, trois composantes")
+-- 17 h 30 : heure dorée à moitié, mêlée au jour sans teinte (blanc).
+hour, minute = 17, 30
+nsPhase.ApplyFilters()
+assert(SameColor(bands[1].color, { 1 + (SEPIA[1] - 1) * 0.5, 1 + (SEPIA[2] - 1) * 0.5, 1 + (SEPIA[3] - 1) * 0.5 }),
+    "17 h 30 : heure dorée à moitié")
+minute = 0
+hour = 12
+nsPhase.ApplyFilters()
+assert(frame.shown == false, "midi : pas de teinte, calque caché")
+isDayTime = nil
+
+-- Aube : pleine à 6 h, mêlée à mi-chemin avec la nuit à 5 h 30, ignorée sans teinte ; filtre du
+-- joueur choisi : teintes de phase ignorées.
+local function Near(a, b) return math.abs(a - b) < 1e-6 end
+bands = {}
+local nsDawn = Load({ values = {}, filters = { autoDayNight = true, tintDay = 0, tintNight = 0, tintDawn = 1,
+                                               tintDawnStrength = 100 } })
+handler(frame, "PLAYER_LOGIN")
+isDayTime, hour, minute = nil, 6, 0
+nsDawn.ApplyFilters()
+assert(bands[1].shown and SameColor(bands[1].color, SEPIA), "6 h : aube sépia pleine")
+hour, minute = 5, 30
+nsDawn.ApplyFilters()
+assert(Near(bands[1].color[2], 1 + (SEPIA[2] - 1) * 0.5), "5 h 30 : aube à moitié, nuit sans teinte")
+PanoramaDB.filters.tintDawn = 0
+nsDawn.ApplyFilters()
+assert(frame.shown == false, "sans teinte d'aube : nuit seule (aucune)")
+PanoramaDB.filters.tintDawn, hour, minute = 1, 6, 0
+PanoramaDB.customFilters = { { name = "Gris", tintRed = 100, tintGreen = 100, tintBlue = 100, tintStrength = 0,
+                               vignette = 30, grain = 0, contrast = 0, brightness = 0, gamma = 0 } }
+PanoramaDB.filters.customFilter = 1
+nsDawn.ApplyFilters()
+assert(not bands[1].shown, "filtre du joueur : aube ignorée")
+PanoramaDB.filters.customFilter, hour = 0, 12
+
+-- Teinte vivante : intensité qui varie, bornée, rendue exacte quand la case est décochée.
+bands = {}
+local nsDrift = Load({ values = {}, filters = { tint = 1, tintStrength = 50, tintDrift = true } })
+handler(frame, "PLAYER_LOGIN")
+nsDrift.ApplyFilters()
+local still = bands[1].color[2]
+assert(frame.onUpdate, "teinte vivante : OnUpdate actif")
+frame.onUpdate(frame, 10)   -- quart de période : écart au blanc x 1,15
+assert(Near(1 - bands[1].color[2], (1 - still) * 1.15), "teinte vivante : +15 % à 10 s")
+frame.onUpdate(frame, 20)
+assert(Near(1 - bands[1].color[2], (1 - still) * 0.85), "teinte vivante : -15 % à 30 s")
+PanoramaDB.filters.tintDrift = false
+nsDrift.ApplyFilters()
+assert(Near(bands[1].color[2], still) and not frame.onUpdate, "case décochée : teinte réglée, sans OnUpdate")
+
+-- Repos : PLAYER_UPDATE_RESTING relit le lieu (auberge).
+bands = {}
+local nsInn = Load({ values = {}, ambiance = { enabled = true } })
+handler(frame, "PLAYER_LOGIN")
+instance, indoors, resting, weather.type, mapID = { false }, true, false, 0, 1429
+assert(frame.events.PLAYER_UPDATE_RESTING, "PLAYER_UPDATE_RESTING écouté")
+nsInn.ApplyFilters()
+resting = true
+handler(frame, "PLAYER_UPDATE_RESTING")
+assert(nsInn.AppliedFilters().tintStrength == 30 and nsInn.AppliedFilters().vignette == 25, "auberge appliquée au repos")
+resting, indoors = false, false
+
+-- Sous-zone : bouton Défaut et valeur invalide repris de sa zone réglée.
+Load({ values = {}, ambiance = { zones = { [1429] = { tint = 6, vignette = 70 },
+                                          ["1429|Comté-de-l'Or"] = { tint = 1, vignette = "x" } } } })
+assert(PanoramaDB.ambiance.zones["1429|Comté-de-l'Or"].vignette == 70, "valeur invalide de sous-zone : celle de sa zone")
+assert(ns.ParentZone("1429|Comté-de-l'Or") == 1429 and ns.ParentZone(1429) == nil and ns.ParentZone("inn") == nil,
+    "zone parente : sous-zone seulement")
+
+-- Choix guidé : préréglage et mode appliqués, un seul pas d'annulation ; fermer n'écrit rien.
+local function Stub()
+    local object = {}
+    return setmetatable(object, { __index = function(_, key)
+        if key == "SetScript" then return function(self, script, fn) self[script] = fn end end
+        if key == "CreateFontString" or key == "CreateTexture" then return function() return Stub() end end
+        if key == "SetText" then return function(self, text) self.text = text end end
+        return function() end
+    end })
+end
+local realCreateFrame = CreateFrame
+local created, dropdowns = {}, {}
+local nsFirst = Load({ values = {}, filters = {} }, { farclip = "3000" })
+FinishLoad()
+CreateFrame = function() local object = Stub(); object.TitleText = Stub(); created[#created + 1] = object; return object end
+UISpecialFrames, tinsert = {}, table.insert
+nsFirst.CommitTyping, nsFirst.RefreshOptions = function() end, function() end
+local tips = {}
+nsFirst.MenuTooltip = function(_, title, text) tips[title] = text end
+CLOSE = "Fermer"
+nsFirst.CreateDropdown = function()
+    local dropdown = Stub()
+    dropdown.SetupMenu = function(self, generator) self.generator = generator end
+    dropdowns[#dropdowns + 1] = dropdown
+    return dropdown
+end
+assert(loadfile("FirstLaunch.lua"))("Panorama", nsFirst)
+nsFirst.ShowFirstLaunch()   -- fenêtre construite à la première ouverture, frames simulées
+CreateFrame = realCreateFrame
+assert(created[#created].text == "Fermer", "accueil : rien de choisi, le bouton dit Fermer")
+-- Choix dans un menu : radio dont la donnée vaut `data`.
+local function Pick(dropdown, data)
+    local picked
+    dropdown.generator(dropdown, { CreateRadio = function(_, _, _, set, value) if value == data then picked = set end return {} end })
+    picked(data)
+end
+local apply = created[#created]
+Pick(dropdowns[1], 1)
+Pick(dropdowns[2], "auto")
+assert(apply.text == nsFirst.L.FIRST_LAUNCH_APPLY and tips[nsFirst.L.AMBIANCE_AUTO] == nsFirst.L.MODE_AUTO_TIP
+    and tips[nsFirst.presets[1].label] == nsFirst.L.PRESET_LOW_DESC, "accueil : choix fait, Appliquer ; bulles des choix")
+CapturePrint()
+apply.OnClick()
+print = realPrint
+assert(PanoramaDB.ambiance.enabled and not PanoramaDB.filters.autoDayNight and cvars.farclip ~= "3000",
+    "choix guidé : préréglage Bas et Selon le lieu")
+CapturePrint()
+nsFirst.Undo()
+print = realPrint
+assert(not PanoramaDB.ambiance.enabled and cvars.farclip == "3000", "choix guidé : un seul pas d'annulation")
+nsFirst.ShowFirstLaunch()
+Pick(dropdowns[2], "daynight")
+CapturePrint()
+apply.OnClick()
+nsFirst.Undo()
+print = realPrint
+assert(not PanoramaDB.filters.autoDayNight and not PanoramaDB.ambiance.enabled, "mode seul : annulable")
+
+-- Compteur d'images par seconde : caché par défaut, créé au premier affichage, position illisible
+-- remplacée par le haut de l'écran.
+local nsFps = Load({ values = {}, fpsCounter = "x" })
+assert(PanoramaDB.fpsCounter.show == false, "compteur : caché par défaut, table refaite")
+local counters = {}
+CreateFrame = function()
+    local object = Stub()
+    object.SetPoint = function(self, point) self.point = point end
+    object.SetShown = function(self, shown) self.shown = shown end
+    counters[#counters + 1] = object
+    return object
+end
+assert(loadfile("FpsCounter.lua"))("Panorama", nsFps)
+nsFps.UpdateFpsCounter()
+assert(#counters == 0, "compteur caché : aucune frame créée")
+nsFps.db.fpsCounter = { show = true, point = 5, x = "a" }
+nsFps.UpdateFpsCounter()
+assert(#counters == 1 and counters[1].point == "TOP" and counters[1].shown == true, "compteur : affiché, position repliée")
+nsFps.db.fpsCounter.show = false
+nsFps.UpdateFpsCounter()
+assert(#counters == 1 and counters[1].shown == false, "compteur : caché sans nouvelle frame")
+CreateFrame = realCreateFrame
+
+-- Bandes à l'arrivée : premier lieu retenu sans bandes ; nouvelle zone : bandes à la hauteur réglée,
+-- puis retirées après la durée ; sous-zone seulement en mode 2 ; rien en combat ; combat : retirées.
+bands, timers = {}, timers
+local nsBars = Load({ values = {}, filters = { zoneBars = 1, zoneBarsHeight = 12, zoneBarsDuration = 4 } })
+handler(frame, "PLAYER_LOGIN")
+instance, indoors, weather.type, hour, mapID, subzoneText, combat = { false }, false, 0, 12, 1429, "", false
+nsBars.ApplyFilters()
+for index = #timers, 1, -1 do timers[index] = nil end
+handler(frame, "ZONE_CHANGED_NEW_AREA")
+assert(frame.shown == false and #timers == 0, "premier lieu vu : pas de bandes")
+mapID = 1426
+handler(frame, "ZONE_CHANGED_NEW_AREA")
+assert(frame.shown and frame.onUpdate and #timers == 1 and timers[1].delay == 1.5 + 4, "nouvelle zone : bandes lancées")
+frame.onUpdate(frame, 1.5)
+assert(bands[5].height == 120 and bands[6].height == 120, "bandes à l'arrivée : 12 %")
+table.remove(timers, 1).callback()
+frame.onUpdate(frame, 1.5)
+assert(frame.shown == false, "bandes à l'arrivée retirées après la durée")
+subzoneText = "Kharanos"
+handler(frame, "ZONE_CHANGED")
+assert(#timers == 0, "mode zone : sous-zone ignorée")
+PanoramaDB.filters.zoneBars, subzoneText = 2, "Brasserie"
+handler(frame, "ZONE_CHANGED")
+assert(#timers == 1 and frame.shown, "mode zone et sous-zone : nouvelle sous-zone")
+frame.onUpdate(frame, 1.5)
+handler(frame, "PLAYER_REGEN_DISABLED")
+frame.onUpdate(frame, 1.5)
+assert(frame.shown == false, "début de combat : bandes retirées")
+table.remove(timers, 1).callback()
+assert(frame.shown == false, "minuteur d'une entrée finie : sans effet")
+combat, mapID = true, 1429
+handler(frame, "ZONE_CHANGED_NEW_AREA")
+assert(#timers == 0 and frame.shown == false, "en combat : pas de bandes")
+combat = false
+-- Sortie vers un lieu sans nom puis retour dans la même sous-zone : pas de nouvelles bandes.
+mapID, subzoneText = 1426, ""
+handler(frame, "ZONE_CHANGED_NEW_AREA")
+assert(#timers == 1, "zone changée pendant le combat puis quittée : nouvelle zone")
+table.remove(timers, 1).callback()
+subzoneText = "Brasserie"
+handler(frame, "ZONE_CHANGED")
+table.remove(timers, 1).callback()
+subzoneText = ""
+handler(frame, "ZONE_CHANGED")
+subzoneText = "Brasserie"
+handler(frame, "ZONE_CHANGED")
+assert(#timers == 0, "aller-retour à la limite d'une sous-zone : pas de nouvelles bandes")
+if frame.onUpdate then frame.onUpdate(frame, 1.5) end
+-- Mode coupé pendant que des bandes sont montrées : retirées sans attendre le minuteur.
+subzoneText = "Kharanos"
+handler(frame, "ZONE_CHANGED")
+frame.onUpdate(frame, 1.5)
+PanoramaDB.filters.zoneBars = 0
+nsBars.ApplyFilters()
+frame.onUpdate(frame, 1.5)
+assert(frame.shown == false, "mode coupé : bandes retirées tout de suite")
+table.remove(timers, 1).callback()
+PanoramaDB.filters.zoneBars = 2
+-- Bandes fixes plus hautes : gardées.
+PanoramaDB.filters.letterbox, mapID = 15, 1429
+nsBars.ApplyFilters()
+frame.onUpdate(frame, 1.5)
+handler(frame, "ZONE_CHANGED_NEW_AREA")
+assert(#timers == 1 and not frame.onUpdate and bands[5].height == 150, "bandes fixes plus hautes gardées, sans fondu")
+table.remove(timers, 1).callback()
+PanoramaDB.filters.letterbox, subzoneText = 0, ""
+
+-- Connexion : lieu retenu à la fin du chargement, le premier changement de zone montre les bandes.
+mapID, subzoneText, combat = 1429, "", false
+Load({ values = {}, filters = { zoneBars = 1 } })
+FinishLoad()
+for index = #timers, 1, -1 do timers[index] = nil end
+mapID = 1426
+handler(frame, "ZONE_CHANGED_NEW_AREA")
+assert(#timers == 1 and timers[1].delay == 1.5 + 4, "premier changement de zone après la connexion : bandes")
 
 io.write("ok\n")

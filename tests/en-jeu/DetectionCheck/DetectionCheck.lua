@@ -94,6 +94,82 @@ local function Check()
     print(("|cff33ff99DetectionCheck|r %d / %d identiques à la détection"):format(same, checked))
 end
 
+-- /detectcheck bounds : bornes réelles des CVars dont Panorama n'a pas relevé la plage. Pour chaque
+-- CVar, écriture puis relecture : valeur relue égale = acceptée ; autre valeur = refusée, ou bornée
+-- par le moteur (la valeur relue est alors la borne). Dichotomie entre la valeur actuelle et
+-- ±cap, à la résolution `step` ; cap : 10 pour les CVars à niveaux (qualités du menu), environ dix
+-- fois le maximum du curseur de Panorama sinon. Hors combat, une CVar toutes les BOUND_DELAY
+-- secondes. Une CVar de qualité peut réécrire d'autres CVars : toutes les CVars de `names` et de
+-- `probed` sont relevées avant et remises à la fin. Désactiver Panorama avant : il recopie dans
+-- PanoramaDB chaque CVar écrite (CVAR_UPDATE).
+local BOUND_DELAY = 0.5
+-- { CVar, pas, cap }
+local probed = {
+    { "lodObjectCullSize", 1, 1000 }, { "lodObjectFadeScale", 1, 4000 }, { "groundEffectFade", 1, 4000 },
+    { "terrainLodDist", 1, 10000 }, { "wmoLodDist", 1, 10000 }, { "entityLodDist", 1, 500 },
+    { "doodadLodScale", 1, 1000 }, { "horizonStart", 1, 80000 }, { "bloomUserMult", 0.1, 10 },
+    { "HDRPeakBrightness", 1, 20000 }, { "HDRBrightness", 1, 10000 }, { "HDRFactor", 0.1, 100 },
+    { "graphicsComputeEffects", 1, 10 }, { "graphicsLightMode", 1, 10 }, { "graphicsSpellDensity", 1, 10 },
+    { "particleDensity", 1, 1000 }, { "shadowMode", 1, 10 }, { "shadowNumCascades", 1, 10 },
+    { "componentTexLoadLimit", 1, 1280 }, { "componentTexCacheSize", 1, 1280 }, { "bodyQuota", 1, 2000 },
+}
+-- Valeurs relevées avant la passe, remises à la fin.
+local snapshot = {}
+
+-- Rend la valeur relue si `value` est acceptée telle quelle, sinon false et la valeur relue.
+local function Try(name, value, step)
+    C_CVar.SetCVar(name, tostring(value))
+    local read = tonumber(C_CVar.GetCVar(name))
+    return read ~= nil and math.abs(read - value) < step / 2, read
+end
+
+-- Borne dans la direction `sign` (1 : max, -1 : min), depuis `start` acceptée.
+local function Bound(name, step, cap, start, sign)
+    local far = sign * cap
+    -- Valeur de départ remise : un refus la laisse en place, une autre valeur relue est une borne.
+    C_CVar.SetCVar(name, tostring(start))
+    local accepted, read = Try(name, far, step)
+    if accepted then return (sign > 0 and ">= " or "<= ") .. far end
+    -- Bornée par le moteur : la valeur relue est la borne.
+    if read and math.abs(read - start) >= step / 2 then return tostring(read) .. " (bornée)" end
+    local good, bad = start, far
+    while math.abs(bad - good) > step do
+        local middle = math.floor((good + bad) / 2 / step + 0.5) * step
+        if middle == good or middle == bad then break end
+        if Try(name, middle, step) then good = middle else bad = middle end
+    end
+    return tostring(good)
+end
+
+local function ProbeBounds(index)
+    index = index or 1
+    local entry = probed[index]
+    if not entry or InCombatLockdown() then
+        for name, value in pairs(snapshot) do
+            if C_CVar.GetCVar(name) ~= value then C_CVar.SetCVar(name, value) end
+        end
+        return print("|cff33ff99DetectionCheck|r bornes : " .. (entry and "arrêté, en combat" or "fini")
+            .. ", valeurs d'avant la passe remises.")
+    end
+    local name, step, cap = entry[1], entry[2], entry[3]
+    local original = C_CVar.GetCVar(name)
+    local start = tonumber(original)
+    if start then
+        local ok, low, high = pcall(function()
+            return Bound(name, step, cap, start, -1), Bound(name, step, cap, start, 1)
+        end)
+        C_CVar.SetCVar(name, original)
+        if ok then
+            print(("  %s : min %s, max %s (actuelle %s)"):format(name, low, high, original))
+        else
+            print(("  %s : erreur %s"):format(name, tostring(low)))
+        end
+    else
+        print(("  %s : absente du client"):format(name))
+    end
+    C_Timer.After(BOUND_DELAY, function() ProbeBounds(index + 1) end)
+end
+
 local frame = CreateFrame("Frame")
 frame:RegisterEvent("PLAYER_ENTERING_WORLD")
 frame:SetScript("OnEvent", function(self)
@@ -101,4 +177,13 @@ frame:SetScript("OnEvent", function(self)
     C_Timer.After(3, Check)
 end)
 SLASH_DETECTIONCHECK1 = "/detectcheck"
-SlashCmdList.DETECTIONCHECK = Check
+SlashCmdList.DETECTIONCHECK = function(message)
+    if strtrim(message or ""):lower() == "bounds" then
+        print("|cff33ff99DetectionCheck|r bornes : " .. #probed .. " CVars, une toutes les " .. BOUND_DELAY .. " s.")
+        snapshot = {}
+        for _, name in ipairs(names) do snapshot[name] = C_CVar.GetCVar(name) end
+        for _, entry in ipairs(probed) do snapshot[entry[1]] = C_CVar.GetCVar(entry[1]) end
+        return ProbeBounds()
+    end
+    Check()
+end

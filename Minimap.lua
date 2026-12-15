@@ -9,7 +9,7 @@ local ICON = "Interface\\AddOns\\" .. addonName .. "\\Media\\minimap-icon"
 local icon = LibStub("LibDBIcon-1.0")
 
 local function ShowMenu(owner)
-    MenuUtil.CreateContextMenu(owner, function(_, root)
+    NS.OpenContextMenu(owner, function(_, root)
         root:CreateTitle(L.OPT_PRESETS)
         for index, preset in ipairs(NS.presets) do
             root:CreateButton(preset.label, function() NS.CommitTyping() NS.ApplyPreset(index) end)
