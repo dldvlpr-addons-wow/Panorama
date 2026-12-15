@@ -51,6 +51,8 @@
   effect density.
 - **Estimated FPS cost** no longer shown on Reduce spell effects and small object culling, which gain
   frames.
+- **Welcome and What's new windows** now open on their own at login. An error elsewhere in the login
+  could keep them from opening.
 
 ## 1.10.1
 
