@@ -12,6 +12,7 @@ ignore:
   - DESCRIPTION.md
   - DESIGN.md
   - EVOLUTIONS.md
+  - "RAPPORT-*.md"
   - README.md
   # Sources des Guide/*.lua, générés par tests/build_guide.lua.
   - "GUIDE*.md"

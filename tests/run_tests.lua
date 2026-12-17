@@ -8,7 +8,13 @@ InCombatLockdown = function() return combat end
 GetCVarDefault = function() return nil end
 -- Minuteries gardées sans être lancées : le test les déclenche lui-même.
 local timers = {}
-C_Timer = { After = function(delay, callback) timers[#timers + 1] = { delay = delay, callback = callback } end }
+-- Minuterie à 1 s de PLAYER_LOGIN (fenêtres Nouveautés et Bienvenue) rangée à part : elle ne
+-- décale pas l'ordre des minuteries que les tests déclenchent avec table.remove(timers, 1).
+local welcomeTimers = {}
+C_Timer = { After = function(delay, callback)
+    local list = delay == 1 and welcomeTimers or timers
+    list[#list + 1] = { delay = delay, callback = callback }
+end }
 -- Horloge du jeu, avancée à la main par les tests.
 local now = 0
 GetTime = function() return now end
@@ -73,6 +79,7 @@ local function Load(savedVariables, extraCVars)
     combat, written = false, {}
     frame.events = {}
     for index = #timers, 1, -1 do timers[index] = nil end
+    for index = #welcomeTimers, 1, -1 do welcomeTimers[index] = nil end
     local ns = {}
     for _, code in ipairs(LOCALES) do assert(loadfile("Locale/" .. code .. ".lua"))("Panorama", ns) end
     assert(loadfile("Panorama.lua"))("Panorama", ns)
@@ -163,7 +170,7 @@ for _, order in ipairs({ { "VARIABLES_LOADED", "PLAYER_ENTERING_WORLD", "timer" 
     Load({ schema = 2, values = { farclip = 3000 }, touched = { farclip = true } })
     handler(frame, "PLAYER_LOGIN")
     assert(cvars.farclip == "3000" and not frame.events.CVAR_UPDATE, "CVAR_UPDATE pas écouté à PLAYER_LOGIN")
-    assert(#timers == 1 and timers[1].delay == 4.35, "délai programmé à PLAYER_LOGIN")
+    assert(#timers == 1 and timers[1].delay == 4.35 and #welcomeTimers == 1, "délai programmé à PLAYER_LOGIN")
     cvars.farclip, cvars.cameraDistanceMaxZoomFactor = "1000", "3.5"
     local function Step(name)
         if name == "timer" then table.remove(timers, 1).callback() else handler(frame, name) end
