@@ -26,7 +26,7 @@ The minimap button:
 | Guide (top right) | Opens this guide in the game. |
 | **Options** menu (top right) | **Language** (game language or one of ten languages; changing it reloads the interface), **Apply on every login**, **Minimap button**, **On-screen FPS counter** (frames per second outside the window; drag it to move it), **Getting started…** (the welcome window), **Reset all…**. |
 | **Current look:** (bar under the title) | The look on the world now, and who sets it: you, Day and night, or the place. Its button (**Edit**, **Edit rule**) opens where to change it. Hover the bar to see which one comes first. |
-| Tabs | **Image** (graphics quality), **Camera** (camera, mouse and interface), **HDR**, **Ambiance** (look of the world), **My filters**. The open tab is remembered. In Advanced mode, the Image tab opens one section at a time: click a section title to open it. |
+| Tabs | **Image** (graphics quality), **Camera** (camera and controls), **HDR**, **Ambiance** (look of the world), **My filters**. The open tab is remembered. In Advanced mode, the Image tab opens one section at a time: click a section title to open it. |
 | Search box (right of the tabs) | Type a word to list the matching settings of every tab. Clear it to go back. |
 | Presets (Image tab) | Low, Medium, High, Extra. The preset that matches your settings is highlighted. **Current:** next to them names your preset, or the closest one followed by "modified", or "custom". While a place applies its own graphics, it reads **Yours:**. |
 | Footer | **Undo** cancels your last change: slider, box, preset, filter, ambiance or Reset all. **Redo** puts it back. The last 20 changes are kept until `/reload`. **Restart** restarts the graphics engine. Its middle shows the frame rate (FPS). |
@@ -242,6 +242,10 @@ Each HDR line has a Default button that puts back the game's value.
 | `/pano apply` | Write again the settings changed in Panorama |
 | `/pano restart` | Restart the graphics engine |
 | `/pano minimap` | Show or hide the minimap button |
+| `/pano orbit` | Start or stop the camera orbit around your character (Camera tab) |
+| `/pano stop` | Stop every camera movement |
+| `/pano hideplayer` | Hide or show your character, for screenshots. It comes back when you log out |
+| `/pano camera` | Open or close the camera window: the same camera controls in a small window you can move, with a box to type each speed and Slow, Medium, Fast buttons |
 | `/pano blackbars 10` | Black bars at 10% of the screen height (0 to 20). `off` removes them |
 | `/pano grain 10` | Film grain at 10 (0 to 100). `off` removes it |
 | `/pano vignette 10` | Vignette at 10 (0 to 100). `off` removes it |

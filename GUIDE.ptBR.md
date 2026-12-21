@@ -24,7 +24,7 @@ O botão do minimapa:
 | Guia (canto superior direito) | Abre este guia no jogo. |
 | Menu **Opções** (canto superior direito) | **Idioma** (idioma do jogo ou um de dez idiomas; mudá-lo recarrega a interface), **Aplicar a cada conexão**, **Botão do minimapa**, **Contador de FPS na tela** (quadros por segundo fora da janela; arraste-o para movê-lo), **Primeiros passos…** (a janela de boas-vindas), **Redefinir tudo…**. |
 | **Visual atual:** (barra sob o título) | O visual no mundo agora, e quem o define: você, Dia e noite ou o lugar. O botão dela (**Editar**, **Editar regra**) abre onde mudá-lo. Passe o mouse sobre a barra para ver qual vem primeiro. |
-| Abas | **Imagem** (qualidade gráfica), **Câmera** (câmera, mouse e interface), **HDR**, **Ambiente** (visual do mundo), **Meus filtros**. A aba aberta é lembrada. No modo avançado, a aba Imagem abre uma seção por vez: clique no título de uma seção para abri-la. |
+| Abas | **Imagem** (qualidade gráfica), **Câmera** (câmera e controles), **HDR**, **Ambiente** (visual do mundo), **Meus filtros**. A aba aberta é lembrada. No modo avançado, a aba Imagem abre uma seção por vez: clique no título de uma seção para abri-la. |
 | Caixa de busca (à direita das abas) | Digite uma palavra para listar as configurações correspondentes de todas as abas. Limpe-a para voltar. |
 | Predefinições (aba Imagem) | Baixa, Média, Alta, Extra. A predefinição que combina com suas configurações fica destacada. **Atual:** ao lado indica sua predefinição, ou a mais próxima seguida de «modificada», ou «personalizada». Enquanto um lugar aplica seus próprios gráficos, mostra **Seu:**. |
 | Rodapé | **Desfazer** cancela sua última alteração: controle deslizante, caixa, predefinição, filtro, ambiente ou Redefinir tudo. **Refazer** a recoloca. As últimas 20 alterações ficam guardadas até `/reload`. **Reiniciar** reinicia o motor gráfico. No centro, os quadros por segundo (FPS). |
@@ -241,6 +241,10 @@ Cada linha de HDR tem um botão Padrão que devolve o valor do jogo.
 | `/pano apply` | Grava de novo as configurações mudadas no Panorama |
 | `/pano restart` | Reinicia o motor gráfico |
 | `/pano minimap` | Mostra ou oculta o botão do minimapa |
+| `/pano orbit` | Inicia ou para a órbita da câmera ao redor do personagem (aba Câmera) |
+| `/pano stop` | Para todo movimento de câmera |
+| `/pano hideplayer` | Oculta ou mostra o personagem, para capturas. Ele reaparece ao sair do jogo |
+| `/pano camera` | Abre ou fecha a janela da câmera: os mesmos controles numa janela pequena e móvel, com uma caixa para digitar cada velocidade e os botões Lento, Médio, Rápido |
 | `/pano blackbars 10` | Faixas pretas a 10% da altura da tela (0 a 20). `off` as remove |
 | `/pano grain 10` | Granulação em 10 (0 a 100). `off` a remove |
 | `/pano vignette 10` | Vinheta em 10 (0 a 100). `off` a remove |

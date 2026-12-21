@@ -57,6 +57,9 @@ end
 function NS.LabelBindings()
     BINDING_HEADER_PANORAMA = "Panorama"
     BINDING_NAME_PANORAMA_TOGGLE_FILTERS = L.BINDING_TOGGLE_FILTERS
+    for _, action in ipairs(NS.CAMERA_BINDINGS) do
+        _G["BINDING_NAME_PANORAMA_CAMERA_" .. action:upper()] = L["CAMERA_" .. action:upper()]
+    end
 end
 
 -- Compartiment des addons (bouton de la minimap du jeu), déclaré dans Panorama.toc : globales

@@ -34,10 +34,6 @@ NS.settings = {
     { title = "SECTION_VIEW", tab = "image" },
     { cvar = "farclip", basic = true, menu = "MENU_VIEW_DISTANCE", min = 185, max = 10000, step = 5, default = 1300, levels = { 400, 800, 2600, 7000 } },
     { cvar = "horizonfarclip", menu = "MENU_VIEW_DISTANCE", min = 1000, max = 5000, step = 8, default = 2112, levels = { 1304, 1704, 2112, 5000 } },
-    { cvar = "volumeFog", default = false, levels = { false, false, true, true } },
-    -- Défaut 3 relevé en jeu (1.60.1.70790). La CVar accepte 0-4 ; plafond 3 à la demande, imposé
-    -- (`hardMax`) : le jeu la repasse parfois à 4, que le curseur ne sait pas afficher.
-    { cvar = "volumeFogLevel", requires = "volumeFog", min = 0, max = 3, hardMax = true, step = 1, default = 3, levels = { 0, 1, 3, 3 } },
 
     { title = "SECTION_VEGETATION", tab = "image" },
     { cvar = "detailDoodleDensity", menu = "MENU_ENVIRONMENT", min = 0, max = 100, step = 1, default = 100, levels = { 25, 50, 75, 100 } },
@@ -48,9 +44,9 @@ NS.settings = {
     { cvar = "shadowLevel", basic = true, menu = "MENU_SHADOWS", min = 0, max = 2, step = 1, default = 2, levels = { 0, 1, 2, 2 } },
     { cvar = "shadowSoft", menu = "MENU_SHADOWS", default = true, levels = { false, false, true, true } },
     { cvar = "shadowTextureSize", menu = "MENU_SHADOWS", choices = { 1024, 2048, 4096 }, default = 2048, levels = { 1024, 1024, 2048, 2048 } },
-    { cvar = "sunShafts", min = 0, max = 2, step = 1, default = 2, levels = { 0, 1, 2, 2 } },
     { cvar = "SSAO", basic = true, menu = "MENU_SSAO", min = 0, max = 3, step = 1, default = 3, levels = { 0, 1, 3, 3 } },
     { cvar = "SSFX", default = true, levels = { false, true, true, true } },
+    { cvar = "sunShafts", min = 0, max = 2, step = 1, default = 2, levels = { 0, 1, 2, 2 } },
     -- Menu natif, sans redémarrage (source 1.60.1.70862) : graphicsComputeEffects 0-4 ; graphicsLightMode
     -- 0-3, montré seulement si le client le prend en charge (`supported` : fonction de C_VideoOptions).
     { cvar = "graphicsComputeEffects", menu = "MENU_COMPUTE_EFFECTS", advanced = true, min = 0, max = 4, step = 1, default = 3 },
@@ -63,26 +59,13 @@ NS.settings = {
     { cvar = "waterDetail", basic = true, menu = "MENU_LIQUID", min = 0, max = 2, hardMax = true, step = 1, default = 2, levels = { 0, 1, 2, 2 } },
     { cvar = "skyCloudLod", min = 0, max = 3, step = 1, default = 3, levels = { 0, 1, 3, 3 } },
     { cvar = "WeatherDensity", min = 0, max = 3, step = 1, default = 3, levels = { 0, 1, 3, 3 } },
+    { cvar = "volumeFog", default = false, levels = { false, false, true, true } },
+    -- Défaut 3 relevé en jeu (1.60.1.70790). La CVar accepte 0-4 ; plafond 3 à la demande, imposé
+    -- (`hardMax`) : le jeu la repasse parfois à 4, que le curseur ne sait pas afficher.
+    { cvar = "volumeFogLevel", requires = "volumeFog", min = 0, max = 3, hardMax = true, step = 1, default = 3, levels = { 0, 1, 3, 3 } },
     -- Le menu natif demande de relancer le client (ClientRestart, Graphics.lua:1427, 1.60.1.70862).
     { cvar = "physicsLevel", menu = "MENU_PHYSICS", restart = "client", min = 0, max = 2, step = 1, default = 2, levels = { 0, 1, 2, 2 } },
 
-    { title = "SECTION_IMAGE", tab = "image" },
-    { cvar = "gxMultisample", basic = true, menu = "MENU_MSAA", restart = true, choices = { 1, 2, 4, 8 }, default = 8, levels = { 1, 1, 4, 8 } },
-    { cvar = "ResampleAlwaysSharpen", default = true },
-    -- Sens inverse du nom : 0 = netteté la plus forte, 2 = la plus faible (menu natif, 1.60.1.70938).
-    { cvar = "ResampleSharpness", basic = true, menu = "MENU_SHARPNESS", min = 0, max = 2, step = 0.1, default = 0.5 },
-    -- Valeurs relevées en jeu (1.60.1.70790) : 0 auto, 1 aucun, 2 intégré, 3 Reflex, 4 Reflex + Boost, 5 XeLL.
-    { cvar = "LowLatencyMode", menu = "MENU_LOW_LATENCY", min = 0, max = 5, step = 1, default = 0,
-      names = { [0] = "LATENCY_AUTO", "OPT_OFF", "LATENCY_BUILTIN", "Reflex", "Reflex + Boost", "XeLL" } },
-    -- Bloom du rendu linéaire : seul réglage à effet visible (relevé en jeu 2026-11-21). ffxGlow et
-    -- bloomEnable n'en ont pas : pas de ligne, pour ne pas laisser croire que le bloom est coupé.
-    -- Curseur natif 0 à 1 par pas de 0.2 (Blizzard_SettingsDefinitions_Shared/Graphics.lua:1588).
-    -- `advanced` : écrit seulement après modification, défaut du jeu borné au curseur.
-    { cvar = "bloomUserMult", menu = "MENU_BLOOM", advanced = true, min = 0, max = 1, step = 0.2, default = 1 },
-    -- Image du jeu entier. `place` : clé du réglage du filtre du joueur (NS.customFilterSettings) qui peut imposer sa valeur (NS.PlacePreset).
-    { cvar = "Contrast", basic = true, menu = "MENU_CONTRAST", place = "contrast", advanced = true, min = 0, max = 100, step = 1, default = 50 },
-    { cvar = "Brightness", basic = true, menu = "MENU_BRIGHTNESS", place = "brightness", advanced = true, min = 0, max = 100, step = 1, default = 50 },
-    { cvar = "Gamma", menu = "MENU_GAMMA", place = "gamma", advanced = true, min = 0.3, max = 2.8, step = 0.1, default = 1 },
     { title = "SECTION_EFFECTS", tab = "image" },
     { cvar = "ffxDeath", default = false },
     { cvar = "violenceLevel", min = 0, max = 5, step = 1, default = 5 },
@@ -93,21 +76,40 @@ NS.settings = {
     { cvar = "graphicsSpellDensity", menu = "MENU_SPELL_DENSITY", supported = "IsSpellVisualDensitySystemSupported",
       advanced = true, min = 0, max = 2, step = 1, default = 1 },
 
+    { title = "SECTION_IMAGE", tab = "image" },
+    { cvar = "gxMultisample", basic = true, menu = "MENU_MSAA", restart = true, choices = { 1, 2, 4, 8 }, default = 8, levels = { 1, 1, 4, 8 } },
+    { cvar = "ResampleAlwaysSharpen", default = true },
+    -- Sens inverse du nom : 0 = netteté la plus forte, 2 = la plus faible (menu natif, 1.60.1.70938).
+    { cvar = "ResampleSharpness", basic = true, menu = "MENU_SHARPNESS", min = 0, max = 2, step = 0.1, default = 0.5 },
+    -- Bloom du rendu linéaire : seul réglage à effet visible (relevé en jeu 2026-11-21). ffxGlow et
+    -- bloomEnable n'en ont pas : pas de ligne, pour ne pas laisser croire que le bloom est coupé.
+    -- Curseur natif 0 à 1 par pas de 0.2 (Blizzard_SettingsDefinitions_Shared/Graphics.lua:1588).
+    -- `advanced` : écrit seulement après modification, défaut du jeu borné au curseur.
+    { cvar = "bloomUserMult", menu = "MENU_BLOOM", advanced = true, min = 0, max = 1, step = 0.2, default = 1 },
+
+    { title = "SECTION_SCREEN", tab = "image" },
+    -- Image du jeu entier. `place` : clé du réglage du filtre du joueur (NS.customFilterSettings) qui peut imposer sa valeur (NS.PlacePreset).
+    { cvar = "Contrast", basic = true, menu = "MENU_CONTRAST", place = "contrast", advanced = true, min = 0, max = 100, step = 1, default = 50 },
+    { cvar = "Brightness", basic = true, menu = "MENU_BRIGHTNESS", place = "brightness", advanced = true, min = 0, max = 100, step = 1, default = 50 },
+    { cvar = "Gamma", menu = "MENU_GAMMA", place = "gamma", advanced = true, min = 0.3, max = 2.8, step = 0.1, default = 1 },
+
     { title = "SECTION_CAMERA", tab = "camera" },
     -- Max du curseur : relevés joueurs (/console accepte 4, et farclip 10000 gardé par le jeu). Le menu Forever
     -- borne la caméra à 2.0 (ControlsOverrides.lua) ; aucune borne Lua pour farclip.
     { cvar = "cameraDistanceMaxZoomFactor", basic = true, menu = "MENU_CAMERA", min = 1, max = 4, step = 0.1, default = 2.6 },
-    { cvar = "rawMouseEnable", default = true },
-    { cvar = "screenshotQuality", min = 1, max = 10, step = 1, default = 10 },
     -- Absente du menu Forever. `advanced` : défaut du jeu borné au curseur (NS.GameDefault).
-    -- cameraZoomSpeed : lue par Blizzard_GamepadTargeting/TargetLogic.lua.
-    -- cameraZoomSpeed : le moteur accepte 1 à 50 (relevé 1.60.1.70938).
+    -- cameraZoomSpeed : lue par Blizzard_GamepadTargeting/TargetLogic.lua ; le moteur accepte 1 à 50 (relevé 1.60.1.70938).
     { cvar = "cameraZoomSpeed", advanced = true, min = 1, max = 50, step = 1, default = 20 },
     -- Caméra décalée sur le côté (vue par-dessus l'épaule) : absente des menus, défaut 0 et effet
     -- relevés en jeu (1.60.1.70790, 2026-12-03). Bloquée par CameraKeepCharacterCentered (case
     -- « mal des transports », Accessibility.lua:56-62) : coupée pendant le décalage, rendue à 0
     -- (FollowCameraOffset).
     { cvar = "test_cameraOverShoulder", advanced = true, min = -4, max = 4, step = 0.1, default = 0 },
+    { cvar = "rawMouseEnable", default = true },
+    -- Valeurs relevées en jeu (1.60.1.70790) : 0 auto, 1 aucun, 2 intégré, 3 Reflex, 4 Reflex + Boost, 5 XeLL.
+    { cvar = "LowLatencyMode", menu = "MENU_LOW_LATENCY", min = 0, max = 5, step = 1, default = 0,
+      names = { [0] = "LATENCY_AUTO", "OPT_OFF", "LATENCY_BUILTIN", "Reflex", "Reflex + Boost", "XeLL" } },
+    { cvar = "screenshotQuality", min = 1, max = 10, step = 1, default = 10 },
     -- Barres de vie, taille du texte, texte de combat flottant : retirés. Une CVar touchée est
     -- réécrite à chaque connexion, par-dessus les addons d'interface qui gèrent ces réglages.
 
@@ -138,10 +140,6 @@ NS.settings = {
     -- et DepthBasedOpacity : absentes du source UI, défauts relevés en jeu (1.60.1.70790), curseurs choisis
     -- par Panorama. particleDensity, shadowMode, shadowNumCascades, component*, bodyQuota, M2UseThreads :
     -- bornes reprises de l'addon GraphicsTweaks, à relever en jeu (/detectcheck bounds), redémarrage non relevé.
-    { subtitle = "SUBTITLE_WATER" },
-    { cvar = "reflectionMode", menu = "MENU_LIQUID", advanced = true, min = 0, max = 3, step = 1, default = 0 },
-    { cvar = "rippleDetail", menu = "MENU_LIQUID", advanced = true, min = 0, max = 2, step = 1, default = 0 },
-    { cvar = "DepthBasedOpacity", advanced = true, default = false },
     { subtitle = "SUBTITLE_DETAIL" },
     { cvar = "terrainLodDist", menu = "MENU_ENVIRONMENT", advanced = true, min = 50, max = 1000, step = 10, default = 200 },
     { cvar = "wmoLodDist", menu = "MENU_ENVIRONMENT", advanced = true, min = 50, max = 1000, step = 10, default = 250 },
@@ -150,28 +148,24 @@ NS.settings = {
     { cvar = "lodObjectCullSize", advanced = true, min = 0, max = 100, step = 1, default = 15 },
     { cvar = "lodObjectFadeScale", advanced = true, min = 25, max = 400, step = 5, default = 100 },
     { cvar = "horizonStart", advanced = true, min = 100, max = 8000, step = 50, default = 800 },
+    { subtitle = "SUBTITLE_VEGETATION" },
     { cvar = "groundEffectFade", advanced = true, min = 0, max = 310, step = 5, default = 70 },
-    { subtitle = "SUBTITLE_PARTICLES" },
-    { cvar = "particleMTDensity", menu = "MENU_PARTICLES", advanced = true, min = 10, max = 100, step = 5, default = 20 },
-    { cvar = "particleDensity", advanced = true, min = 10, max = 100, step = 5, default = 100 },
     { subtitle = "SUBTITLE_SHADOWS" },
     { cvar = "shadowMode", advanced = true, min = 0, max = 4, step = 1, default = 0 },
     { cvar = "shadowNumCascades", advanced = true, min = 0, max = 4, step = 1, default = 1 },
+    { subtitle = "SUBTITLE_WATER" },
+    { cvar = "reflectionMode", menu = "MENU_LIQUID", advanced = true, min = 0, max = 3, step = 1, default = 0 },
+    { cvar = "rippleDetail", menu = "MENU_LIQUID", advanced = true, min = 0, max = 2, step = 1, default = 0 },
+    { cvar = "DepthBasedOpacity", advanced = true, default = false },
+    { subtitle = "SUBTITLE_PARTICLES" },
+    { cvar = "particleMTDensity", menu = "MENU_PARTICLES", advanced = true, min = 10, max = 100, step = 5, default = 20 },
+    { cvar = "particleDensity", advanced = true, min = 10, max = 100, step = 5, default = 100 },
     { subtitle = "SUBTITLE_CHARACTERS" },
     { cvar = "componentTexLoadLimit", advanced = true, min = 8, max = 128, step = 8, default = 16 },
     { cvar = "componentTexCacheSize", advanced = true, min = 16, max = 128, step = 16, default = 32 },
     { cvar = "componentCompress", advanced = true, default = true },
     { cvar = "bodyQuota", advanced = true, min = 10, max = 200, step = 10, default = 100 },
     { cvar = "M2UseThreads", advanced = true, default = true },
-    -- Test (issue brouillard, 2026-12-21) : sur Forever, volumeFog 0 n'enlève pas le brouillard et un
-    -- changement de volumeFogLevel ne l'efface qu'un instant. Trois CVars relevées en jeu (1.60.1.70790),
-    -- effet inconnu : ClientSettings_VolumeFog (défaut vide, comme les autres ClientSettings_* par
-    -- carte graphique), volumeFogInterior (défaut 1), gxMTVolFog (défaut 1, brouillard en parallèle).
-    -- ClientSettings_VolumeFog : « oui » écrit "" (choix du jeu selon la carte, valeur d'origine), « non » "0".
-    { subtitle = "SUBTITLE_FOG_TEST" },
-    { cvar = "ClientSettings_VolumeFog", advanced = true, restart = true, onText = "", default = true },
-    { cvar = "volumeFogInterior", advanced = true, default = true },
-    { cvar = "gxMTVolFog", advanced = true, restart = true, default = true },
 }
 
 -- Coût estimé en images par seconde, dit dans la bulle d'aide : 1 faible, 2 moyen, 3 élevé. Ordre de
@@ -273,9 +267,24 @@ end
 
 -- Presets du joueur lus dans PanoramaDB : entrée invalide, doublon de nom (casse ignorée) ou au-delà
 -- de USER_PRESET_MAX oubliés ; valeur d'un réglage inconnu ou de mauvais type retirée.
+-- Mots de /pano ajoutés en 1.12 (mouvement de caméra) : un preset du joueur déjà nommé ainsi
+-- n'est plus joignable par /pano <nom>, il est renommé « <nom> 2 » (ou 3, 4… si pris).
+local CAMERA_COMMAND_WORDS = { orbit = true, stop = true, hideplayer = true, camera = true }
+
 function NS.LoadPresets(db)
     local saved = type(db.userPresets) == "table" and db.userPresets or {}
-    local kept, seen = {}, {}
+    local kept, seen, names = {}, {}, {}
+    for _, user in ipairs(saved) do
+        if type(user) == "table" and type(user.name) == "string" then names[FoldName(user.name)] = true end
+    end
+    for _, user in ipairs(saved) do
+        if type(user) == "table" and type(user.name) == "string" and CAMERA_COMMAND_WORDS[strtrim(user.name):lower()] then
+            local number = 2
+            while names[FoldName(strtrim(user.name) .. " " .. number)] do number = number + 1 end
+            user.name = strtrim(user.name) .. " " .. number
+            names[FoldName(user.name)] = true
+        end
+    end
     for _, user in ipairs(saved) do
         if type(user) == "table" and ValidPresetName(user.name) and type(user.values) == "table"
                 and not seen[FoldName(user.name)] and #kept < USER_PRESET_MAX then
@@ -365,9 +374,6 @@ local function BooleanText(cvar, on)
         if current ~= "" and current ~= "0" then onLevel[cvar] = current end
         return "0"
     end
-    -- `onText` : texte fixe du « oui » (ClientSettings_VolumeFog : "", choix du jeu).
-    local setting = settingsByCVar[cvar:lower()]
-    if setting and setting.onText then return setting.onText end
     for _, raw in ipairs({ current, onLevel[cvar] or "0", GetCVarDefault(cvar) or "0" }) do
         if raw ~= "" and raw ~= "0" then return raw end
     end
@@ -964,7 +970,8 @@ end
 -- preset du joueur : ses valeurs sont remplacées. Nom ou id d'un preset livré, mot de commande
 -- de /pano (le preset ne serait pas appliqué par /pano <nom>) : refusé. Annulable.
 local COMMAND_WORDS = { apply = true, restart = true, undo = true, redo = true, reset = true, status = true,
-                        diag = true, filters = true, minimap = true }
+                        diag = true, filters = true, minimap = true, orbit = true, stop = true,
+                        hideplayer = true, camera = true }
 -- Commandes de filtre : le mot suivi d'un seul argument (« grain 10 ») part vers le filtre.
 local FILTER_WORDS = { blackbars = true, grain = true, vignette = true }
 function NS.SaveUserPreset(name)
@@ -1056,6 +1063,14 @@ function NS.ResetAll()
     NS.LoadFilters(NS.db)
     NS.db.ambiance = nil
     NS.LoadAmbiance(NS.db)
+    -- Caméra : vitesses et orbite à leurs défauts, mouvement arrêté ; le personnage masqué le reste.
+    if NS.LoadCamera then
+        local hidden = NS.db.camera and NS.db.camera.playerHidden
+        NS.db.camera = { playerHidden = hidden }
+        NS.LoadCamera(NS.db)
+        -- Après LoadCamera : l'arrêt rafraîchit les vues caméra avec les vitesses par défaut.
+        NS.CameraStopAll()
+    end
     NS.ApplyFilters()
     if NS.RefreshOptions then NS.RefreshOptions() end
     local redetect = false
@@ -1301,6 +1316,7 @@ events:SetScript("OnEvent", function(self, event, arg1)
         NS.db = db
         if NS.LoadFilters then filtersReset = filtersReset + NS.LoadFilters(db) end
         if NS.LoadAmbiance then filtersReset = filtersReset + NS.LoadAmbiance(db) end
+        if NS.LoadCamera then NS.LoadCamera(db) end
         -- Libellés du raccourci posés d'abord : une erreur dans la fenêtre ne les laisse pas vides.
         if NS.LabelBindings then NS.LabelBindings() end
         if NS.BuildOptions then NS.BuildOptions() end
@@ -1466,6 +1482,14 @@ SlashCmdList.PANORAMA = function(message)
         NS.PrintDiagnostic()
     elseif command == "filters" then
         NS.ToggleFilters()
+    elseif command == "orbit" then
+        NS.CameraToggleOrbit()
+    elseif command == "stop" then
+        NS.CameraStopAll()
+    elseif command == "hideplayer" then
+        NS.TogglePlayerHidden()
+    elseif command == "camera" then
+        NS.ToggleCameraWindow()
     elseif command == "minimap" then
         NS.db.minimap.show = not NS.db.minimap.show
         if NS.UpdateMinimapButton then NS.UpdateMinimapButton() end

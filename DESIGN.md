@@ -130,13 +130,14 @@ Sections, dans l'ordre (mode avancé) :
 
 | Section (clé) | Lignes |
 |---|---|
-| Distance d'affichage (`SECTION_VIEW`) | farclip, horizonfarclip, volumeFog, volumeFogLevel |
+| Distance d'affichage (`SECTION_VIEW`) | farclip, horizonfarclip |
 | Végétation et détails (`SECTION_VEGETATION`) | detailDoodleDensity, groundEffectDensity, groundEffectDist |
-| Ombres et lumière (`SECTION_SHADOWS`) | shadowLevel, shadowSoft, shadowTextureSize, sunShafts, SSAO, SSFX, graphicsComputeEffects, graphicsLightMode |
-| Environnement (`SECTION_ENVIRONMENT`) | waterDetail, skyCloudLod, WeatherDensity, physicsLevel |
-| Rendu (`SECTION_IMAGE`, clé gardée pour les replis enregistrés) | gxMultisample, ResampleAlwaysSharpen, ResampleSharpness, LowLatencyMode, bloomUserMult, Contrast, Brightness, Gamma |
+| Ombres et lumière (`SECTION_SHADOWS`) | ombres d'abord : shadowLevel, shadowSoft, shadowTextureSize ; puis lumière : SSAO, SSFX, sunShafts, graphicsComputeEffects, graphicsLightMode |
+| Environnement (`SECTION_ENVIRONMENT`) | waterDetail, skyCloudLod, WeatherDensity, volumeFog, volumeFogLevel, physicsLevel |
 | Effets (`SECTION_EFFECTS`) | ffxDeath, violenceLevel, ProjectedTextures, spellClutter (sans `menu` : aucun menu du jeu ne l'écrit), graphicsSpellDensity |
-| Experts (`SECTION_EXPERT`, « Experts »), **repliée par défaut**, en dernier, par sous-titres | Eau (`SUBTITLE_WATER`) : reflectionMode, rippleDetail, DepthBasedOpacity ; Distances de détail (`SUBTITLE_DETAIL`) : terrainLodDist, wmoLodDist, entityLodDist, doodadLodScale, lodObjectCullSize, lodObjectFadeScale, horizonStart, groundEffectFade ; Particules (`SUBTITLE_PARTICLES`) : particleMTDensity, particleDensity ; Ombres (`SUBTITLE_SHADOWS`) : shadowMode, shadowNumCascades ; Personnages (`SUBTITLE_CHARACTERS`) : componentTexLoadLimit, componentTexCacheSize, componentCompress, bodyQuota, M2UseThreads ; Brouillard (test) (`SUBTITLE_FOG_TEST`) : ClientSettings_VolumeFog, volumeFogInterior, gxMTVolFog |
+| Rendu (`SECTION_IMAGE`, clé gardée pour les replis enregistrés) | gxMultisample, ResampleAlwaysSharpen, ResampleSharpness, bloomUserMult |
+| Luminosité de l'écran (`SECTION_SCREEN`) | Contrast, Brightness, Gamma |
+| Experts (`SECTION_EXPERT`, « Experts »), **repliée par défaut**, en dernier, sous-titres dans l'ordre des sections ci-dessus | Distances de détail (`SUBTITLE_DETAIL`) : terrainLodDist, wmoLodDist, entityLodDist, doodadLodScale, lodObjectCullSize, lodObjectFadeScale, horizonStart ; Végétation (`SUBTITLE_VEGETATION`) : groundEffectFade ; Ombres (`SUBTITLE_SHADOWS`) : shadowMode, shadowNumCascades ; Eau (`SUBTITLE_WATER`) : reflectionMode, rippleDetail, DepthBasedOpacity ; Particules (`SUBTITLE_PARTICLES`) : particleMTDensity, particleDensity ; Personnages (`SUBTITLE_CHARACTERS`) : componentTexLoadLimit, componentTexCacheSize, componentCompress, bodyQuota, M2UseThreads |
 
 Une seule section ouverte à la fois (mode avancé, hors recherche) : `NS.db.openSection` (clé de locale
 de la section ouverte ; nil : la première, Distance d'affichage ; false : aucune). Cliquer un titre fermé
@@ -147,8 +148,18 @@ ne sert plus qu'aux sections des autres onglets. Titre de section : compteur « 
 
 ### Onglet Caméra
 
-Sans bloc, liste à y 136. Section Caméra, souris et interface (`SECTION_CAMERA`) : cameraDistanceMaxZoomFactor,
-rawMouseEnable, screenshotQuality, cameraZoomSpeed, test_cameraOverShoulder. Repli comme les sections des
+Bloc Mouvement (`CreateCameraBlock`, logique dans Camera.lua), liste à y 252. Trois lignes à y -150, -178,
+-206 : libellé d'axe (`CAMERA_AXIS_ROTATE`, `_PITCH`, `_ZOOM`), deux boutons de sens (`CAMERA_BTN_*`, enchaînés),
+curseur de vitesse 0,1 à 100 % calé à droite (x -96), boutons de sens plafonnés avant lui, texte tronqué (`CAMERA_SPEED`, `NS.db.camera.rotateSpeed`, `pitchSpeed`, `zoomSpeed`,
+défauts 3, 1, 1). Ligne y -234 : Orbite (clic droit : menu sens, inclinaison, zoom arrière), Tout arrêter,
+Masquer le personnage (`CAMERA_SHOWPLAYER` une fois masqué), Fenêtre caméra ; largeurs plafonnées 120, 120, 170, 150.
+Fenêtre caméra `PanoramaCameraFrame` (`/pano camera`, `PANORAMA_CAMERA_WINDOW`) : BasicFrameTemplate 300 × 414,
+DIALOG, déplaçable (SetUserPlaced), fermée par Échap ; par axe (pas de 104) libellé, deux sens de 133, curseur 212
++ case de saisie, Lent / Moyen / Rapide (1, 50, 100 %) ; en bas Orbite et Tout arrêter, puis Masquer. Bouton du mouvement en cours surligné
+(LockHighlight), raccourci entre parenthèses (`PANORAMA_CAMERA_*`, relu à UPDATE_BINDINGS). `showPlayer` est une
+commande console : état suivi dans `NS.db.camera.playerHidden`, rendu à 1 à PLAYER_LOGOUT et à PLAYER_LOGIN.
+Entrée en combat : tout s'arrête. Section Caméra et contrôles (`SECTION_CAMERA`) : caméra (cameraDistanceMaxZoomFactor,
+cameraZoomSpeed, test_cameraOverShoulder), contrôles (rawMouseEnable, LowLatencyMode), puis screenshotQuality. Repli comme les sections des
 autres onglets (`NS.db.collapsed`). Gardée par les presets du joueur (InUserPreset), pas par Bas à Extra.
 
 Onglet HDR, sans bloc (liste à y 136), une section : Sortie HDR (`SECTION_HDR`) : HDROutput,
@@ -227,12 +238,12 @@ Début de la liste : 196, + 28 avec la ligne Filtre, + 28 en mode avancé (196, 
 
 Liste, dans l'ordre (`NS.filterSettings`). En mode avancé, les sections de règle (Image, Look, notes
 `RULE_LOOK_OFF` et `AMBIANCE_RULES_ADVANCED`) sont créées en tête (`CreateRuleSections`), juste sous le
-bloc, avant Jour et nuit ; le tableau les garde en fin, pour mémoire :
+bloc, avant Réglages du filtre ; le tableau les garde en fin, pour mémoire :
 
 | Section (clé) | Contenu | Visible |
 |---|---|---|
-| Jour et nuit (`SECTION_DAYNIGHT`) | tintDay, tintDayStrength, tintNight, tintNightStrength ; puis, mode avancé seulement, sous-titre « Aube et heure dorée » (`SUBTITLE_PHASES`) : tintDawn, tintDawnStrength, tintGolden, tintGoldenStrength. Aube et heure dorée : menus (ligne à `names`, menu 220 comme le Ciel), pas de vignettes | mode Jour et nuit |
 | Réglages du filtre (`SECTION_LOOK_FILTER`) | filtre du joueur choisi : note `LOOK_FROM_FILTER` + bouton gris « Modifier le filtre » (`RULE_EDIT_FILTER`, ouvre Mes filtres sur ce filtre). Sinon Teinte (vignettes, `tint`), Intensité (`tintStrength`) ; puis Vignettage, Grain | Fixe et Jour et nuit ; Teinte et Intensité cachées en Jour et nuit (remplacées par les teintes de jour et de nuit) |
+| Jour et nuit (`SECTION_DAYNIGHT`) | tintDay, tintDayStrength, tintNight, tintNightStrength ; puis, mode avancé seulement, sous-titre « Aube et heure dorée » (`SUBTITLE_PHASES`) : tintDawn, tintDawnStrength, tintGolden, tintGoldenStrength. Aube et heure dorée : menus (ligne à `names`, menu 220 comme le Ciel), pas de vignettes | mode Jour et nuit |
 | Ciel, bandes et mouvement (`SECTION_LOOK_FRAME`) | Teinte vivante (`tintDrift`, `NS.db.filters`, en tête), Ciel, Intensité du ciel, Bandes noires, Bandes à l'arrivée (menu : Désactivées, Nouvelle zone, Zone et sous-zone), leur hauteur et leur durée (grisées si Désactivées) | Ciel et Intensité du ciel cachés en Selon le lieu ; bandes toujours |
 | Image (`SECTION_RULE_IMAGE`) | Préréglage, Distance des décors de la règle | mode avancé, règle de lieu ou de zone (agit dans tous les modes) |
 | Look (`SECTION_RULE_LOOK`) | Filtre (`customFilter` de la règle), Teinte, Intensité, Vignettage, Grain ; règle de moment : Ciel, Intensité du ciel | mode avancé et Selon le lieu ; sinon une ligne note `RULE_LOOK_OFF` à la place |
@@ -557,6 +568,8 @@ Nouvelles clés (texte frFR / enUS ; les 8 autres langues à traduire) :
 | `LOOK_FILTER_TIP` | Réglages ci-dessous : la teinte, le vignettage et le grain réglés ci-dessous. Un de vos filtres : sa couleur, son vignettage, son grain, et son contraste, sa luminosité et son gamma. Modes Fixe et Jour et nuit. | Settings below: the tint, vignette and grain set below. One of your filters: its colour, vignette, grain, and its contrast, brightness and gamma. Fixed and Day and night modes. |
 | `SECTION_LOOK_FILTER` | Réglages du filtre | Filter settings |
 | `SECTION_LOOK_FRAME` | Ciel, bandes et mouvement | Sky, bars and motion |
+| `SECTION_SCREEN` | Luminosité de l'écran | Screen brightness |
+| `SUBTITLE_VEGETATION` | Végétation | Vegetation |
 | `SECTION_EXPERT` | Experts | Experts |
 | `TAB_HDR` | HDR | HDR |
 | `SECTION_HDR` | Sortie HDR | HDR output |

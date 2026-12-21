@@ -24,7 +24,7 @@ El botón del minimapa:
 | Guía (arriba a la derecha) | Abre esta guía en el juego. |
 | Menú **Opciones** (arriba a la derecha) | **Idioma** (idioma del juego o uno de diez idiomas; al cambiarlo se recarga la interfaz), **Aplicar en cada conexión**, **Botón del minimapa**, **Contador de FPS en pantalla** (fotogramas por segundo fuera de la ventana; arrástralo para moverlo), **Primeros pasos…** (la ventana de bienvenida), **Restablecer todo…**. |
 | **Aspecto actual:** (barra bajo el título) | El aspecto que hay ahora sobre el mundo y quién lo fija: tú, Día y noche o el lugar. Su botón (**Editar**, **Editar regla**) abre dónde cambiarlo. Pasa el ratón por la barra para ver cuál va primero. |
-| Pestañas | **Imagen** (calidad gráfica), **Cámara** (cámara, ratón e interfaz), **HDR**, **Ambiente** (aspecto del mundo), **Mis filtros**. Se recuerda la pestaña abierta. En modo avanzado, la pestaña Imagen abre una sección cada vez: haz clic en el título de una sección para abrirla. |
+| Pestañas | **Imagen** (calidad gráfica), **Cámara** (cámara y controles), **HDR**, **Ambiente** (aspecto del mundo), **Mis filtros**. Se recuerda la pestaña abierta. En modo avanzado, la pestaña Imagen abre una sección cada vez: haz clic en el título de una sección para abrirla. |
 | Cuadro de búsqueda (a la derecha de las pestañas) | Escribe una palabra para listar los ajustes que coinciden de todas las pestañas. Bórrala para volver. |
 | Preajustes (pestaña Imagen) | Bajo, Medio, Alto, Extra. Se resalta el preajuste que coincide con tus ajustes. **Actual:** al lado nombra tu preajuste, o el más cercano seguido de «modificado», o «personalizado». Mientras un lugar aplica sus propios gráficos, muestra **Tuyo:**. |
 | Pie | **Deshacer** anula tu último cambio: control deslizante, casilla, preajuste, filtro, ambiente o Restablecer todo. **Rehacer** lo recupera. Los últimos 20 cambios se conservan hasta `/reload`. **Reiniciar** reinicia el motor gráfico. En el centro se ven las imágenes por segundo (FPS). |
@@ -247,6 +247,10 @@ Cada línea de HDR tiene un botón Predeterminado que restaura el valor del jueg
 | `/pano apply` | Escribir de nuevo los ajustes cambiados en Panorama |
 | `/pano restart` | Reiniciar el motor gráfico |
 | `/pano minimap` | Mostrar u ocultar el botón del minimapa |
+| `/pano orbit` | Iniciar o detener la órbita de la cámara alrededor del personaje (pestaña Cámara) |
+| `/pano stop` | Detener todo movimiento de cámara |
+| `/pano hideplayer` | Ocultar o mostrar el personaje, para capturas. Vuelve a aparecer al desconectarte |
+| `/pano camera` | Abre o cierra la ventana de cámara: los mismos controles en una pequeña ventana móvil, con una casilla para escribir cada velocidad y los botones Lento, Medio, Rápido |
 | `/pano blackbars 10` | Bandas negras al 10 % de la altura de la pantalla (0 a 20). `off` las quita |
 | `/pano grain 10` | Grano a 10 (0 a 100). `off` lo quita |
 | `/pano vignette 10` | Viñeta a 10 (0 a 100). `off` la quita |

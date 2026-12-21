@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.12.0
+
+### New
+- **Camera motion** at the top of the Camera tab: rotate, tilt and zoom in either direction, each at its
+  own speed (changed while moving, it applies at once); a slow orbit around your character (right-click:
+  direction, tilt, zoom out); stop all; hide your character for screenshots. Key bindings for every action
+  (Options > Keybindings > Panorama), `/pano orbit`, `/pano stop`, `/pano hideplayer`. Entering combat
+  stops every movement; your character comes back when you log out, and after a crash at the next login.
+  **Reset** also puts camera speeds and orbit options back to their defaults. A preset of yours named
+  `orbit`, `stop`, `hideplayer` or `camera` is renamed (for example `stop 2`) so `/pano <name>` still reaches it.
+- **Camera window** (`/pano camera`, a key binding, or the Camera window button of the Camera tab): the same
+  camera controls in a small window you can move, without the options panel, plus a box to type each speed
+  and Slow, Medium, Fast buttons (1, 50, 100 %). The game keeps its position; Escape closes it.
+
+### Changed
+- **Options in a more logical order.** Image tab: volumetric fog moves to Environment; Rendering keeps
+  anti-aliasing, sharpening and bloom; contrast, brightness and gamma get their own section, **Screen
+  brightness**; Experts subtitles follow the order of the sections above. Camera tab: its section, now **Camera
+  and controls**, lists camera first, then raw mouse input and low latency mode (moved from Rendering), then
+  screenshot quality. Ambiance tab: filter settings come before Day and night.
+
 ## 1.11.0
 
 ### New

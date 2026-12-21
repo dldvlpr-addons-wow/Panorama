@@ -63,8 +63,25 @@ local SKY_GROUND = 0.4   -- part de la couleur du ciel gardée en bas de l'écra
 
 -- Même forme que NS.settings, avec `key` à la place de `cvar`. `names` : texte affiché par valeur.
 NS.filterSettings = {
-    -- Onglet Ambiance, dans l'ordre : Jour et nuit (mode Jour et nuit), filtre de base (modes Fixe et
+    -- Onglet Ambiance, dans l'ordre : filtre de base (modes Fixe et Jour et nuit), Jour et nuit (mode
     -- Jour et nuit), ciel et bandes noires.
+    { title = "SECTION_LOOK_FILTER", tab = "ambiance" },
+    -- Filtre du joueur en tête : choisi, il remplace teinte, vignette et grain. `names` : 0, puis le
+    -- nom de chaque filtre, relu à chaque affichage (le joueur le renomme).
+    -- `max` : nombre de filtres du joueur, relevé à chaque chargement, ajout ou suppression.
+    -- `block` : choisi par le menu Filtre du bloc de l'onglet Ambiance, pas par une ligne de la liste ;
+    -- les règles d'ambiance gardent leur ligne.
+    { key = "customFilter", block = true, min = 0, max = 1, step = 1, default = 0,
+      names = setmetatable({ [0] = "CUSTOM_FILTER_NONE" },
+                           { __index = function(_, index) return NS.CustomFilterName(index) end }) },
+    -- Teinte : la fenêtre l'affiche en vignettes cliquables (Options.lua).
+    -- `strength` : intensité remise à son défaut quand on clique une teinte à intensité 0.
+    { key = "tint", basic = true, strength = "tintStrength", min = 0, max = #TINTS, step = 1, default = 0,
+      names = { [0] = "TINT_NONE", "TINT_SEPIA", "TINT_WARM", "TINT_COLD",
+                "TINT_NIGHT", "TINT_EMERALD", "TINT_DUSK" } },
+    { key = "tintStrength", basic = true, requires = "tint", min = 0, max = 100, step = 5, default = 50 },
+    { key = "vignette", min = 0, max = 100, step = 5, default = 0 },
+    { key = "grain", min = 0, max = 100, step = 5, default = 0 },
     -- Jour/nuit automatique : `tintDay` remplace `tint` le jour, `tintNight` la nuit (NS.NightFactor).
     -- Jamais avec le mode Selon le lieu : activer l'un coupe l'autre. Lu dans les filtres de base seulement.
     { title = "SECTION_DAYNIGHT", tab = "ambiance" },
@@ -95,23 +112,6 @@ NS.filterSettings = {
                 "TINT_NIGHT", "TINT_EMERALD", "TINT_DUSK" } },
     { key = "tintGoldenStrength", min = 0, max = 100, step = 5, default = 40,
       requires = function(filters) return filters.autoDayNight and filters.tintGolden ~= 0 end },
-    { title = "SECTION_LOOK_FILTER", tab = "ambiance" },
-    -- Filtre du joueur en tête : choisi, il remplace teinte, vignette et grain. `names` : 0, puis le
-    -- nom de chaque filtre, relu à chaque affichage (le joueur le renomme).
-    -- `max` : nombre de filtres du joueur, relevé à chaque chargement, ajout ou suppression.
-    -- `block` : choisi par le menu Filtre du bloc de l'onglet Ambiance, pas par une ligne de la liste ;
-    -- les règles d'ambiance gardent leur ligne.
-    { key = "customFilter", block = true, min = 0, max = 1, step = 1, default = 0,
-      names = setmetatable({ [0] = "CUSTOM_FILTER_NONE" },
-                           { __index = function(_, index) return NS.CustomFilterName(index) end }) },
-    -- Teinte : la fenêtre l'affiche en vignettes cliquables (Options.lua).
-    -- `strength` : intensité remise à son défaut quand on clique une teinte à intensité 0.
-    { key = "tint", basic = true, strength = "tintStrength", min = 0, max = #TINTS, step = 1, default = 0,
-      names = { [0] = "TINT_NONE", "TINT_SEPIA", "TINT_WARM", "TINT_COLD",
-                "TINT_NIGHT", "TINT_EMERALD", "TINT_DUSK" } },
-    { key = "tintStrength", basic = true, requires = "tint", min = 0, max = 100, step = 5, default = 50 },
-    { key = "vignette", min = 0, max = 100, step = 5, default = 0 },
-    { key = "grain", min = 0, max = 100, step = 5, default = 0 },
     -- Ciel et bandes noires : jamais dans un filtre du joueur, toujours lus ici (ou dans la règle).
     { title = "SECTION_LOOK_FRAME", tab = "ambiance" },
     -- Intensité de la teinte qui varie lentement (en tête de section), quel que soit le mode. Hors ambiance : base seule.

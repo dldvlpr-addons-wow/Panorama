@@ -24,7 +24,7 @@ Il pulsante della minimappa:
 | Guida (in alto a destra) | Apre questa guida nel gioco. |
 | Menu **Opzioni** (in alto a destra) | **Lingua** (lingua del gioco o una di dieci lingue; cambiarla ricarica l'interfaccia), **Applica a ogni accesso**, **Pulsante minimappa**, **Contatore FPS sullo schermo** (fotogrammi al secondo fuori dalla finestra; trascinalo per spostarlo), **Primi passi…** (la finestra di benvenuto), **Ripristina tutto…**. |
 | **Aspetto attuale:** (barra sotto il titolo) | L'aspetto sul mondo adesso, e chi lo imposta: tu, Giorno e notte o il luogo. Il suo pulsante (**Modifica**, **Modifica regola**) apre dove cambiarlo. Passa il mouse sulla barra per vedere quale viene prima. |
-| Schede | **Immagine** (qualità grafica), **Telecamera** (telecamera, mouse e interfaccia), **HDR**, **Atmosfera** (aspetto del mondo), **Miei filtri**. La scheda aperta viene ricordata. In modalità avanzata, la scheda Immagine apre una sezione alla volta: fai clic sul titolo di una sezione per aprirla. |
+| Schede | **Immagine** (qualità grafica), **Telecamera** (telecamera e controlli), **HDR**, **Atmosfera** (aspetto del mondo), **Miei filtri**. La scheda aperta viene ricordata. In modalità avanzata, la scheda Immagine apre una sezione alla volta: fai clic sul titolo di una sezione per aprirla. |
 | Casella di ricerca (a destra delle schede) | Digita una parola per elencare le impostazioni corrispondenti di tutte le schede. Cancellala per tornare indietro. |
 | Preset (scheda Immagine) | Bassa, Media, Alta, Extra. Il preset che corrisponde alle tue impostazioni è evidenziato. **Attuale:** accanto indica il tuo preset, o il più vicino seguito da «modificata», o «personalizzata». Finché un luogo applica la sua grafica, mostra **Tuo:**. |
 | Piè di pagina | **Annulla** cancella la tua ultima modifica: cursore, casella, preset, filtro, atmosfera o Ripristina tutto. **Ripeti** la rimette. Le ultime 20 modifiche restano fino a `/reload`. **Riavvia** riavvia il motore grafico. Al centro, le immagini al secondo (FPS). |
@@ -245,6 +245,10 @@ Ogni riga HDR ha un pulsante Predefinito che ripristina il valore del gioco.
 | `/pano apply` | Scrive di nuovo le impostazioni cambiate in Panorama |
 | `/pano restart` | Riavvia il motore grafico |
 | `/pano minimap` | Mostra o nasconde il pulsante della minimappa |
+| `/pano orbit` | Avvia o ferma l'orbita della telecamera attorno al personaggio (scheda Telecamera) |
+| `/pano stop` | Ferma ogni movimento della telecamera |
+| `/pano hideplayer` | Nasconde o mostra il personaggio, per gli screenshot. Riappare alla disconnessione |
+| `/pano camera` | Apre o chiude la finestra telecamera: gli stessi comandi in una piccola finestra spostabile, con una casella per scrivere ogni velocità e i pulsanti Lento, Medio, Veloce |
 | `/pano blackbars 10` | Bande nere al 10% dell'altezza dello schermo (da 0 a 20). `off` le toglie |
 | `/pano grain 10` | Grana a 10 (da 0 a 100). `off` la toglie |
 | `/pano vignette 10` | Vignettatura a 10 (da 0 a 100). `off` la toglie |

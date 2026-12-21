@@ -16,9 +16,9 @@ Guide button in the panel opens the same guide in the game.
 
 ## Features
 
-- **61 settings and 21 filters** in five tabs: Image (view distance, vegetation, shadows and
-  lighting, environment, rendering, effects, experts; one section open at a time in Advanced mode), Camera
-  (camera, mouse and interface), HDR, Ambiance (filters and ambiance
+- **58 settings and 21 filters** in five tabs: Image (view distance, vegetation, shadows and
+  lighting, environment, effects, rendering, screen brightness, experts; one section open at a time in Advanced
+  mode), Camera (camera motion, camera and controls), HDR, Ambiance (filters and ambiance
   modes) and My filters.
 - **Your values are kept**: a value set with `/console` beyond a slider's range is kept. The game
   itself limits what it accepts.
@@ -78,18 +78,20 @@ Guide button in the panel opens the same guide in the game.
 
 | Tab | Section | Settings |
 |---|---|---|
-| Image | View distance | Scenery distance, volumetric fog and its quality |
+| Image | View distance | Scenery distance |
 | Image | Vegetation and details | Grass density, grass distance |
-| Image | Shadows and lighting | Soft shadows, shadow resolution, sun shafts, ambient occlusion, compute effects, secondary lighting |
-| Image | Environment | Water detail, sky detail, weather intensity, physics |
-| Image | Rendering | Sharpening filter, sharpening reduction, low latency mode, bloom intensity, contrast, brightness, gamma |
+| Image | Shadows and lighting | Soft shadows, shadow resolution, ambient occlusion, sun shafts, compute effects, secondary lighting |
+| Image | Environment | Water detail, sky detail, weather intensity, volumetric fog and its quality, physics |
 | Image | Effects | Grey screen on death, violence level, projected textures, reduce spell effects, spell effect density |
-| Camera | Camera, mouse and interface | Camera distance, raw mouse input, screenshot quality, zoom speed, camera side offset |
-| Image | Experts | Water: water reflections, water ripples, depth-based transparency. Detail distances: terrain, building and creature detail distance, object detail scale, small object culling, object fade distance, horizon start, grass fade distance. Particles: particle density, particle limit. Shadows: shadow mode, shadow cascades. Characters: character texture loading, cache and compression, detailed characters, multithreaded animations. Fog (test): volumetric fog (graphics card), volumetric fog indoors, volumetric fog in parallel. |
+| Image | Rendering | Sharpening filter, sharpening reduction, bloom intensity |
+| Image | Screen brightness | Contrast, brightness, gamma |
+| Image | Experts | Detail distances: terrain, building and creature detail distance, object detail scale, small object culling, object fade distance, horizon start. Vegetation: grass fade distance. Shadows: shadow mode, shadow cascades. Water: water reflections, water ripples, depth-based transparency. Particles: particle density, particle limit. Characters: character texture loading, cache and compression, detailed characters, multithreaded animations. |
+| Camera | Camera motion (block above the list) | Rotate, tilt and zoom in either direction at the speed you set, a slow orbit around your character (right-click: direction, tilt, zoom out), stop all, hide your character, and a movable camera window with a box to type each speed and Slow, Medium, Fast buttons. Each action has a key binding (Options > Keybindings > Panorama). Entering combat stops every movement; your character comes back when you log out |
+| Camera | Camera and controls | Camera distance, zoom speed, camera side offset, raw mouse input, low latency mode, screenshot quality |
 | HDR | HDR output | HDR output, use peak brightness, peak brightness, HDR intensity, use reference brightness, reference brightness |
 | Ambiance | Top of the tab | Mode (Fixed, Day and night, By place); filter (Settings below or one of your filters) |
-| Ambiance | Day and night | Day tint, day tint strength, night tint, night tint strength; dawn and golden hour tints and strengths (Advanced) |
 | Ambiance | Filter settings | Color tint, tint strength, vignette, film grain |
+| Ambiance | Day and night | Day tint, day tint strength, night tint, night tint strength; dawn and golden hour tints and strengths (Advanced) |
 | Ambiance | Sky, bars and motion | Living tint, sky, sky strength, black bars, bars on arrival, arrival bar height and duration |
 | Ambiance | Image (rules, Advanced mode) | Graphics preset and scenery distance for each place or zone, whatever the mode |
 | Ambiance | Look (rules, Advanced mode, By place) | Filter, tint, tint strength, vignette, film grain for each place or zone; sky and sky strength for each time of day |
@@ -111,6 +113,10 @@ Guide button in the panel opens the same guide in the game.
 | `/pano diag` | List in the chat each setting: value in the game, client default, changed in Panorama or following the game, refused by the game |
 | `/pano filters` | Turn the filters on the world off or on. Also a key binding (Options > Keybindings > Panorama) and a right-click on Panorama in the AddOns menu of the minimap |
 | `/pano minimap` | Show or hide the minimap button |
+| `/pano orbit` | Start or stop the camera orbit around your character |
+| `/pano stop` | Stop every camera movement |
+| `/pano hideplayer` | Hide or show your character, for screenshots |
+| `/pano camera` | Open or close the camera window |
 | `/pano blackbars 10` | Black bars at 10% of the screen height (0 to 20). `off` removes them |
 | `/pano grain 10` | Film grain at 10 (0 to 100). `off` removes it |
 | `/pano vignette 10` | Vignette at 10 (0 to 100). `off` removes it |

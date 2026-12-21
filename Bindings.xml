@@ -1,7 +1,38 @@
 <Bindings>
 	<!-- Chargé par le client par son nom, sans ligne dans le .toc. Libellés : BINDING_HEADER_PANORAMA
-	     et BINDING_NAME_PANORAMA_TOGGLE_FILTERS, posés par NS.LabelBindings (Minimap.lua) dans la langue choisie. -->
+	     et BINDING_NAME_PANORAMA_TOGGLE_FILTERS et BINDING_NAME_PANORAMA_CAMERA_*, posés par NS.LabelBindings (Minimap.lua) dans la langue choisie.
+	     header seulement sur le premier : les suivants y sont rangés, un header répété lève LUA_WARNING. -->
 	<Binding name="PANORAMA_TOGGLE_FILTERS" header="PANORAMA">
 		SlashCmdList.PANORAMA("filters")
+	</Binding>
+	<Binding name="PANORAMA_CAMERA_LEFT">
+		Panorama_Camera("left")
+	</Binding>
+	<Binding name="PANORAMA_CAMERA_RIGHT">
+		Panorama_Camera("right")
+	</Binding>
+	<Binding name="PANORAMA_CAMERA_UP">
+		Panorama_Camera("up")
+	</Binding>
+	<Binding name="PANORAMA_CAMERA_DOWN">
+		Panorama_Camera("down")
+	</Binding>
+	<Binding name="PANORAMA_CAMERA_ZOOMIN">
+		Panorama_Camera("zoomIn")
+	</Binding>
+	<Binding name="PANORAMA_CAMERA_ZOOMOUT">
+		Panorama_Camera("zoomOut")
+	</Binding>
+	<Binding name="PANORAMA_CAMERA_ORBIT">
+		Panorama_Camera("orbit")
+	</Binding>
+	<Binding name="PANORAMA_CAMERA_STOP">
+		Panorama_Camera("stop")
+	</Binding>
+	<Binding name="PANORAMA_CAMERA_HIDEPLAYER">
+		Panorama_Camera("hidePlayer")
+	</Binding>
+	<Binding name="PANORAMA_CAMERA_WINDOW">
+		Panorama_Camera("window")
 	</Binding>
 </Bindings>

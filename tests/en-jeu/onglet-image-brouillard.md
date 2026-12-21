@@ -1,5 +1,8 @@
 # Test en jeu : refonte de l'onglet Image, onglet Caméra, brouillard
 
+> **Historique.** Plan joué avant la réorganisation des sections et le retrait du brouillard de test :
+> l'ordre des sections, les noms et la partie 7 décrits ici ne correspondent plus à l'addon.
+
 Client WoW Forever 1.60.x, en français, Panorama de la copie de travail (après la 1.11.0).
 Issue de départ : le brouillard ne se coupe pas, son curseur clignote puis revient, et le HDR ne tient pas
 après un redémarrage.

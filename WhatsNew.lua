@@ -5,38 +5,15 @@
 local _, NS = ...
 local L = NS.L
 
-local NEWS_VERSION = "1.11.0"
--- Réglages experts ajoutés depuis la version précédente : listés par leur libellé s'ils existent
--- sur ce client (deux sont cachés quand le matériel ne les gère pas).
-local NEW_SETTINGS = { "graphicsComputeEffects", "graphicsLightMode", "graphicsSpellDensity", "particleDensity",
-                       "shadowMode", "shadowNumCascades", "componentTexLoadLimit", "componentTexCacheSize",
-                       "componentCompress", "bodyQuota", "M2UseThreads" }
+local NEWS_VERSION = "1.12.0"
 
 local function Blocks()
-    local blocks = {
+    return {
         { "h1", L.NEWS_TITLE:format(NEWS_VERSION) },
-        { "h2", L.AMBIANCE_GROUP_REST }, { "p", L.NEWS_INN_CITY },
-        { "h2", L.NEWS_SUBZONES }, { "p", L.AMBIANCE_SUBZONE_TIP },
-        { "h2", L.tintDawn .. " · " .. L.tintGolden }, { "p", L.tintDawn_tip }, { "p", L.tintGolden_tip },
-        { "h2", L.tintDrift }, { "p", L.tintDrift_tip },
-        { "h2", L.zoneBars }, { "p", L.zoneBars_tip }, { "p", L.NEWS_BARS_SLIDE },
-        { "h2", L.NEWS_EXPERTS },
+        { "h2", L.NEWS_CAMERA }, { "p", L.NEWS_CAMERA_TEXT }, { "p", L.CAMERA_ORBIT_TIP }, { "p", L.CAMERA_HIDEPLAYER_TIP },
+        { "h2", L.CAMERA_WINDOW }, { "p", L.CAMERA_WINDOW_TIP }, { "p", L.NEWS_CAMERA_WINDOW_TEXT },
+        { "h2", L.NEWS_ORDER }, { "p", L.NEWS_ORDER_TEXT },
     }
-    local wanted = {}
-    for _, cvar in ipairs(NEW_SETTINGS) do wanted[cvar] = true end
-    for _, setting in ipairs(NS.settings) do
-        if setting.cvar and wanted[setting.cvar] and NS.Exists(setting) then
-            blocks[#blocks + 1] = { "li", setting.label or L[setting.cvar], "•" }
-        end
-    end
-    local rest = {
-        { "h2", L.NEWS_FPS_COST }, { "p", L.NEWS_FPS_COST_TEXT },
-        { "h2", L.OPT_FPS_COUNTER }, { "p", L.OPT_FPS_COUNTER_TIP },
-        { "h2", L.FIRST_LAUNCH_TITLE }, { "p", L.FIRST_LAUNCH_OPEN_TIP },
-        { "h2", L.NEWS_GAMEPAD }, { "p", L.NEWS_GAMEPAD_TEXT },
-    }
-    for _, block in ipairs(rest) do blocks[#blocks + 1] = block end
-    return blocks
 end
 
 -- Appelée à PLAYER_LOGIN. `firstRun` : aucun réglage enregistré, rien de nouveau pour ce joueur.

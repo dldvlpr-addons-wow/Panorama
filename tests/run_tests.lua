@@ -137,7 +137,7 @@ end
 sources:close()
 -- Titre de section traduit au chargement (setting.title), clé dans setting.titleKey : comparer la clé.
 local optionsCode = assert(io.open("Options.lua", "rb")):read("*a")
-assert(not optionsCode:find('setting%.title == "SECTION_') and optionsCode:find('setting.titleKey == "SECTION_DAYNIGHT"', 1, true),
+assert(not optionsCode:find('setting%.title == "SECTION_') and optionsCode:find('setting.titleKey == "SECTION_LOOK_FILTER"', 1, true),
     "Options : sections de règle créées sur la clé du titre")
 for _, list in ipairs({ ns.settings, ns.filterSettings, ns.customFilterSettings }) do
     for _, setting in ipairs(list) do
@@ -464,7 +464,7 @@ local nsCustom = Load({ values = {}, filters = { tint = 7, customFilter = 6 },
                         customFilters = { { tintRed = 40, grain = "x", contrast = 99, name = "Désert" },
                                           "x", { name = "a|cffff0000b" }, { name = "  " }, nil, {} } })
 local customFilters = PanoramaDB.customFilters
-assert(#customFilters == 4 and customFilters[6] == nil and nsCustom.filterSettings[12].max == 4
+assert(#customFilters == 4 and customFilters[6] == nil and nsCustom.filterSettings[2].max == 4
     and customFilters[1].tintRed == 40 and customFilters[1].grain == 0
     and customFilters[1].contrast == 0 and customFilters[2].tintBlue == 100 and customFilters[4].tintStrength == 50,
     "filtres du joueur chargés")
@@ -472,7 +472,7 @@ assert(PanoramaDB.filters.tint == 0 and PanoramaDB.filters.customFilter == 0
     and PanoramaDB.ambiance.contexts.temperate.customFilter == 0, "teinte 7 et filtre 6 inconnus remplacés")
 assert(customFilters[3].name == nil and customFilters[4].name == nil and nsCustom.CustomFilterName(1) == "Désert"
     and nsCustom.CustomFilterName(3) == "Filtre 3" and nsCustom.CustomFilterName(6) == nil
-    and nsCustom.filterSettings[12].names[1] == "Désert" and nsCustom.filterSettings[12].names[0] == "Réglages ci-dessous",
+    and nsCustom.filterSettings[2].names[1] == "Désert" and nsCustom.filterSettings[2].names[0] == "Réglages ci-dessous",
     "noms des filtres du joueur")
 -- Bandes noires à 10 % d'un écran de 1000 de haut : 100 chacune.
 local ns3 = Load({ values = {}, filters = { letterbox = 10, vignette = 50 } })
@@ -499,7 +499,7 @@ ns3.ApplyFilters()
 assert(frame.shown and bands[1].shown and bands[1].color[2] == 0.82, "teinte sépia")
 -- Aucun filtre enregistré : un filtre ; deux ajoutés, aux valeurs par défaut.
 assert(#PanoramaDB.customFilters == 1 and ns3.AddCustomFilter() == 2 and ns3.AddCustomFilter() == 3
-    and PanoramaDB.customFilters[3].tintStrength == 50 and ns3.filterSettings[12].max == 3, "filtres ajoutés")
+    and PanoramaDB.customFilters[3].tintStrength == 50 and ns3.filterSettings[2].max == 3, "filtres ajoutés")
 -- Filtre du joueur choisi : sa couleur, sa vignette et son grain remplacent ceux de l'onglet Filtres.
 local custom = PanoramaDB.customFilters[2]
 custom.tintRed, custom.tintGreen, custom.tintStrength, custom.vignette = 50, 25, 100, 40
@@ -517,7 +517,7 @@ PanoramaDB.ambiance.zones[1] = { customFilter = 3 }
 ns3.DeleteCustomFilter(2)
 assert(#PanoramaDB.customFilters == 2 and PanoramaDB.filters.customFilter == 2
     and PanoramaDB.ambiance.contexts.desert.customFilter == 0 and PanoramaDB.ambiance.zones[1].customFilter == 2
-    and ns3.filterSettings[12].max == 2 and ns3.CustomFilterName(2) == "Filtre 3", "filtre supprimé, choix suivis")
+    and ns3.filterSettings[2].max == 2 and ns3.CustomFilterName(2) == "Filtre 3", "filtre supprimé, choix suivis")
 ns3.DeleteCustomFilter(1)
 ns3.DeleteCustomFilter(1)
 assert(#PanoramaDB.customFilters == 1 and PanoramaDB.filters.customFilter == 1, "un filtre reste toujours")
@@ -1069,7 +1069,7 @@ local tint
 for _, setting in ipairs(de.filterSettings) do if setting.key == "tint" then tint = setting end end
 assert(de.presets[3].label == de.locales.deDE.PRESET_HIGH and de.L.OPT_UNDO == de.locales.deDE.OPT_UNDO and de.L.PREFIX == de.locales.enUS.PREFIX
     and de.settings[1].title == de.locales.deDE.SECTION_VIEW and de.settings[2].menu == de.locales.deDE.MENU_VIEW_DISTANCE
-    and de.filterSettings[11].title == de.L.SECTION_LOOK_FILTER and tint.names[1] == de.locales.deDE.TINT_SEPIA
+    and de.filterSettings[1].title == de.L.SECTION_LOOK_FILTER and tint.names[1] == de.locales.deDE.TINT_SEPIA
     and tint.label == de.locales.deDE.tint, "langue choisie appliquée")
 local lowLatency
 for _, setting in ipairs(de.settings) do if setting.cvar == "LowLatencyMode" then lowLatency = setting end end
@@ -1728,17 +1728,16 @@ local nsNews = { L = setmetatable({ NEWS_TITLE = "%s" }, { __index = function(_,
 assert(loadfile("WhatsNew.lua"))("Panorama", nsNews)
 nsNews.db = {}
 nsNews.ShowNewsOnce(true)
-assert(opened == 0 and nsNews.db.newsSeen == "1.11.0", "premier lancement : rien montré, nouveautés vues")
+assert(opened == 0 and nsNews.db.newsSeen == "1.12.0", "premier lancement : rien montré, nouveautés vues")
 nsNews.db = {}
 nsNews.ShowNewsOnce(false)
 nsNews.ShowNewsOnce(false)
 assert(opened == 1 and window.height == 150, "mise à jour : montrée une fois, à la taille du texte")
-local listed = {}
+local hasWindow = false
 for _, block in ipairs(window.blocks) do
-    if block[1] == "li" then listed[#listed + 1] = block[2] end
+    if block[2] == "CAMERA_WINDOW" then hasWindow = true end
 end
-assert(#listed == 2 and listed[1] == "Personnages détaillés" and listed[2] == "M2UseThreads",
-    "nouveaux réglages experts listés : libellé, sinon clé ; réglage absent du client omis")
+assert(hasWindow, "nouveautés 1.12.0 : fenêtre caméra annoncée")
 for _, block in ipairs(window.blocks) do
     assert(type(block[2]) == "string" and block[2] ~= "", "bloc de nouveautés sans texte")
 end
@@ -2074,5 +2073,118 @@ for index = #timers, 1, -1 do timers[index] = nil end
 mapID = 1426
 handler(frame, "ZONE_CHANGED_NEW_AREA")
 assert(#timers == 1 and timers[1].delay == 1.5 + 4, "premier changement de zone après la connexion : bandes")
+
+-- Caméra (Camera.lua) : sens par axe, orbite, vitesse changée en mouvement, arrêt en combat,
+-- personnage remontré à la déconnexion et après une session coupée.
+do
+    local calls, consoles, cameraHandler = {}, {}, nil
+    for _, name in ipairs({ "Left", "Right", "Up", "Down", "In", "Out" }) do
+        _G["MoveView" .. name .. "Start"] = function(speed) calls[#calls + 1] = name .. "Start " .. speed end
+        _G["MoveView" .. name .. "Stop"] = function() calls[#calls + 1] = name .. "Stop" end
+    end
+    ConsoleExec = function(command) consoles[#consoles + 1] = command end
+    local savedCreateFrame = CreateFrame
+    CreateFrame = function()
+        return { RegisterEvent = function() end, SetScript = function(_, _, fn) cameraHandler = fn end }
+    end
+    local cam = {}
+    assert(loadfile("Camera.lua"))("Panorama", cam)
+    CreateFrame = savedCreateFrame
+    cam.db = {}
+    cam.LoadCamera(cam.db)
+    assert(cam.db.camera.rotateSpeed == 3 and cam.db.camera.orbitDirection == "left", "défauts de la caméra")
+    cam.CameraMove("left")
+    assert(calls[#calls] == "LeftStart 0.03" and cam.CameraMoving("left"), "rotation à gauche lancée")
+    cam.CameraMove("right")
+    assert(calls[#calls] == "RightStart 0.03" and not cam.CameraMoving("left"), "autre sens : l'axe repart")
+    cam.CameraMove("right")
+    assert(not cam.CameraMoving("right"), "même sens rappelé : arrêt")
+    cam.CameraToggleOrbit()
+    assert(cam.CameraOrbiting() and cam.CameraMoving("left") and cam.CameraMoving("up")
+        and cam.CameraMoving("zoomOut"), "orbite : trois axes")
+    cam.SetCameraSpeed("rotateSpeed", 50)
+    assert(calls[#calls] == "LeftStart 0.5", "vitesse changée en mouvement : appliquée")
+    cam.db.camera.orbitZoom = false
+    cam.RestartOrbit()
+    assert(cam.CameraOrbiting() and not cam.CameraMoving("zoomOut"), "réglage d'orbite appliqué en cours")
+    local before = #calls
+    cameraHandler(nil, "PLAYER_REGEN_DISABLED")
+    assert(not cam.CameraOrbiting() and not cam.CameraMoving("left") and not cam.CameraMoving("up"), "combat : tout s'arrête")
+    assert(#calls - before == 6, "combat : les six sens coupés")
+    cam.TogglePlayerHidden()
+    assert(consoles[#consoles] == "showPlayer 0" and cam.PlayerHidden(), "personnage masqué")
+    cameraHandler(nil, "PLAYER_LOGOUT")
+    assert(consoles[#consoles] == "showPlayer 1" and not cam.PlayerHidden(), "déconnexion : personnage remontré")
+    cam.db.camera.playerHidden = true
+    cameraHandler(nil, "PLAYER_LOGIN")
+    assert(consoles[#consoles] == "showPlayer 1" and not cam.PlayerHidden(), "session coupée : personnage remontré")
+    cam.db.camera.rotateSpeed = 500
+    cam.LoadCamera(cam.db)
+    assert(cam.db.camera.rotateSpeed == 3, "vitesse hors bornes : défaut")
+end
+
+-- Preset du joueur nommé comme une commande caméra : renommé au chargement, sans écraser un autre.
+do
+    local nsWords = Load({ values = {}, userPresets = { { name = "Stop", values = {} },
+        { name = "stop 2", values = {} }, { name = "orbit", values = {} } } })
+    local names = {}
+    for _, user in ipairs(nsWords.db.userPresets) do names[#names + 1] = user.name end
+    assert(table.concat(names, ",") == "Stop 3,stop 2,orbit 2", "presets renommés : " .. table.concat(names, ","))
+end
+
+-- Réinitialiser : vitesses et orbite de la caméra aux défauts, personnage masqué conservé.
+do
+    local nsCamReset = Load(nil)
+    local savedCreateFrame = CreateFrame
+    CreateFrame = function() return { RegisterEvent = function() end, SetScript = function() end } end
+    assert(loadfile("Camera.lua"))("Panorama", nsCamReset)
+    CreateFrame = savedCreateFrame
+    nsCamReset.LoadCamera(nsCamReset.db)
+    nsCamReset.db.camera.rotateSpeed, nsCamReset.db.camera.orbitZoom = 50, false
+    nsCamReset.db.camera.playerHidden = true
+    nsCamReset.CameraMove("left")
+    nsCamReset.ResetAll()
+    local camera = nsCamReset.db.camera
+    assert(camera.rotateSpeed == 3 and camera.orbitZoom == true and camera.playerHidden == true
+        and not nsCamReset.CameraMoving("left"), "réinitialisation de la caméra")
+end
+
+-- Fenêtre caméra : construite sur des cadres factices, ouverte et fermée, Lent/Moyen/Rapide.
+do
+    local NUMBERS = { GetWidth = 100, GetTextWidth = 60, GetStringWidth = 60, GetValue = 1 }
+    local function Widget()
+        local widget = { shown = false, scripts = {} }
+        return setmetatable(widget, { __index = function(_, method)
+            if method == "IsShown" then return function(self) return self.shown end end
+            if method == "SetShown" then return function(self, shown) self.shown = shown end end
+            if method == "HasFocus" then return function() return false end end
+            if method == "SetScript" or method == "HookScript" then
+                return function(self, name, fn) self.scripts[name] = fn end
+            end
+            if method == "GetText" then return function() return "" end end
+            if NUMBERS[method] then return function() return NUMBERS[method] end end
+            return function() return Widget() end
+        end })
+    end
+    local savedCreateFrame, savedSpecial = CreateFrame, UISpecialFrames
+    CreateFrame = function() return Widget() end
+    UISpecialFrames = {}
+    tinsert = tinsert or table.insert
+    GameFontHighlight = GameFontHighlight or {}
+    GetBindingKey = function(action) return action == "PANORAMA_CAMERA_WINDOW" and "SHIFT-C" or nil end
+    GetBindingText = function(key) return key end
+    local nsWindow = Load(nil)
+    assert(loadfile("Options.lua"))("Panorama", nsWindow)
+    assert(loadfile("Camera.lua"))("Panorama", nsWindow)
+    nsWindow.db = PanoramaDB
+    nsWindow.LoadCamera(nsWindow.db)
+    nsWindow.ToggleCameraWindow()
+    nsWindow.UpdateCameraBlock()
+    assert(UISpecialFrames[1] == "PanoramaCameraFrame", "fenêtre caméra fermée par Échap")
+    nsWindow.SetCameraSpeed("zoomSpeed", 100)
+    assert(nsWindow.db.camera.zoomSpeed == 100, "Rapide : 100 %")
+    nsWindow.ToggleCameraWindow()
+    CreateFrame, UISpecialFrames = savedCreateFrame, savedSpecial
+end
 
 io.write("ok\n")

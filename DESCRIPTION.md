@@ -1,6 +1,6 @@
 ![Panorama — Graphics settings beyond Blizzard’s menu • Color tints and filters](https://raw.githubusercontent.com/dldvlpr-addons-wow/Panorama/main/images/banner.png)
 
-**61 graphics settings · 21 screen filters · 4 built-in presets · 10 languages**
+**58 graphics settings · 21 screen filters · 4 built-in presets · 10 languages**
 
 ### Ever stopped mid-quest to watch the sun set over Mulgore?
 
@@ -50,6 +50,7 @@ Choose **Low**, **Medium**, **High** or **Extra**, or save your own preset.
 - **Scenery** — Adjust how far away terrain and buildings appear.
 - **Water** — Keep reflections while turning down ripples.
 - **Combat** — Reduce spell effects and check the FPS counter during a busy fight.
+- **Camera** — Turn, tilt and zoom on their own, or orbit slowly around your character for a screenshot. You can hide your character too, and drive it all from a small movable window with exact speeds. Each move has a key binding, and every move stops when combat starts.
 
 Tooltips estimate the performance cost of demanding settings. You can undo and redo up to **20 changes** while you experiment.
 

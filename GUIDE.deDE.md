@@ -24,7 +24,7 @@ Der Minimap-Button:
 | Anleitung (oben rechts) | Öffnet diese Anleitung im Spiel. |
 | Menü **Optionen** (oben rechts) | **Sprache** (Spielsprache oder eine von zehn Sprachen; eine Änderung lädt die Oberfläche neu), **Bei jedem Einloggen anwenden**, **Minimap-Button**, **FPS-Anzeige auf dem Bildschirm** (Bilder pro Sekunde außerhalb des Fensters; zum Verschieben ziehen), **Erste Schritte…** (das Willkommensfenster), **Alles zurücksetzen…**. |
 | **Aktuelles Aussehen:** (Leiste unter dem Titel) | Das Aussehen, das gerade auf der Welt liegt, und wer es vorgibt: du, Tag und Nacht oder der Ort. Ihr Button (**Bearbeiten**, **Regel bearbeiten**) öffnet die Stelle, an der du es änderst. Fahre mit der Maus über die Leiste, um zu sehen, was Vorrang hat. |
-| Reiter | **Bild** (Grafikqualität), **Kamera** (Kamera, Maus und Oberfläche), **HDR**, **Stimmung** (Aussehen der Welt), **Meine Filter**. Der geöffnete Reiter wird gespeichert. Im erweiterten Modus öffnet der Reiter Bild jeweils einen Abschnitt: Klicke auf den Titel eines Abschnitts, um ihn zu öffnen. |
+| Reiter | **Bild** (Grafikqualität), **Kamera** (Kamera und Steuerung), **HDR**, **Stimmung** (Aussehen der Welt), **Meine Filter**. Der geöffnete Reiter wird gespeichert. Im erweiterten Modus öffnet der Reiter Bild jeweils einen Abschnitt: Klicke auf den Titel eines Abschnitts, um ihn zu öffnen. |
 | Suchfeld (rechts neben den Reitern) | Gib ein Wort ein, um die passenden Einstellungen aller Reiter aufzulisten. Leere es, um zurückzukehren. |
 | Voreinstellungen (Reiter Bild) | Niedrig, Mittel, Hoch, Extra. Die Voreinstellung, die zu deinen Einstellungen passt, ist hervorgehoben. **Aktuell:** daneben nennt deine Voreinstellung oder die nächstliegende mit dem Zusatz „geändert“ oder „benutzerdefiniert“. Solange ein Ort eigene Grafik vorgibt, steht dort **Deins:**. |
 | Fußzeile | **Rückgängig** macht deine letzte Änderung rückgängig: Regler, Feld, Voreinstellung, Filter, Stimmung oder Alles zurücksetzen. **Wiederholen** stellt sie wieder her. Die letzten 20 Änderungen bleiben bis `/reload` erhalten. **Neu starten** startet die Grafik-Engine neu. In der Mitte steht die Bildrate (FPS). |
@@ -248,6 +248,10 @@ Jede HDR-Zeile hat einen Standard-Button, der den Wert des Spiels wiederherstell
 | `/pano apply` | In Panorama geänderte Einstellungen erneut schreiben |
 | `/pano restart` | Die Grafik-Engine neu starten |
 | `/pano minimap` | Den Minimap-Button zeigen oder verstecken |
+| `/pano orbit` | Kamerakreisfahrt um den Charakter starten oder stoppen (Reiter Kamera) |
+| `/pano stop` | Jede Kamerabewegung stoppen |
+| `/pano hideplayer` | Charakter für Screenshots aus- oder einblenden. Er erscheint beim Ausloggen wieder |
+| `/pano camera` | Kamerafenster öffnen oder schließen: dieselbe Kamerasteuerung in einem kleinen, verschiebbaren Fenster, mit einem Feld für jedes Tempo und den Knöpfen Langsam, Mittel, Schnell |
 | `/pano blackbars 10` | Schwarze Balken mit 10 % der Bildschirmhöhe (0 bis 20). `off` entfernt sie |
 | `/pano grain 10` | Filmkorn auf 10 (0 bis 100). `off` entfernt es |
 | `/pano vignette 10` | Vignette auf 10 (0 bis 100). `off` entfernt sie |

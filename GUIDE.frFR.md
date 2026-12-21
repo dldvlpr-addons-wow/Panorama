@@ -24,7 +24,7 @@ Le bouton de la minimap :
 | Guide (en haut à droite) | Ouvre ce guide dans le jeu. |
 | Menu **Options** (en haut à droite) | **Langue** (langue du jeu ou l'une des dix langues ; changer de langue recharge l'interface), **Appliquer à chaque connexion**, **Bouton de la minimap**, **Compteur d'IPS à l'écran** (images par seconde hors de la fenêtre ; glissez-le pour le déplacer), **Premiers pas…** (la fenêtre de bienvenue), **Tout réinitialiser…**. |
 | **Look actuel :** (bandeau sous le titre) | Le look posé sur le monde, et qui l'impose : vous, Jour et nuit, ou le lieu. Son bouton (**Modifier**, **Modifier la règle**) ouvre l'endroit où le changer. Survolez le bandeau pour voir lequel passe en premier. |
-| Onglets | **Image** (qualité graphique), **Caméra** (caméra, souris et interface), **HDR**, **Ambiance** (look du monde), **Mes filtres**. L'onglet ouvert est mémorisé. En mode Avancé, l'onglet Image ouvre une section à la fois : cliquez sur le titre d'une section pour l'ouvrir. |
+| Onglets | **Image** (qualité graphique), **Caméra** (caméra et contrôles), **HDR**, **Ambiance** (look du monde), **Mes filtres**. L'onglet ouvert est mémorisé. En mode Avancé, l'onglet Image ouvre une section à la fois : cliquez sur le titre d'une section pour l'ouvrir. |
 | Champ de recherche (à droite des onglets) | Tapez un mot pour lister les réglages correspondants de tous les onglets. Videz-le pour revenir. |
 | Préréglages (onglet Image) | Bas, Moyen, Élevé, Extra. Le préréglage qui correspond à vos réglages est mis en évidence. **Actuel :** à côté nomme votre préréglage, ou le plus proche suivi de « modifié », ou « personnalisé ». Tant qu'un lieu applique ses propres graphismes, il affiche **Les vôtres :**. |
 | Pied de fenêtre | **Annuler** défait votre dernière modification : curseur, champ, préréglage, filtre, ambiance ou Tout réinitialiser. **Rétablir** la remet. Les 20 dernières modifications sont conservées jusqu'à `/reload`. **Redémarrer** redémarre le moteur graphique. Au centre, les images par seconde (IPS). |
@@ -242,6 +242,10 @@ Chaque ligne HDR a un bouton Défaut qui remet la valeur du jeu.
 | `/pano apply` | Réécrit les réglages modifiés dans Panorama |
 | `/pano restart` | Redémarre le moteur graphique |
 | `/pano minimap` | Affiche ou masque le bouton de la minimap |
+| `/pano orbit` | Lance ou arrête l'orbite de la caméra autour du personnage (onglet Caméra) |
+| `/pano stop` | Arrête tout mouvement de caméra |
+| `/pano hideplayer` | Masque ou montre le personnage, pour les captures. Il réapparaît à la déconnexion |
+| `/pano camera` | Ouvre ou ferme la fenêtre caméra : les mêmes commandes dans une petite fenêtre déplaçable, avec une case pour taper chaque vitesse et les boutons Lent, Moyen, Rapide |
 | `/pano blackbars 10` | Bandes noires à 10 % de la hauteur de l'écran (0 à 20). `off` les retire |
 | `/pano grain 10` | Grain à 10 (0 à 100). `off` le retire |
 | `/pano vignette 10` | Vignette à 10 (0 à 100). `off` la retire |

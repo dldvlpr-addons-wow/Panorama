@@ -352,6 +352,7 @@ local function Layout()
     panel.imageBlock:SetShown(tab == "image")
     panel.myFiltersBlock:SetShown(tab == "myfilters")
     panel.ambianceBlock:SetShown(tab == "ambiance")
+    panel.cameraBlock:SetShown(tab == "camera")
     -- Bloc Ambiance : Mode, Ici, puis Filtre (modes Fixe et Jour et nuit) et Règle (mode avancé), 28 par ligne.
     local filterRow = not NS.db.ambiance.enabled
     panel.filterRow:SetShown(filterRow)
@@ -369,6 +370,8 @@ local function Layout()
         top = 192
     elseif tab == "myfilters" then
         top = 196
+    elseif tab == "camera" then
+        top = 252
     elseif tab == "ambiance" then
         top = 196 + (filterRow and 28 or 0) + (advanced and 28 or 0)
     end
@@ -1534,6 +1537,222 @@ local function CreateMyFiltersBlock()
     panel.customFilterDelete = delete
 end
 
+-- Commandes de caméra, dans l'onglet Caméra et dans la fenêtre caméra (/pano camera). Chaque bouton
+-- porte son action (Camera.lua) : bouton du mouvement en cours allumé, raccourci entre parenthèses.
+local cameraButtons = {}   -- { action, label, minWidth, maxWidth }
+local cameraSpeedViews = {}  -- { key, slider, text (onglet), box (fenêtre) }
+local CAMERA_ROWS = {
+    { label = "CAMERA_AXIS_ROTATE", speed = 1, directions = { "left", "right" } },
+    { label = "CAMERA_AXIS_PITCH", speed = 2, directions = { "up", "down" } },
+    { label = "CAMERA_AXIS_ZOOM", speed = 3, directions = { "zoomIn", "zoomOut" } },
+}
+-- Lent, Moyen, Rapide : vitesse en pourcentage, appliquée tout de suite à l'axe en mouvement.
+local CAMERA_SPEED_PRESETS = { { "CAMERA_SLOW", 1 }, { "CAMERA_MEDIUM", 50 }, { "CAMERA_FAST", 100 } }
+
+local function CameraButton(parent, action, text, minWidth, maxWidth, onClick)
+    local button = CreateButton(parent, text, minWidth, onClick)
+    button.action, button.label, button.minWidth, button.maxWidth = action, text, minWidth, maxWidth
+    cameraButtons[#cameraButtons + 1] = button
+    return button
+end
+
+-- Orbite : clic gauche lance ou arrête, clic droit règle le sens, l'inclinaison et le zoom arrière.
+local function CameraOrbitButton(parent, minWidth, maxWidth)
+    local orbit = CameraButton(parent, "orbit", L.CAMERA_ORBIT, minWidth, maxWidth, NS.CameraToggleOrbit)
+    orbit:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    orbit:SetScript("OnClick", function(self, mouseButton)
+        if mouseButton ~= "RightButton" then return NS.CameraToggleOrbit() end
+        local camera = NS.db.camera
+        NS.OpenContextMenu(self, function(_, root)
+            root:CreateTitle(L.CAMERA_ORBIT)
+            for _, side in ipairs({ "left", "right" }) do
+                root:CreateRadio(L["CAMERA_ORBIT_" .. side:upper()], function() return camera.orbitDirection == side end,
+                    function() camera.orbitDirection = side; NS.RestartOrbit() end)
+            end
+            root:CreateCheckbox(L.CAMERA_UP, function() return camera.orbitPitch end,
+                function() camera.orbitPitch = not camera.orbitPitch; NS.RestartOrbit() end)
+            root:CreateCheckbox(L.CAMERA_ZOOMOUT, function() return camera.orbitZoom end,
+                function() camera.orbitZoom = not camera.orbitZoom; NS.RestartOrbit() end)
+        end)
+    end)
+    Tooltip(orbit, L.CAMERA_ORBIT_TIP)
+    return orbit
+end
+
+local function CameraHideButton(parent, minWidth, maxWidth)
+    local hide = CameraButton(parent, "hidePlayer", L.CAMERA_HIDEPLAYER, minWidth, maxWidth, NS.TogglePlayerHidden)
+    Tooltip(hide, L.CAMERA_HIDEPLAYER_TIP)
+    return hide
+end
+
+function NS.UpdateCameraBlock()
+    for _, button in ipairs(cameraButtons) do
+        local text = button.label
+        if button.action == "hidePlayer" and NS.PlayerHidden() then text = L.CAMERA_SHOWPLAYER end
+        local key = GetBindingKey("PANORAMA_CAMERA_" .. button.action:upper())
+        if key then text = ("%s (%s)"):format(text, GetBindingText(key)) end
+        button:SetText(text)
+        FitButton(button, button.minWidth)
+        -- Texte trop long (raccourci à modificateur) : bouton plafonné, texte tronqué.
+        if button.maxWidth and button:GetWidth() > button.maxWidth then
+            button:SetWidth(button.maxWidth)
+            button:GetFontString():SetWidth(button.maxWidth - 16)
+            button:GetFontString():SetWordWrap(false)
+        else
+            button:GetFontString():SetWidth(0)
+        end
+        local lit = NS.cameraDirections[button.action] and NS.CameraMoving(button.action)
+            or button.action == "orbit" and NS.CameraOrbiting()
+        if lit then button:LockHighlight() else button:UnlockHighlight() end
+    end
+    local wasRefreshing = refreshing
+    refreshing = true
+    for _, view in ipairs(cameraSpeedViews) do
+        local v = NS.db.camera[view.key]
+        if not view.slider.IsHeld() then view.slider:SetValue(v) end
+        if view.text then view.text:SetText(L.CAMERA_SPEED:format(v)) end
+        if view.box and not view.box:HasFocus() then view.box.Reset() end
+    end
+    refreshing = wasRefreshing
+end
+
+local function WatchCameraBindings(frame)
+    frame:RegisterEvent("UPDATE_BINDINGS")
+    frame:SetScript("OnEvent", NS.UpdateCameraBlock)
+    frame:SetScript("OnShow", NS.UpdateCameraBlock)
+end
+
+-- Onglet Caméra : une ligne par axe (deux sens, vitesse), puis Orbite, Tout arrêter, Masquer le
+-- personnage, Fenêtre caméra. Largeurs plafonnées : 14 + 120 + 8 + 120 + 8 + 170 + 8 + 150 = 598 < 610.
+local function CreateCameraBlock()
+    local block = CreateFrame("Frame", nil, panel)
+    block:SetAllPoints()
+    panel.cameraBlock = block
+    local labels = {}
+    for index, row in ipairs(CAMERA_ROWS) do labels[index] = { text = L[row.label], y = -122 - index * 28 } end
+    local x = CreateBlockLabels(block, labels)
+    for index, row in ipairs(CAMERA_ROWS) do
+        local y = -122 - index * 28
+        local previous
+        for _, direction in ipairs(row.directions) do
+            -- Deux boutons tiennent avant le curseur (610 - 96 - 150 = 364) : texte tronqué au-delà.
+            local button = CameraButton(block, direction, L["CAMERA_BTN_" .. direction:upper()], 70,
+                math.floor((364 - 8 - x - 6) / 2), function() NS.CameraMove(direction) end)
+            if previous then button:SetPoint("LEFT", previous, "RIGHT", 6, 0) else button:SetPoint("LEFT", panel, "TOPLEFT", x, y) end
+            Tooltip(button, L.CAMERA_MOVE_TIP)
+            previous = button
+        end
+        local speed = NS.cameraSpeeds[row.speed]
+        local value = block:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+        local slider = CreateSlider(block, speed, 150, function(v) NS.SetCameraSpeed(speed.key, v) end,
+            function(v) value:SetText(L.CAMERA_SPEED:format(v)) end)
+        -- Vitesse calée à droite : les boutons s'élargissent avec le raccourci affiché.
+        slider:SetPoint("RIGHT", panel, "TOPRIGHT", -96, y)
+        slider.PlaceMark()
+        value:SetPoint("LEFT", slider, "RIGHT", 8, 0)
+        local hover = CreateFrame("Frame", nil, block)
+        hover:SetAllPoints(value)
+        hover:EnableMouse(true)
+        Tooltip(hover, L.CAMERA_SPEED_TIP)
+        cameraSpeedViews[#cameraSpeedViews + 1] = { key = speed.key, slider = slider, text = value }
+    end
+    local orbit = CameraOrbitButton(block, 90, 120)
+    orbit:SetPoint("LEFT", panel, "TOPLEFT", 14, -234)
+    local stop = CameraButton(block, "stop", L.CAMERA_STOP, 90, 120, NS.CameraStopAll)
+    stop:SetPoint("LEFT", orbit, "RIGHT", 8, 0)
+    local hide = CameraHideButton(block, 90, 170)
+    hide:SetPoint("LEFT", stop, "RIGHT", 8, 0)
+    local window = CameraButton(block, "window", L.CAMERA_WINDOW, 90, 150, function() NS.ToggleCameraWindow() end)
+    window:SetPoint("LEFT", hide, "RIGHT", 8, 0)
+    Tooltip(window, L.CAMERA_WINDOW_TIP)
+    WatchCameraBindings(block)
+end
+
+-- Fenêtre caméra : les mêmes commandes, sans le panneau d'options, plus une saisie de la vitesse et
+-- Lent, Moyen, Rapide par axe. Position gardée par le jeu (cadre nommé, SetUserPlaced).
+local cameraWindow
+local CAMERA_WINDOW_WIDTH, CAMERA_AXIS_HEIGHT = 300, 104
+local function CreateCameraWindow()
+    local window = CreateFrame("Frame", "PanoramaCameraFrame", UIParent, "BasicFrameTemplate")
+    window:Hide()
+    window:SetSize(CAMERA_WINDOW_WIDTH, 32 + 3 * CAMERA_AXIS_HEIGHT + 70)
+    -- Position du joueur (layout-cache) déjà restaurée par le jeu : ne pas ajouter une ancre.
+    if not window:IsUserPlaced() then window:SetPoint("RIGHT", -60, 0) end
+    window:SetFrameStrata("DIALOG")
+    window:SetToplevel(true)
+    window:SetClampedToScreen(true)
+    window:SetMovable(true)
+    window:EnableMouse(true)
+    window:RegisterForDrag("LeftButton")
+    window:SetScript("OnDragStart", window.StartMoving)
+    window:SetScript("OnDragStop", function(self)
+        self:StopMovingOrSizing()
+        self:SetUserPlaced(true)
+    end)
+    tinsert(UISpecialFrames, "PanoramaCameraFrame")
+    local title = window:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    title:SetPoint("TOP", 0, -5)
+    title:SetText(L.CAMERA_WINDOW)
+    local inner = CAMERA_WINDOW_WIDTH - 28
+    local half = math.floor((inner - 6) / 2)
+    local third = math.floor((inner - 12) / 3)
+    local boxes = {}
+    for index, row in ipairs(CAMERA_ROWS) do
+        local top = -32 - (index - 1) * CAMERA_AXIS_HEIGHT
+        local label = window:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+        label:SetPoint("TOPLEFT", 14, top)
+        label:SetText(L[row.label])
+        local previous
+        for _, direction in ipairs(row.directions) do
+            local button = CameraButton(window, direction, L["CAMERA_BTN_" .. direction:upper()], half, half,
+                function() NS.CameraMove(direction) end)
+            if previous then button:SetPoint("LEFT", previous, "RIGHT", 6, 0) else button:SetPoint("TOPLEFT", 14, top - 16) end
+            Tooltip(button, L.CAMERA_MOVE_TIP)
+            previous = button
+        end
+        local speed = NS.cameraSpeeds[row.speed]
+        local box
+        local slider = CreateSlider(window, speed, inner - 60, function(v) NS.SetCameraSpeed(speed.key, v) end,
+            function(v) box:SetText(("%.1f"):format(v)) end)
+        slider:SetPoint("TOPLEFT", 14, top - 46)
+        slider.PlaceMark()
+        Tooltip(slider, L.CAMERA_SPEED_TIP)
+        box = CreateInput(window, speed, function() return NS.db.camera[speed.key] end,
+            function(v) NS.SetCameraSpeed(speed.key, v) end)
+        box:SetPoint("LEFT", slider, "RIGHT", 12, 0)
+        -- Tab : boîte suivante de la fenêtre (la liste `inputs` est celle du panneau d'options).
+        box:SetScript("OnTabPressed", function(self)
+            for position, other in ipairs(boxes) do
+                if other == self then return boxes[position % #boxes + 1]:SetFocus() end
+            end
+        end)
+        boxes[#boxes + 1] = box
+        cameraSpeedViews[#cameraSpeedViews + 1] = { key = speed.key, slider = slider, box = box }
+        previous = nil
+        for _, preset in ipairs(CAMERA_SPEED_PRESETS) do
+            local button = CreateButton(window, L[preset[1]], third, function() NS.SetCameraSpeed(speed.key, preset[2]) end)
+            button:SetWidth(third)
+            if previous then button:SetPoint("LEFT", previous, "RIGHT", 6, 0) else button:SetPoint("TOPLEFT", 14, top - 66) end
+            Tooltip(button, L.CAMERA_SPEED_PRESET_TIP:format(preset[2]))
+            previous = button
+        end
+    end
+    local bottom = -32 - 3 * CAMERA_AXIS_HEIGHT
+    local orbit = CameraOrbitButton(window, half, half)
+    orbit:SetPoint("TOPLEFT", 14, bottom)
+    local stop = CameraButton(window, "stop", L.CAMERA_STOP, half, half, NS.CameraStopAll)
+    stop:SetPoint("LEFT", orbit, "RIGHT", 6, 0)
+    local hide = CameraHideButton(window, inner, inner)
+    hide:SetPoint("TOPLEFT", 14, bottom - 28)
+    WatchCameraBindings(window)
+    return window
+end
+
+function NS.ToggleCameraWindow()
+    cameraWindow = cameraWindow or CreateCameraWindow()
+    cameraWindow:SetShown(not cameraWindow:IsShown())
+end
+
 -- Onglet Ambiance : mode (Fixe, Jour et nuit, Selon le lieu), lieu détecté ; hors Selon le lieu, filtre
 -- choisi ; en mode avancé, règle ouverte, réglée par les lignes en dessous. Zone du joueur dans le menu : la choisir
 -- lui crée un réglage propre, copié de son biome ; « Revenir au type de zone » le supprime.
@@ -1928,7 +2147,7 @@ local function CreateFooter()
     panel.readFramerateNow = function() sinceRead = FPS_INTERVAL end
 end
 
--- Lignes de la liste, dans l'ordre des onglets : Image (NS.settings), Ambiance (Jour et nuit, filtre de base,
+-- Lignes de la liste, dans l'ordre des onglets : Image (NS.settings), Ambiance (filtre de base, Jour et nuit,
 -- ciel et bandes noires) et Mes filtres (NS.filterSettings), puis règles d'ambiance.
 local function CreateList()
     -- Titre créé à la première ligne visible : pas de section vide sur un client sans ces CVars.
@@ -2000,7 +2219,7 @@ local function CreateList()
     for _, list in ipairs({ NS.settings, NS.filterSettings }) do
         for _, setting in ipairs(list) do
             if setting.title then
-                if setting.titleKey == "SECTION_DAYNIGHT" then CreateRuleSections() end
+                if setting.titleKey == "SECTION_LOOK_FILTER" then CreateRuleSections() end
                 section, title, tab, headerPending, subsection = setting.titleKey, setting.title, setting.tab, true, nil
             elseif setting.subtitle then
                 if headerPending then
@@ -2108,6 +2327,7 @@ function NS.BuildOptions()
     CreateTabs()
     CreateImageBlock()
     CreateMyFiltersBlock()
+    CreateCameraBlock()
     CreateAmbianceBlock()
     CreateFooter()
 
