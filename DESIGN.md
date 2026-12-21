@@ -20,7 +20,7 @@ Densité « outil » : une ligne de réglage = un libellé et un contrôle, sur 
 va en infobulle, jamais sous le libellé. Aucune décoration. La seule image de la fenêtre, hors logo,
 est la capture teintée des vignettes de teinte : c'est là que l'œil doit aller.
 
-Quatre questions, quatre onglets : « quelle qualité d'image ? » (Image), « quel rendu sur un écran HDR ? »
+Cinq questions, cinq onglets : « quelle qualité d'image ? » (Image), « comment je regarde le monde ? » (Caméra), « quel rendu sur un écran HDR ? »
 (HDR), « quel look sur le monde, et qu'est-ce qui change selon le lieu et l'heure ? » (Ambiance),
 « comment sont faits mes filtres ? » (Mes filtres). Ce qui n'est pas un réglage
 (langue, minimap, réinitialisation) sort des onglets, dans le menu Options.
@@ -39,7 +39,7 @@ fenêtre qui s'ouvre par-dessus le jeu.
 | Barre de titre | 0-24 | gabarit, bouton fermer ; aucun texte ajouté |
 | En-tête | 28-60 | logo, titre, sélecteur Simple / Avancé ; à droite, Guide et menu Options. Axe commun y 44 |
 | Bandeau d'état | 64-92 | « Look actuel : … » et bouton d'action, tous onglets, recherche comprise |
-| Onglets et recherche | 96-128 | 4 onglets à gauche, recherche à droite, filet à y 128 |
+| Onglets et recherche | 96-128 | 5 onglets à gauche, recherche à droite, filet à y 128 |
 | Bloc de l'onglet | 136 à 184 / 188 / 244 | préréglages (Image), filtre ouvert et nom (Mes filtres), mode, lieu, filtre et règle (Ambiance) ; caché en recherche |
 | Liste défilante | bas du bloc + 8 (136 en recherche) jusqu'à 616 | sections repliables, lignes de réglage |
 | Pied | 620-656 | filet à y 620 ; Annuler et Rétablir à gauche, Redémarrer à droite |
@@ -97,12 +97,12 @@ Exemples : « Look actuel : Brume · imposé par le lieu (Forêt d'Elwynn) » ;
 
 ### Onglets et recherche (96-128)
 
-- 4 onglets `PanelTopTabButtonTemplate` : Image (`TAB_IMAGE`), HDR (`TAB_HDR`), Ambiance (`TAB_AMBIANCE`),
-  Mes filtres (`TAB_MYFILTERS`).
-  `NS.tabs = { "image", "hdr", "ambiance", "myfilters" }`, un seul groupe (`NS.tabGroupStart` retiré).
+- 5 onglets `PanelTopTabButtonTemplate` : Image (`TAB_IMAGE`), Caméra (`TAB_CAMERA`), HDR (`TAB_HDR`),
+  Ambiance (`TAB_AMBIANCE`), Mes filtres (`TAB_MYFILTERS`).
+  `NS.tabs = { "image", "camera", "hdr", "ambiance", "myfilters" }`, un seul groupe (`NS.tabGroupStart` retiré).
   Premier `TOPLEFT` (14, -96), 2 entre onglets, `PanelTemplates_TabResize(tab, 12)`. Rangée plus large
   que 394 (610 - 28 - 180 - 8) : marge intérieure 0. Filet blanc 0.15 de x 14 à -14, y 128.
-- Les 4 onglets existent dans les deux modes. Onglet ouvert gardé dans `NS.db.tab` ; `filters` (avant
+- Les 5 onglets existent dans les deux modes. Onglet ouvert gardé dans `NS.db.tab` ; `filters` (avant
   1.9) ou `look` : `ambiance` (migration au chargement, Panorama.lua) ; autre valeur inconnue : premier onglet.
 - Recherche : `SearchBoxTemplate` 180 x 20, `TOPRIGHT` (-14, -102). Le menu de langue quitte la rangée
   (menu Options).
@@ -134,14 +134,22 @@ Sections, dans l'ordre (mode avancé) :
 | Végétation et détails (`SECTION_VEGETATION`) | detailDoodleDensity, groundEffectDensity, groundEffectDist |
 | Ombres et lumière (`SECTION_SHADOWS`) | shadowLevel, shadowSoft, shadowTextureSize, sunShafts, SSAO, SSFX, graphicsComputeEffects, graphicsLightMode |
 | Environnement (`SECTION_ENVIRONMENT`) | waterDetail, skyCloudLod, WeatherDensity, physicsLevel |
-| Image (`SECTION_IMAGE`) | gxMultisample, ResampleAlwaysSharpen, ResampleSharpness, LowLatencyMode, bloomUserMult, Contrast, Brightness, Gamma, ffxDeath, violenceLevel, ProjectedTextures, spellClutter (sans `menu` : aucun menu du jeu ne l'écrit), graphicsSpellDensity |
-| Caméra, souris et interface (`SECTION_CAMERA`) | cameraDistanceMaxZoomFactor, rawMouseEnable, screenshotQuality, cameraZoomSpeed |
-| Experts (`SECTION_EXPERT`, « Experts »), **repliée par défaut**, en dernier, par sous-titres | Eau (`SUBTITLE_WATER`) : reflectionMode, rippleDetail, DepthBasedOpacity ; Distances de détail (`SUBTITLE_DETAIL`) : terrainLodDist, wmoLodDist, entityLodDist, doodadLodScale, lodObjectCullSize, lodObjectFadeScale, horizonStart, groundEffectFade ; Particules (`SUBTITLE_PARTICLES`) : particleMTDensity, particleDensity ; Ombres (`SUBTITLE_SHADOWS`) : shadowMode, shadowNumCascades ; Personnages (`SUBTITLE_CHARACTERS`) : componentTexLoadLimit, componentTexCacheSize, componentCompress, bodyQuota, M2UseThreads |
+| Rendu (`SECTION_IMAGE`, clé gardée pour les replis enregistrés) | gxMultisample, ResampleAlwaysSharpen, ResampleSharpness, LowLatencyMode, bloomUserMult, Contrast, Brightness, Gamma |
+| Effets (`SECTION_EFFECTS`) | ffxDeath, violenceLevel, ProjectedTextures, spellClutter (sans `menu` : aucun menu du jeu ne l'écrit), graphicsSpellDensity |
+| Experts (`SECTION_EXPERT`, « Experts »), **repliée par défaut**, en dernier, par sous-titres | Eau (`SUBTITLE_WATER`) : reflectionMode, rippleDetail, DepthBasedOpacity ; Distances de détail (`SUBTITLE_DETAIL`) : terrainLodDist, wmoLodDist, entityLodDist, doodadLodScale, lodObjectCullSize, lodObjectFadeScale, horizonStart, groundEffectFade ; Particules (`SUBTITLE_PARTICLES`) : particleMTDensity, particleDensity ; Ombres (`SUBTITLE_SHADOWS`) : shadowMode, shadowNumCascades ; Personnages (`SUBTITLE_CHARACTERS`) : componentTexLoadLimit, componentTexCacheSize, componentCompress, bodyQuota, M2UseThreads ; Brouillard (test) (`SUBTITLE_FOG_TEST`) : ClientSettings_VolumeFog, volumeFogInterior, gxMTVolFog |
 
-Experts : clé `SECTION_EXPERT` absente de `NS.db.collapsed` = repliée ; ouverte par le joueur : `false`
-enregistré. Les autres sections restent ouvertes par défaut. Titre de section : compteur « n modifiés »
+Une seule section ouverte à la fois (mode avancé, hors recherche) : `NS.db.openSection` (clé de locale
+de la section ouverte ; nil : la première, Distance d'affichage ; false : aucune). Cliquer un titre fermé
+l'ouvre et ferme l'autre, défilement remis en haut ; cliquer le titre ouvert ferme tout. `NS.db.collapsed`
+ne sert plus qu'aux sections des autres onglets. Titre de section : compteur « n modifiés »
 à droite, visible replié compris, pour qu'un réglage expert changé ne passe pas inaperçu.
 `SECTION_ADVANCED` disparaît comme titre.
+
+### Onglet Caméra
+
+Sans bloc, liste à y 136. Section Caméra, souris et interface (`SECTION_CAMERA`) : cameraDistanceMaxZoomFactor,
+rawMouseEnable, screenshotQuality, cameraZoomSpeed, test_cameraOverShoulder. Repli comme les sections des
+autres onglets (`NS.db.collapsed`). Gardée par les presets du joueur (InUserPreset), pas par Bas à Extra.
 
 Onglet HDR, sans bloc (liste à y 136), une section : Sortie HDR (`SECTION_HDR`) : HDROutput,
 useHDRPeakBrightness, HDRPeakBrightness, HDRFactor, useHDRBrightness, HDRBrightness. Réglages de
@@ -246,11 +254,12 @@ bloc, avant Jour et nuit ; le tableau les garde en fin, pour mémoire :
 ### Mode simple
 
 `NS.db.advancedMode` faux (défaut d'une nouvelle installation, vrai pour qui avait déjà Panorama :
-inchangé). Les 4 onglets restent ; chaque onglet montre une liste plate, sans titres de section ni repli :
+inchangé). Les 5 onglets restent ; chaque onglet montre une liste plate, sans titres de section ni repli :
 
 | Onglet | Bloc | Lignes (`basic = true`, liste explicite) |
 |---|---|---|
-| Image | préréglages | farclip, volumeFog, shadowLevel, SSAO, waterDetail, gxMultisample, ResampleSharpness, Contrast, Brightness, cameraDistanceMaxZoomFactor |
+| Image | préréglages | farclip, shadowLevel, SSAO, waterDetail, gxMultisample, ResampleSharpness, Contrast, Brightness (volumeFog retiré : sans effet sur Forever) |
+| Caméra | aucun | cameraDistanceMaxZoomFactor |
 | HDR | aucun | HDROutput, useHDRPeakBrightness, HDRPeakBrightness |
 | Ambiance | Mode, Ici, Filtre (hors Selon le lieu) | Teinte, Intensité de Base (hors Jour et nuit) ; note `LOOK_FROM_FILTER` si un filtre du joueur est choisi ; tintDay, tintDayStrength, tintNight, tintNightStrength (mode Jour et nuit) |
 | Mes filtres | menu, Nouveau, Nom, Supprimer | Teinte, Intensité du filtre ouvert |
@@ -260,7 +269,7 @@ inchangé). Les 4 onglets restent ; chaque onglet montre une liste plate, sans t
 ### Recherche
 
 Texte non vide : aucun onglet sélectionné, bloc de l'onglet caché, liste à y 136 avec les lignes
-correspondantes des 4 onglets, sous leur titre de section, sections repliées comprises (Experts
+correspondantes des 5 onglets, sous leur titre de section, sections repliées comprises (Experts
 compris). Le bandeau reste. Aucun résultat : « Aucun réglage ne correspond » (`GameFontDisable`,
 `OPT_NO_RESULT`), `TOPLEFT` (10, -16) de la liste. Recherche vidée : retour à l'onglet d'avant,
 défilement à 0. Clic sur un onglet pendant une recherche : recherche vidée.

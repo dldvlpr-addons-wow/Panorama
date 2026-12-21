@@ -16,8 +16,9 @@ Guide button in the panel opens the same guide in the game.
 
 ## Features
 
-- **58 settings and 21 filters** in four tabs: Image (view distance, vegetation, shadows and
-  lighting, environment, image, camera, mouse and interface, experts), HDR, Ambiance (filters and ambiance
+- **61 settings and 21 filters** in five tabs: Image (view distance, vegetation, shadows and
+  lighting, environment, rendering, effects, experts; one section open at a time in Advanced mode), Camera
+  (camera, mouse and interface), HDR, Ambiance (filters and ambiance
   modes) and My filters.
 - **Your values are kept**: a value set with `/console` beyond a slider's range is kept. The game
   itself limits what it accepts.
@@ -34,7 +35,7 @@ Guide button in the panel opens the same guide in the game.
 - **Combat safe**: changes made during combat are applied when combat ends.
 - **Graphics restart button**: it restarts the graphics engine without leaving the game.
 - **Gamepad UI**: Panorama's menus open without the "blocked from an action" message.
-- **My presets**: save your settings of the Image tab under a name, apply it from the My presets
+- **My presets**: save your settings of the Image and Camera tabs under a name, apply it from the My presets
   menu, the minimap button or `/pano <name>`, or for a place in By place mode.
 - **Presets**: Low, Medium, High and Extra set the main graphics settings at once. They do not change
   camera, mouse, comfort, sharpening or low latency settings. Next to the preset buttons, **Current**
@@ -81,9 +82,10 @@ Guide button in the panel opens the same guide in the game.
 | Image | Vegetation and details | Grass density, grass distance |
 | Image | Shadows and lighting | Soft shadows, shadow resolution, sun shafts, ambient occlusion, compute effects, secondary lighting |
 | Image | Environment | Water detail, sky detail, weather intensity, physics |
-| Image | Image | Sharpening filter, sharpening reduction, low latency mode, bloom intensity, grey screen on death, violence level, projected textures, reduce spell effects, spell effect density, contrast, brightness, gamma |
-| Image | Camera, mouse and interface | Camera distance, raw mouse input, screenshot quality, zoom speed, camera side offset |
-| Image | Experts | Water: water reflections, water ripples, depth-based transparency. Detail distances: terrain, building and creature detail distance, object detail scale, small object culling, object fade distance, horizon start, grass fade distance. Particles: particle density, particle limit. Shadows: shadow mode, shadow cascades. Characters: character texture loading, cache and compression, detailed characters, multithreaded animations |
+| Image | Rendering | Sharpening filter, sharpening reduction, low latency mode, bloom intensity, contrast, brightness, gamma |
+| Image | Effects | Grey screen on death, violence level, projected textures, reduce spell effects, spell effect density |
+| Camera | Camera, mouse and interface | Camera distance, raw mouse input, screenshot quality, zoom speed, camera side offset |
+| Image | Experts | Water: water reflections, water ripples, depth-based transparency. Detail distances: terrain, building and creature detail distance, object detail scale, small object culling, object fade distance, horizon start, grass fade distance. Particles: particle density, particle limit. Shadows: shadow mode, shadow cascades. Characters: character texture loading, cache and compression, detailed characters, multithreaded animations. Fog (test): volumetric fog (graphics card), volumetric fog indoors, volumetric fog in parallel. |
 | HDR | HDR output | HDR output, use peak brightness, peak brightness, HDR intensity, use reference brightness, reference brightness |
 | Ambiance | Top of the tab | Mode (Fixed, Day and night, By place); filter (Settings below or one of your filters) |
 | Ambiance | Day and night | Day tint, day tint strength, night tint, night tint strength; dawn and golden hour tints and strengths (Advanced) |

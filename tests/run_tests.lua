@@ -29,7 +29,7 @@ frame = { events = {},
               if script == "OnEvent" then handler = fn elseif script == "OnUpdate" then self.onUpdate = fn end
           end,
           -- Calque des filtres (Filter.lua) : écran de 1000 de haut.
-          SetAllPoints = function() end, SetFrameStrata = function() end, GetHeight = function() return 1000 end,
+          SetAllPoints = function() end, SetFrameStrata = function() end, SetFrameLevel = function() end, GetHeight = function() return 1000 end,
           GetWidth = function() return 1600 end,
           SetShown = function(self, shown) self.shown = shown end,
           CreateTexture = function()

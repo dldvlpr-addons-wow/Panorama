@@ -24,7 +24,7 @@ El botón del minimapa:
 | Guía (arriba a la derecha) | Abre esta guía en el juego. |
 | Menú **Opciones** (arriba a la derecha) | **Idioma** (idioma del juego o uno de diez idiomas; al cambiarlo se recarga la interfaz), **Aplicar en cada conexión**, **Botón del minimapa**, **Contador de FPS en pantalla** (fotogramas por segundo fuera de la ventana; arrástralo para moverlo), **Primeros pasos…** (la ventana de bienvenida), **Restablecer todo…**. |
 | **Aspecto actual:** (barra bajo el título) | El aspecto que hay ahora sobre el mundo y quién lo fija: tú, Día y noche o el lugar. Su botón (**Editar**, **Editar regla**) abre dónde cambiarlo. Pasa el ratón por la barra para ver cuál va primero. |
-| Pestañas | **Imagen** (calidad gráfica), **HDR**, **Ambiente** (aspecto del mundo), **Mis filtros**. Se recuerda la pestaña abierta. |
+| Pestañas | **Imagen** (calidad gráfica), **Cámara** (cámara, ratón e interfaz), **HDR**, **Ambiente** (aspecto del mundo), **Mis filtros**. Se recuerda la pestaña abierta. En modo avanzado, la pestaña Imagen abre una sección cada vez: haz clic en el título de una sección para abrirla. |
 | Cuadro de búsqueda (a la derecha de las pestañas) | Escribe una palabra para listar los ajustes que coinciden de todas las pestañas. Bórrala para volver. |
 | Preajustes (pestaña Imagen) | Bajo, Medio, Alto, Extra. Se resalta el preajuste que coincide con tus ajustes. **Actual:** al lado nombra tu preajuste, o el más cercano seguido de «modificado», o «personalizado». Mientras un lugar aplica sus propios gráficos, muestra **Tuyo:**. |
 | Pie | **Deshacer** anula tu último cambio: control deslizante, casilla, preajuste, filtro, ambiente o Restablecer todo. **Rehacer** lo recupera. Los últimos 20 cambios se conservan hasta `/reload`. **Reiniciar** reinicia el motor gráfico. En el centro se ven las imágenes por segundo (FPS). |
@@ -68,7 +68,7 @@ restaura los ajustes de antes del preajuste.
 
 El menú **Mis preajustes**, al final de la fila de preajustes, guarda tus propios preajustes.
 
-- **Guardar los ajustes actuales…** pide un nombre y guarda tus ajustes: todos los de la pestaña Imagen, salvo los que requieren un reinicio. Un nombre ya usado por uno de tus preajustes lo sustituye.
+- **Guardar los ajustes actuales…** pide un nombre y guarda tus ajustes: todos los de las pestañas Imagen y Cámara, salvo los que requieren un reinicio. Un nombre ya usado por uno de tus preajustes lo sustituye.
 - Elige un preajuste en el menú para aplicarlo, o escribe `/pano` y su nombre.
 - Un lugar o una zona de la pestaña Ambiente puede aplicar uno de tus preajustes, como Bajo a Extra.
 - **Eliminar** quita un preajuste. Los lugares que lo usaban vuelven a tus ajustes.

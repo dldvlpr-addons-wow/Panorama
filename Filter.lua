@@ -418,6 +418,9 @@ local function CreateLayer()
     layer = CreateFrame("Frame", nil, WorldFrame)
     layer:SetAllPoints()
     layer:SetFrameStrata("BACKGROUND")
+    -- Niveau 0 : sous les autres enfants de WorldFrame en BACKGROUND (nameplates Blizzard), sinon le
+    -- mode MOD les teinte. Strata des nameplates fixée par le moteur, à confirmer en jeu.
+    layer:SetFrameLevel(0)
     -- Ordre des calques : teinte et ciel (MOD, ordre indifférent), vignette, grain, puis bandes par-dessus.
     tint = layer:CreateTexture(nil, "BACKGROUND")
     tint:SetAllPoints()

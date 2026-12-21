@@ -24,7 +24,7 @@ Il pulsante della minimappa:
 | Guida (in alto a destra) | Apre questa guida nel gioco. |
 | Menu **Opzioni** (in alto a destra) | **Lingua** (lingua del gioco o una di dieci lingue; cambiarla ricarica l'interfaccia), **Applica a ogni accesso**, **Pulsante minimappa**, **Contatore FPS sullo schermo** (fotogrammi al secondo fuori dalla finestra; trascinalo per spostarlo), **Primi passi…** (la finestra di benvenuto), **Ripristina tutto…**. |
 | **Aspetto attuale:** (barra sotto il titolo) | L'aspetto sul mondo adesso, e chi lo imposta: tu, Giorno e notte o il luogo. Il suo pulsante (**Modifica**, **Modifica regola**) apre dove cambiarlo. Passa il mouse sulla barra per vedere quale viene prima. |
-| Schede | **Immagine** (qualità grafica), **HDR**, **Atmosfera** (aspetto del mondo), **Miei filtri**. La scheda aperta viene ricordata. |
+| Schede | **Immagine** (qualità grafica), **Telecamera** (telecamera, mouse e interfaccia), **HDR**, **Atmosfera** (aspetto del mondo), **Miei filtri**. La scheda aperta viene ricordata. In modalità avanzata, la scheda Immagine apre una sezione alla volta: fai clic sul titolo di una sezione per aprirla. |
 | Casella di ricerca (a destra delle schede) | Digita una parola per elencare le impostazioni corrispondenti di tutte le schede. Cancellala per tornare indietro. |
 | Preset (scheda Immagine) | Bassa, Media, Alta, Extra. Il preset che corrisponde alle tue impostazioni è evidenziato. **Attuale:** accanto indica il tuo preset, o il più vicino seguito da «modificata», o «personalizzata». Finché un luogo applica la sua grafica, mostra **Tuo:**. |
 | Piè di pagina | **Annulla** cancella la tua ultima modifica: cursore, casella, preset, filtro, atmosfera o Ripristina tutto. **Ripeti** la rimette. Le ultime 20 modifiche restano fino a `/reload`. **Riavvia** riavvia il motore grafico. Al centro, le immagini al secondo (FPS). |
@@ -67,7 +67,7 @@ le impostazioni di prima del preset.
 
 Il menu **Le mie preimpostazioni**, alla fine della riga dei preset, conserva i tuoi preset.
 
-- **Salva le impostazioni attuali…** chiede un nome e salva le tue impostazioni: tutte quelle della scheda Immagine, tranne quelle che richiedono un riavvio. Un nome già usato da uno dei tuoi preset lo sostituisce.
+- **Salva le impostazioni attuali…** chiede un nome e salva le tue impostazioni: tutte quelle delle schede Immagine e Telecamera, tranne quelle che richiedono un riavvio. Un nome già usato da uno dei tuoi preset lo sostituisce.
 - Scegli un preset nel menu per applicarlo, oppure scrivi `/pano` e il suo nome.
 - Un luogo o una zona della scheda Atmosfera può applicare uno dei tuoi preset, come Bassa a Extra.
 - **Elimina** rimuove un preset. I luoghi che lo usavano tornano alle tue impostazioni.

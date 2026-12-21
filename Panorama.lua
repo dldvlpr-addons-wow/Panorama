@@ -34,7 +34,7 @@ NS.settings = {
     { title = "SECTION_VIEW", tab = "image" },
     { cvar = "farclip", basic = true, menu = "MENU_VIEW_DISTANCE", min = 185, max = 10000, step = 5, default = 1300, levels = { 400, 800, 2600, 7000 } },
     { cvar = "horizonfarclip", menu = "MENU_VIEW_DISTANCE", min = 1000, max = 5000, step = 8, default = 2112, levels = { 1304, 1704, 2112, 5000 } },
-    { cvar = "volumeFog", basic = true, default = false, levels = { false, false, true, true } },
+    { cvar = "volumeFog", default = false, levels = { false, false, true, true } },
     -- Défaut 3 relevé en jeu (1.60.1.70790). La CVar accepte 0-4 ; plafond 3 à la demande, imposé
     -- (`hardMax`) : le jeu la repasse parfois à 4, que le curseur ne sait pas afficher.
     { cvar = "volumeFogLevel", requires = "volumeFog", min = 0, max = 3, hardMax = true, step = 1, default = 3, levels = { 0, 1, 3, 3 } },
@@ -83,6 +83,7 @@ NS.settings = {
     { cvar = "Contrast", basic = true, menu = "MENU_CONTRAST", place = "contrast", advanced = true, min = 0, max = 100, step = 1, default = 50 },
     { cvar = "Brightness", basic = true, menu = "MENU_BRIGHTNESS", place = "brightness", advanced = true, min = 0, max = 100, step = 1, default = 50 },
     { cvar = "Gamma", menu = "MENU_GAMMA", place = "gamma", advanced = true, min = 0.3, max = 2.8, step = 0.1, default = 1 },
+    { title = "SECTION_EFFECTS", tab = "image" },
     { cvar = "ffxDeath", default = false },
     { cvar = "violenceLevel", min = 0, max = 5, step = 1, default = 5 },
     { cvar = "ProjectedTextures", menu = "MENU_PROJECTED", default = true, levels = { false, true, true, true } },
@@ -92,7 +93,7 @@ NS.settings = {
     { cvar = "graphicsSpellDensity", menu = "MENU_SPELL_DENSITY", supported = "IsSpellVisualDensitySystemSupported",
       advanced = true, min = 0, max = 2, step = 1, default = 1 },
 
-    { title = "SECTION_CAMERA", tab = "image" },
+    { title = "SECTION_CAMERA", tab = "camera" },
     -- Max du curseur : relevés joueurs (/console accepte 4, et farclip 10000 gardé par le jeu). Le menu Forever
     -- borne la caméra à 2.0 (ControlsOverrides.lua) ; aucune borne Lua pour farclip.
     { cvar = "cameraDistanceMaxZoomFactor", basic = true, menu = "MENU_CAMERA", min = 1, max = 4, step = 0.1, default = 2.6 },
@@ -162,6 +163,15 @@ NS.settings = {
     { cvar = "componentCompress", advanced = true, default = true },
     { cvar = "bodyQuota", advanced = true, min = 10, max = 200, step = 10, default = 100 },
     { cvar = "M2UseThreads", advanced = true, default = true },
+    -- Test (issue brouillard, 2026-12-21) : sur Forever, volumeFog 0 n'enlève pas le brouillard et un
+    -- changement de volumeFogLevel ne l'efface qu'un instant. Trois CVars relevées en jeu (1.60.1.70790),
+    -- effet inconnu : ClientSettings_VolumeFog (défaut vide, comme les autres ClientSettings_* par
+    -- carte graphique), volumeFogInterior (défaut 1), gxMTVolFog (défaut 1, brouillard en parallèle).
+    -- ClientSettings_VolumeFog : « oui » écrit "" (choix du jeu selon la carte, valeur d'origine), « non » "0".
+    { subtitle = "SUBTITLE_FOG_TEST" },
+    { cvar = "ClientSettings_VolumeFog", advanced = true, restart = true, onText = "", default = true },
+    { cvar = "volumeFogInterior", advanced = true, default = true },
+    { cvar = "gxMTVolFog", advanced = true, restart = true, default = true },
 }
 
 -- Coût estimé en images par seconde, dit dans la bulle d'aide : 1 faible, 2 moyen, 3 élevé. Ordre de
@@ -182,7 +192,7 @@ NS.fpsCost = {
 -- Onglets de la fenêtre, dans l'ordre. Le premier est ouvert au premier lancement.
 -- Image : réglages graphiques du jeu ; HDR : sortie HDR de l'écran ; Look : filtres ;
 -- Ambiance : automatismes par lieu et moment.
-NS.tabs = { "image", "hdr", "ambiance", "myfilters" }
+NS.tabs = { "image", "camera", "hdr", "ambiance", "myfilters" }
 
 NS.presets = {
     { id = "low", label = "PRESET_LOW" },
@@ -209,11 +219,11 @@ end
 
 -- Presets du joueur (PanoramaDB.userPresets = { { name, values = { cvar = valeur } } }) : rangés
 -- dans NS.presets après les presets livrés, avec `values` à la place des `levels` des réglages.
--- Ils gardent tout l'onglet Image, sauf les réglages à redémarrage (InUserPreset). Un réglage absent
+-- Ils gardent les onglets Image et Caméra, sauf les réglages à redémarrage (InUserPreset). Un réglage absent
 -- de `values` (CVar absente à l'enregistrement, réglage ajouté depuis) n'est pas touché par le preset.
 NS.BUILTIN_PRESETS = #NS.presets
 local function InUserPreset(setting)
-    return setting.cvar ~= nil and setting.pageTab == "image" and not setting.restart
+    return setting.cvar ~= nil and (setting.pageTab == "image" or setting.pageTab == "camera") and not setting.restart
 end
 -- CVars portées par un preset du joueur, depuis le chargement : tenues par le lieu comme les `levels`
 -- (IsPlacePresetSetting). Jamais retirées pendant la session : un preset supprimé alors qu'un lieu
@@ -355,6 +365,9 @@ local function BooleanText(cvar, on)
         if current ~= "" and current ~= "0" then onLevel[cvar] = current end
         return "0"
     end
+    -- `onText` : texte fixe du « oui » (ClientSettings_VolumeFog : "", choix du jeu).
+    local setting = settingsByCVar[cvar:lower()]
+    if setting and setting.onText then return setting.onText end
     for _, raw in ipairs({ current, onLevel[cvar] or "0", GetCVarDefault(cvar) or "0" }) do
         if raw ~= "" and raw ~= "0" then return raw end
     end
@@ -1225,6 +1238,8 @@ events:SetScript("OnEvent", function(self, event, arg1)
         -- Fenêtre à onglets (layout 2) : sections toutes dépliées, l'ancien « Avancé replié » tombe une fois.
         if type(db.collapsed) ~= "table" or db.layout ~= 2 then db.collapsed = {} end
         db.layout = 2
+        -- Section ouverte de l'onglet Image (Options.lua) : clé de locale, false (aucune) ou nil (la première).
+        if db.openSection ~= false and type(db.openSection) ~= "string" then db.openSection = nil end
         local knownTab = false
         for _, tab in ipairs(NS.tabs) do knownTab = knownTab or db.tab == tab end
         -- Onglets disparus : Filtres (« filters » avant la 1.9, puis « look ») est fondu dans Ambiance,

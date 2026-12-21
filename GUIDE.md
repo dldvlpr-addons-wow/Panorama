@@ -26,7 +26,7 @@ The minimap button:
 | Guide (top right) | Opens this guide in the game. |
 | **Options** menu (top right) | **Language** (game language or one of ten languages; changing it reloads the interface), **Apply on every login**, **Minimap button**, **On-screen FPS counter** (frames per second outside the window; drag it to move it), **Getting started…** (the welcome window), **Reset all…**. |
 | **Current look:** (bar under the title) | The look on the world now, and who sets it: you, Day and night, or the place. Its button (**Edit**, **Edit rule**) opens where to change it. Hover the bar to see which one comes first. |
-| Tabs | **Image** (graphics quality), **HDR**, **Ambiance** (look of the world), **My filters**. The open tab is remembered. |
+| Tabs | **Image** (graphics quality), **Camera** (camera, mouse and interface), **HDR**, **Ambiance** (look of the world), **My filters**. The open tab is remembered. In Advanced mode, the Image tab opens one section at a time: click a section title to open it. |
 | Search box (right of the tabs) | Type a word to list the matching settings of every tab. Clear it to go back. |
 | Presets (Image tab) | Low, Medium, High, Extra. The preset that matches your settings is highlighted. **Current:** next to them names your preset, or the closest one followed by "modified", or "custom". While a place applies its own graphics, it reads **Yours:**. |
 | Footer | **Undo** cancels your last change: slider, box, preset, filter, ambiance or Reset all. **Redo** puts it back. The last 20 changes are kept until `/reload`. **Restart** restarts the graphics engine. Its middle shows the frame rate (FPS). |
@@ -68,7 +68,7 @@ before the preset.
 
 The **My presets** menu, at the end of the preset row, keeps your own presets.
 
-- **Save current settings…** asks for a name and saves your settings: every setting of the Image tab, except those that need a restart. A name already used by one of your presets replaces it.
+- **Save current settings…** asks for a name and saves your settings: every setting of the Image and Camera tabs, except those that need a restart. A name already used by one of your presets replaces it.
 - Choose a preset in the menu to apply it, or type `/pano` and its name.
 - A place or a zone of the Ambiance tab can apply one of your presets, like Low to Extra.
 - **Delete** removes a preset. The places that used it go back to your settings.

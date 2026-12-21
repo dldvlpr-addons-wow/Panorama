@@ -24,7 +24,7 @@ O botão do minimapa:
 | Guia (canto superior direito) | Abre este guia no jogo. |
 | Menu **Opções** (canto superior direito) | **Idioma** (idioma do jogo ou um de dez idiomas; mudá-lo recarrega a interface), **Aplicar a cada conexão**, **Botão do minimapa**, **Contador de FPS na tela** (quadros por segundo fora da janela; arraste-o para movê-lo), **Primeiros passos…** (a janela de boas-vindas), **Redefinir tudo…**. |
 | **Visual atual:** (barra sob o título) | O visual no mundo agora, e quem o define: você, Dia e noite ou o lugar. O botão dela (**Editar**, **Editar regra**) abre onde mudá-lo. Passe o mouse sobre a barra para ver qual vem primeiro. |
-| Abas | **Imagem** (qualidade gráfica), **HDR**, **Ambiente** (visual do mundo), **Meus filtros**. A aba aberta é lembrada. |
+| Abas | **Imagem** (qualidade gráfica), **Câmera** (câmera, mouse e interface), **HDR**, **Ambiente** (visual do mundo), **Meus filtros**. A aba aberta é lembrada. No modo avançado, a aba Imagem abre uma seção por vez: clique no título de uma seção para abri-la. |
 | Caixa de busca (à direita das abas) | Digite uma palavra para listar as configurações correspondentes de todas as abas. Limpe-a para voltar. |
 | Predefinições (aba Imagem) | Baixa, Média, Alta, Extra. A predefinição que combina com suas configurações fica destacada. **Atual:** ao lado indica sua predefinição, ou a mais próxima seguida de «modificada», ou «personalizada». Enquanto um lugar aplica seus próprios gráficos, mostra **Seu:**. |
 | Rodapé | **Desfazer** cancela sua última alteração: controle deslizante, caixa, predefinição, filtro, ambiente ou Redefinir tudo. **Refazer** a recoloca. As últimas 20 alterações ficam guardadas até `/reload`. **Reiniciar** reinicia o motor gráfico. No centro, os quadros por segundo (FPS). |
@@ -65,7 +65,7 @@ antes da predefinição.
 
 O menu **Minhas predefinições**, no fim da linha de predefinições, guarda suas próprias predefinições.
 
-- **Salvar os ajustes atuais…** pede um nome e salva seus ajustes: todos os da aba Imagem, exceto os que pedem reinício. Um nome já usado por uma das suas predefinições a substitui.
+- **Salvar os ajustes atuais…** pede um nome e salva seus ajustes: todos os das abas Imagem e Câmera, exceto os que pedem reinício. Um nome já usado por uma das suas predefinições a substitui.
 - Escolha uma predefinição no menu para aplicá-la, ou digite `/pano` e o nome dela.
 - Um lugar ou uma zona da aba Ambiente pode aplicar uma das suas predefinições, como Baixa a Extra.
 - **Excluir** remove uma predefinição. Os lugares que a usavam voltam aos seus ajustes.

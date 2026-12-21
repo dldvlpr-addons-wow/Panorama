@@ -1,5 +1,5 @@
 -- Fenêtre Panorama, déplaçable et fermée par Échap. Mise en page : DESIGN.md.
--- En-tête (choix Simple / Avancé, menu Options, Guide), bandeau d'état, 4 onglets (Image, HDR, Ambiance,
+-- En-tête (choix Simple / Avancé, menu Options, Guide), bandeau d'état, 5 onglets (Image, Caméra, HDR, Ambiance,
 -- Mes filtres) et recherche, bloc de l'onglet ouvert, liste défilante de sections repliables, pied
 -- (Annuler, Rétablir, Redémarrer). Une ligne par réglage : libellé (aide en infobulle), contrôle
 -- (case, boutons radio, menu, curseur et boîte de saisie, vignettes de teinte), bouton Défaut.
@@ -29,6 +29,10 @@ local controls = {}   -- table du réglage (ou sa copie) -> { setting, refresh }
 local inputs = {}     -- boîtes de saisie dans l'ordre d'affichage, pour Tab
 local notes = {}      -- lignes note dont le texte suit l'état : fonctions relues à chaque rafraîchissement
 local collapsed       -- NS.db.collapsed : clé de locale du titre de section -> true (false : Experts ouverte)
+-- Onglet Image, mode avancé : une seule section ouverte (NS.db.openSection ; nil : la première,
+-- false : aucune). Section -> true, et la première de l'onglet.
+local ACCORDION_TAB = "image"
+local accordion, firstAccordion = {}, nil
 local filter = ""     -- texte de la barre de recherche, en minuscules
 local refreshing = false
 -- Onglet Mes filtres : index du filtre du joueur ouvert, pas forcément celui choisi dans l'onglet Ambiance.
@@ -258,6 +262,11 @@ local function DetectedRule()
 end
 
 local function IsCollapsed(section)
+    if accordion[section] then
+        local open = NS.db.openSection
+        if open ~= false and not accordion[open] then open = firstAccordion end
+        return section ~= open
+    end
     return collapsed[section] == true or (section == "SECTION_EXPERT" and collapsed[section] == nil)
 end
 
@@ -297,7 +306,7 @@ local function Layout()
     -- Filtre ouvert supprimé (Supprimer, Annuler d'un Nouveau) : le suivant, ou le dernier s'il était en fin.
     editedFilter = math.min(editedFilter, #NS.db.customFilters)
     UpdatePreview()
-    -- Candidates : lignes de l'onglet ouvert, ou lignes qui correspondent à la recherche dans les 4 onglets.
+    -- Candidates : lignes de l'onglet ouvert, ou lignes qui correspondent à la recherche dans les 5 onglets.
     local filled = {}   -- section ou sous-titre -> true si une de ses lignes est candidate
     for _, item in ipairs(items) do
         if not (item.header or item.subtitle) then
@@ -1173,6 +1182,10 @@ end
 
 -- `section` : clé de locale du titre, identité stable quelle que soit la langue.
 local function CreateHeader(section, title, tab)
+    if tab == ACCORDION_TAB then
+        accordion[section] = true
+        firstAccordion = firstAccordion or section
+    end
     local header = CreateFrame("Button", nil, panel.content)
     header:SetSize(LIST_WIDTH, HEADER_HEIGHT)
     local background = header:CreateTexture(nil, "BACKGROUND")
@@ -1207,8 +1220,12 @@ local function CreateHeader(section, title, tab)
     end
     header:SetScript("OnClick", function()
         if not NS.db.advancedMode or filter ~= "" then return end
+        if accordion[section] then
+            -- Ouvrir une section referme l'autre ; la refermer les laisse toutes fermées.
+            NS.db.openSection = IsCollapsed(section) and section or false
+            panel.scroll:SetVerticalScroll(0)
         -- Experts repliée par défaut (clé absente) : ouverte, `false` est enregistré.
-        if section == "SECTION_EXPERT" then
+        elseif section == "SECTION_EXPERT" then
             if IsCollapsed(section) then collapsed[section] = false else collapsed[section] = nil end
         else
             collapsed[section] = not collapsed[section] or nil
@@ -1707,6 +1724,13 @@ local function CreateTabs()
     if width > TABS_WIDTH then
         panel.tabPadding = 0
         for _, tab in ipairs(panel.tabs) do PanelTemplates_TabResize(tab, 0) end
+        -- Encore trop large (5 onglets en russe) : largeur égale plafonnée, libellé tronqué.
+        width = 0
+        for _, tab in ipairs(panel.tabs) do width = width + tab:GetWidth() + TAB_GAP end
+        if width > TABS_WIDTH then
+            local maxWidth = math.floor(TABS_WIDTH / #panel.tabs) - TAB_GAP
+            for _, tab in ipairs(panel.tabs) do PanelTemplates_TabResize(tab, 0, nil, nil, maxWidth) end
+        end
     end
     local rule = panel:CreateTexture(nil, "BORDER")
     rule:SetColorTexture(1, 1, 1, 0.15)

@@ -24,7 +24,7 @@ Der Minimap-Button:
 | Anleitung (oben rechts) | Öffnet diese Anleitung im Spiel. |
 | Menü **Optionen** (oben rechts) | **Sprache** (Spielsprache oder eine von zehn Sprachen; eine Änderung lädt die Oberfläche neu), **Bei jedem Einloggen anwenden**, **Minimap-Button**, **FPS-Anzeige auf dem Bildschirm** (Bilder pro Sekunde außerhalb des Fensters; zum Verschieben ziehen), **Erste Schritte…** (das Willkommensfenster), **Alles zurücksetzen…**. |
 | **Aktuelles Aussehen:** (Leiste unter dem Titel) | Das Aussehen, das gerade auf der Welt liegt, und wer es vorgibt: du, Tag und Nacht oder der Ort. Ihr Button (**Bearbeiten**, **Regel bearbeiten**) öffnet die Stelle, an der du es änderst. Fahre mit der Maus über die Leiste, um zu sehen, was Vorrang hat. |
-| Reiter | **Bild** (Grafikqualität), **HDR**, **Stimmung** (Aussehen der Welt), **Meine Filter**. Der geöffnete Reiter wird gespeichert. |
+| Reiter | **Bild** (Grafikqualität), **Kamera** (Kamera, Maus und Oberfläche), **HDR**, **Stimmung** (Aussehen der Welt), **Meine Filter**. Der geöffnete Reiter wird gespeichert. Im erweiterten Modus öffnet der Reiter Bild jeweils einen Abschnitt: Klicke auf den Titel eines Abschnitts, um ihn zu öffnen. |
 | Suchfeld (rechts neben den Reitern) | Gib ein Wort ein, um die passenden Einstellungen aller Reiter aufzulisten. Leere es, um zurückzukehren. |
 | Voreinstellungen (Reiter Bild) | Niedrig, Mittel, Hoch, Extra. Die Voreinstellung, die zu deinen Einstellungen passt, ist hervorgehoben. **Aktuell:** daneben nennt deine Voreinstellung oder die nächstliegende mit dem Zusatz „geändert“ oder „benutzerdefiniert“. Solange ein Ort eigene Grafik vorgibt, steht dort **Deins:**. |
 | Fußzeile | **Rückgängig** macht deine letzte Änderung rückgängig: Regler, Feld, Voreinstellung, Filter, Stimmung oder Alles zurücksetzen. **Wiederholen** stellt sie wieder her. Die letzten 20 Änderungen bleiben bis `/reload` erhalten. **Neu starten** startet die Grafik-Engine neu. In der Mitte steht die Bildrate (FPS). |
@@ -68,7 +68,7 @@ stellt die Einstellungen von vor der Voreinstellung wieder her.
 
 Das Menü **Meine Voreinstellungen** am Ende der Voreinstellungsreihe enthält deine eigenen Voreinstellungen.
 
-- **Aktuelle Einstellungen speichern…** fragt nach einem Namen und speichert deine Einstellungen: alle des Reiters Bild, außer denen, die einen Neustart brauchen. Ein Name, den schon eine deiner Voreinstellungen trägt, ersetzt sie.
+- **Aktuelle Einstellungen speichern…** fragt nach einem Namen und speichert deine Einstellungen: alle der Reiter Bild und Kamera, außer denen, die einen Neustart brauchen. Ein Name, den schon eine deiner Voreinstellungen trägt, ersetzt sie.
 - Wähle eine Voreinstellung im Menü, um sie anzuwenden, oder gib `/pano` und ihren Namen ein.
 - Ein Ort oder eine Zone des Reiters Stimmung kann eine deiner Voreinstellungen anwenden, wie Niedrig bis Extra.
 - **Löschen** entfernt eine Voreinstellung. Die Orte, die sie verwendet haben, kehren zu deinen Einstellungen zurück.

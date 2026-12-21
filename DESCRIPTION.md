@@ -1,6 +1,6 @@
 ![Panorama — Graphics settings beyond Blizzard’s menu • Color tints and filters](https://raw.githubusercontent.com/dldvlpr-addons-wow/Panorama/main/images/banner.png)
 
-**58 graphics settings · 21 screen filters · 4 built-in presets · 10 languages**
+**61 graphics settings · 21 screen filters · 4 built-in presets · 10 languages**
 
 ### Ever stopped mid-quest to watch the sun set over Mulgore?
 
