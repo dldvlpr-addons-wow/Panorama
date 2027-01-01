@@ -47,6 +47,7 @@ Panorama.lua
 Filter.lua
 Ambiance.lua
 Camera.lua
+Measure.lua
 Guide\enUS.lua
 Guide\frFR.lua
 Guide\deDE.lua
@@ -65,3 +66,4 @@ Options.lua
 Minimap.lua
 FpsCounter.lua
 FirstLaunch.lua
+MeasureWindow.lua

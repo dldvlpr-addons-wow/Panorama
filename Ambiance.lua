@@ -124,6 +124,7 @@ local MAP_LOST_SECONDS = 300
 local mapLostSince
 function NS.CurrentZone()
     if InDungeon() then
+        mapLostSince = nil   -- le temps passé en donjon ne compte pas comme carte perdue
         local name, _, _, _, _, _, _, instanceID = GetInstanceInfo()
         if not instanceID or instanceID <= 0 then return nil, "dungeon" end
         -- Nom gardé : hors du donjon, le jeu ne le donne plus.
@@ -169,7 +170,7 @@ function NS.CurrentSubzone(zone)
 end
 
 -- Zone dont la règle s'applique : sous-zone réglée par le joueur, sinon zone. Puis le biome.
-local function RuleZone()
+function NS.RuleZone()
     local zone, biome = NS.CurrentZone()
     local subzone = NS.CurrentSubzone(zone)
     if subzone and NS.db.ambiance.zones[subzone] then return subzone, biome end
@@ -206,13 +207,13 @@ function NS.ZoneContinent(mapID)
     end
 end
 
--- Réglage propre à une zone, copié de son biome : la zone garde ensuite ses valeurs.
 -- Valeurs dont part une zone sans réglage propre, et qu'elle retrouve au bouton Défaut : sa zone
 -- réglée pour une sous-zone, sinon son biome.
 function NS.ZoneSource(mapID)
     return NS.db.ambiance.zones[ParseSubzone(mapID) or false] or NS.db.ambiance.contexts[NS.ZoneBiome(mapID)]
 end
 
+-- Réglage propre à une zone, copié de son biome : la zone garde ensuite ses valeurs.
 function NS.CustomizeZone(mapID)
     local zones = NS.db.ambiance.zones
     if zones[mapID] then return zones[mapID] end
@@ -260,6 +261,7 @@ function NS.LoadAmbiance(db)
             local biome = NS.ZoneBiome(mapID)
             -- Sous-zone : valeur de sa zone réglée si elle est valide, sinon du biome.
             local parent = ambiance.zones[ParseSubzone(mapID) or false]
+            if type(parent) ~= "table" then parent = nil end
             for key in pairs(ShippedValues(biome)) do
                 local setting = FilterSetting(key)
                 if not NS.IsValidFilter(setting, values[key]) then
@@ -317,7 +319,7 @@ function NS.DetectAmbiance()
     local weather = NS.db.values.WeatherDensity ~= 0 and C_Weather and C_Weather.GetCurrentWeather
         and C_Weather.GetCurrentWeather()
     if weather and WEATHER_CONTEXTS[weather.type] then return WEATHER_CONTEXTS[weather.type], moment end
-    local zone, biome = RuleZone()
+    local zone, biome = NS.RuleZone()
     if IsResting() and not (zone and NS.db.ambiance.zones[zone]) then return "city", moment end
     return biome, moment, zone
 end
@@ -356,7 +358,7 @@ function NS.PlacePreset()
     local place, _, zone = NS.DetectAmbiance()
     local values, fallback = zone and zones[zone] or contexts[place], nil
     if not zone and place ~= "dungeon" then
-        local current, biome = RuleZone()
+        local current, biome = NS.RuleZone()
         fallback = current and zones[current] or contexts[biome]
     end
     local function Choice(key)
@@ -394,7 +396,7 @@ function NS.DetectedText()
     local detected = zone and NS.db.ambiance.zones[zone] and NS.ZoneName(zone) or ContextLabel(place)
     if not zone then
         -- Donjon, intérieur ou météo : le réglage propre de la zone attend, le dire.
-        local current = RuleZone()
+        local current = NS.RuleZone()
         if current and NS.db.ambiance.zones[current] then
             detected = L.AMBIANCE_OVER_ZONE:format(detected, NS.ZoneName(current))
         end
@@ -449,6 +451,7 @@ function NS.PrintStatus()
         end
     end
     print(L.PREFIX .. line)
+    if NS.FiltersHidden() then print(L.PREFIX .. L.STATUS_FILTERS_HIDDEN) end
     if #NS.missingEvents > 0 then
         print(L.PREFIX .. L.STATUS_EVENTS_MISSING:format(table.concat(NS.missingEvents, ", ")))
     end

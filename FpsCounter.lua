@@ -6,6 +6,9 @@ local L = NS.L
 
 local INTERVAL = 0.5   -- secondes entre deux relevés
 
+local POINTS = { TOPLEFT = true, TOP = true, TOPRIGHT = true, LEFT = true, CENTER = true, RIGHT = true,
+                 BOTTOMLEFT = true, BOTTOM = true, BOTTOMRIGHT = true }
+
 local counter
 
 local function Build()
@@ -45,7 +48,7 @@ local function Build()
     end)
     local saved = NS.db.fpsCounter
     -- Position enregistrée illisible (fichier édité à la main) : en haut, au centre.
-    if type(saved.point) == "string" and type(saved.x) == "number" and type(saved.y) == "number" then
+    if POINTS[saved.point] and type(saved.x) == "number" and type(saved.y) == "number" then
         counter:SetPoint(saved.point, UIParent, saved.point, saved.x, saved.y)
     else
         counter:SetPoint("TOP", UIParent, "TOP", 0, -10)

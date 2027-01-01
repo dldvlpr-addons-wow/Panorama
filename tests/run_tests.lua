@@ -66,14 +66,23 @@ for rawLine in io.lines("Panorama.toc") do
         assert(loadfile(path))
     end
 end
-local found = io.popen("find . -name '*.lua' -not -path './tests/*' -not -path './.*'")
+-- Windows : chemins absolus, dossier courant retiré.
+local windows = package.config:sub(1, 1) == "\\"
+local folder = windows and io.popen("cd"):read("*l") or "."
+local found = io.popen(windows and "dir /b /s /a-d *.lua" or "find . -name '*.lua'")
+local foundCount = 0
 for foundPath in found:lines() do
-    local path = foundPath:gsub("^%./", "")
-    assert(listed[path], path .. " absent du .toc")
+    local path = foundPath:gsub("\r$", ""):sub(#folder + 2):gsub("\\", "/")
+    if not path:find("^tests/") and not path:find("^%.") then
+        foundCount = foundCount + 1
+        assert(listed[path], path .. " absent du .toc")
+    end
 end
 found:close()
+assert(foundCount > 0, "aucun fichier .lua trouvé : contrôle du .toc sans effet")
 
-local function Load(savedVariables, extraCVars)
+-- `beforeLoaded` : reçoit l'addon juste avant ADDON_LOADED, pour charger d'autres fichiers comme le jeu.
+local function Load(savedVariables, extraCVars, beforeLoaded)
     cvars = { cameraDistanceMaxZoomFactor = "2.6", farclip = "1000", ffxDeath = "1", gxMultisample = "1", rippleDetail = "2" }
     for name, value in pairs(extraCVars or {}) do cvars[name] = value end
     combat, written = false, {}
@@ -85,6 +94,7 @@ local function Load(savedVariables, extraCVars)
     assert(loadfile("Panorama.lua"))("Panorama", ns)
     assert(loadfile("Filter.lua"))("Panorama", ns)
     assert(loadfile("Ambiance.lua"))("Panorama", ns)
+    if beforeLoaded then beforeLoaded(ns) end
     PanoramaDB = savedVariables
     handler(frame, "ADDON_LOADED", "Panorama")
     return ns
@@ -127,16 +137,16 @@ for _, code in ipairs(LOCALES) do
     end
 end
 -- Chaque clé lue par le code (L.X) existe dans enUS : une clé absente lève à la concaténation.
-local sources = io.popen("find . -maxdepth 1 -name '*.lua'")
-for sourcePath in sources:lines() do
+for sourcePath in pairs(listed) do
     local code = assert(io.open(sourcePath, "rb")):read("*a")
-    for key in code:gmatch("%f[%w_]L%.([%u_][%u%d_]*)") do
+    -- Les traductions (Locale/) sont vérifiées plus haut.
+    for key in (sourcePath:find("/") and "" or code):gmatch("%f[%w_]L%.([%u_][%u%d_]*)") do
         assert(ns.locales.enUS[key], sourcePath .. " : clé absente de enUS " .. key)
     end
 end
-sources:close()
 -- Titre de section traduit au chargement (setting.title), clé dans setting.titleKey : comparer la clé.
 local optionsCode = assert(io.open("Options.lua", "rb")):read("*a")
+assert(not optionsCode:find("ReloadUI%s*%("), "ReloadUI est bloqué depuis un addon sur WoW Forever")
 assert(not optionsCode:find('setting%.title == "SECTION_') and optionsCode:find('setting.titleKey == "SECTION_LOOK_FILTER"', 1, true),
     "Options : sections de règle créées sur la clé du titre")
 for _, list in ipairs({ ns.settings, ns.filterSettings, ns.customFilterSettings }) do
@@ -190,6 +200,69 @@ assert(PanoramaDB.values.farclip == 9000, "farclip /console gardé")
 assert(PanoramaDB.values.cameraDistanceMaxZoomFactor == 4, "zoom caméra /console gardé")
 assert(PanoramaDB.values.ffxDeath == false, "booléen invalide remplacé par défaut")
 assert(PanoramaDB.values.gxMultisample == 8, "choix invalide remplacé par défaut")
+-- shadowNumCascades 0 avec des ombres actives fait planter le client : jamais écrit, jamais mesuré.
+do
+    local nsC = Load({ schema = 2, values = { shadowNumCascades = 0 }, touched = { shadowNumCascades = true },
+        origin = { shadowNumCascades = 0 } }, { shadowNumCascades = "3", shadowMode = "3" })
+    local cascades
+    for _, setting in ipairs(nsC.settings) do
+        if setting.cvar == "shadowNumCascades" then cascades = setting end
+    end
+    handler(frame, "PLAYER_LOGIN")
+    assert(PanoramaDB.values.shadowNumCascades == 1 and cvars.shadowNumCascades == "1", "cascades : minimum 1")
+    assert(nsC.GameDefault(cascades) == 1, "cascades : défaut jamais 0")
+    nsC.ApplyValues({ { setting = cascades, value = 0 } })
+    assert(cvars.shadowNumCascades == "1", "cascades : 0 appliqué devient 1")
+    -- 0 porté par le jeu : réglage non touché, réapplication coupée, /console.
+    Load({ schema = 2, values = {} }, { shadowNumCascades = "0" })
+    handler(frame, "PLAYER_LOGIN")
+    assert(cvars.shadowNumCascades == "1", "cascades : non touché, 0 du jeu relevé")
+    Load({ applyOnLogin = false, values = {} }, { shadowNumCascades = "0" })
+    handler(frame, "PLAYER_LOGIN")
+    assert(cvars.shadowNumCascades == "1", "cascades : réapplication coupée")
+    cvars.shadowNumCascades = "0"
+    handler(frame, "CVAR_UPDATE", "shadowNumCascades")
+    assert(cvars.shadowNumCascades == "1", "cascades : /console à 0 relevé")
+    -- Les cascades sont relevées avant que les ombres sauvegardées soient rallumées.
+    Load({ schema = 2, values = { shadowMode = 3 }, touched = { shadowMode = true } },
+        { shadowMode = "0", shadowNumCascades = "0" })
+    local realSet, safe = C_CVar.SetCVar, true
+    C_CVar.SetCVar = function(name, ...)
+        if name == "shadowMode" and cvars.shadowNumCascades == "0" then safe = false end
+        return realSet(name, ...)
+    end
+    handler(frame, "PLAYER_LOGIN")
+    C_CVar.SetCVar = realSet
+    assert(safe and cvars.shadowMode == "3" and cvars.shadowNumCascades == "1", "cascades : avant les ombres")
+    -- Même ordre à la sortie du combat : réglages en attente parcourus ombres d'abord, le pire cas.
+    Load({ schema = 2, values = { shadowMode = 3 }, touched = { shadowMode = true } },
+        { shadowMode = "0", shadowNumCascades = "0" })
+    combat = true
+    handler(frame, "PLAYER_LOGIN")
+    assert(cvars.shadowMode == "0" and cvars.shadowNumCascades == "0", "cascades : rien d'écrit en combat")
+    combat, safe = false, true
+    C_CVar.SetCVar = function(name, ...)
+        if name == "shadowMode" and cvars.shadowNumCascades == "0" then safe = false end
+        return realSet(name, ...)
+    end
+    local realPairs = pairs
+    pairs = function(source)
+        local keys, index = {}, 0
+        for key in realPairs(source) do
+            local first = type(key) == "table" and key.cvar == "shadowMode"
+            table.insert(keys, first and 1 or #keys + 1, key)
+        end
+        return function()
+            index = index + 1
+            if keys[index] ~= nil then return keys[index], source[keys[index]] end
+        end
+    end
+    handler(frame, "PLAYER_REGEN_ENABLED")
+    pairs, C_CVar.SetCVar = realPairs, realSet
+    assert(safe and cvars.shadowMode == "3" and cvars.shadowNumCascades == "1", "cascades : sortie de combat")
+    local source = io.open("Measure.lua"):read("*a")
+    assert(not source:find("shadowNumCascades = ", 1, true), "cascades : pas mesuré")
+end
 -- waterDetail 3 fait planter le client : une valeur sauvegardée à 3 redescend à 2.
 Load({ values = { waterDetail = 3 } })
 assert(PanoramaDB.values.waterDetail == 2, "waterDetail plafonné à 2")
@@ -1764,6 +1837,7 @@ assert(loadfile("VersionCheck.lua"))("Panorama", nsVersion)
 assert(nsVersion.IsNewerVersion(nsVersion.ParseVersion("1.10.0"), nsVersion.ParseVersion("1.9.4")), "1.10.0 plus récente que 1.9.4")
 assert(not nsVersion.ParseVersion("1.10.0-alpha") and not nsVersion.ParseVersion("|cff1.2.3")
        and not nsVersion.ParseVersion("1.2.3-beta1|r"), "texte mal formé refusé")
+assert(not nsVersion.ParseVersion("1.99999999999999999999.0"), "nombre démesuré refusé")
 local beta1, beta2 = nsVersion.ParseVersion("1.10.0-beta1"), nsVersion.ParseVersion("1.10.0-beta2")
 assert(nsVersion.IsNewerVersion(beta2, beta1) and nsVersion.IsNewerVersion(nsVersion.ParseVersion("1.10.0"), beta2)
        and nsVersion.IsNewerVersion(beta1, nsVersion.ParseVersion("1.9.4")), "bêta : après la précédente, avant la stable")
@@ -1993,6 +2067,9 @@ assert(#counters == 0, "compteur caché : aucune frame créée")
 nsFps.db.fpsCounter = { show = true, point = 5, x = "a" }
 nsFps.UpdateFpsCounter()
 assert(#counters == 1 and counters[1].point == "TOP" and counters[1].shown == true, "compteur : affiché, position repliée")
+nsFps.db.fpsCounter.point, nsFps.db.fpsCounter.x, nsFps.db.fpsCounter.y = "HAUT", 1, 1
+nsFps.UpdateFpsCounter()
+assert(counters[1].point == "TOP", "compteur : point inconnu replié")
 nsFps.db.fpsCounter.show = false
 nsFps.UpdateFpsCounter()
 assert(#counters == 1 and counters[1].shown == false, "compteur : caché sans nouvelle frame")
@@ -2091,6 +2168,7 @@ do
     assert(loadfile("Camera.lua"))("Panorama", cam)
     CreateFrame = savedCreateFrame
     cam.db = {}
+    cam.Checkpoint = function() end
     cam.LoadCamera(cam.db)
     assert(cam.db.camera.rotateSpeed == 3 and cam.db.camera.orbitDirection == "left", "défauts de la caméra")
     cam.CameraMove("left")
@@ -2102,10 +2180,9 @@ do
     cam.CameraToggleOrbit()
     assert(cam.CameraOrbiting() and cam.CameraMoving("left") and cam.CameraMoving("up")
         and cam.CameraMoving("zoomOut"), "orbite : trois axes")
-    cam.SetCameraSpeed("rotateSpeed", 50)
+    cam.SetCameraOption("rotateSpeed", 50)
     assert(calls[#calls] == "LeftStart 0.5", "vitesse changée en mouvement : appliquée")
-    cam.db.camera.orbitZoom = false
-    cam.RestartOrbit()
+    cam.SetCameraOption("orbitZoom", false)
     assert(cam.CameraOrbiting() and not cam.CameraMoving("zoomOut"), "réglage d'orbite appliqué en cours")
     local before = #calls
     cameraHandler(nil, "PLAYER_REGEN_DISABLED")
@@ -2126,10 +2203,10 @@ end
 -- Preset du joueur nommé comme une commande caméra : renommé au chargement, sans écraser un autre.
 do
     local nsWords = Load({ values = {}, userPresets = { { name = "Stop", values = {} },
-        { name = "stop 2", values = {} }, { name = "orbit", values = {} } } })
+        { name = "stop 2", values = {} }, { name = "orbit", values = {} }, { name = "measure", values = {} } } })
     local names = {}
     for _, user in ipairs(nsWords.db.userPresets) do names[#names + 1] = user.name end
-    assert(table.concat(names, ",") == "Stop 3,stop 2,orbit 2", "presets renommés : " .. table.concat(names, ","))
+    assert(table.concat(names, ",") == "Stop 3,stop 2,orbit 2,measure 2", "presets renommés : " .. table.concat(names, ","))
 end
 
 -- Réinitialiser : vitesses et orbite de la caméra aux défauts, personnage masqué conservé.
@@ -2147,6 +2224,30 @@ do
     local camera = nsCamReset.db.camera
     assert(camera.rotateSpeed == 3 and camera.orbitZoom == true and camera.playerHidden == true
         and not nsCamReset.CameraMoving("left"), "réinitialisation de la caméra")
+    nsCamReset.Undo()
+    camera = nsCamReset.db.camera
+    assert(camera.rotateSpeed == 50 and camera.orbitZoom == false and camera.playerHidden == true,
+        "Reset all annulé : caméra rendue, personnage toujours masqué")
+    nsCamReset.Redo()
+    assert(nsCamReset.db.camera.rotateSpeed == 3 and nsCamReset.db.camera.orbitZoom == true, "Rétablir : défauts")
+    nsCamReset.Undo()
+
+    -- Une vitesse est un pas à elle seule ; le mouvement en cours suit, masquer n'est pas un pas.
+    nsCamReset.CameraMove("left")
+    nsCamReset.SetCameraOption("rotateSpeed", 20)
+    nsCamReset.SetCameraOption("rotateSpeed", 20)
+    nsCamReset.SetCameraOption("orbitDirection", "right")
+    nsCamReset.TogglePlayerHidden()
+    nsCamReset.Undo()
+    assert(nsCamReset.db.camera.orbitDirection == "left" and nsCamReset.db.camera.rotateSpeed == 20
+        and nsCamReset.db.camera.playerHidden == false, "sens de l'orbite annulé seul")
+    local started
+    local savedStart = MoveViewLeftStart
+    MoveViewLeftStart = function(speed) started = speed end
+    nsCamReset.Undo()
+    MoveViewLeftStart = savedStart
+    assert(nsCamReset.db.camera.rotateSpeed == 50 and started == 0.5 and nsCamReset.CameraMoving("left"),
+        "vitesse annulée en mouvement : appliquée")
 end
 
 -- Fenêtre caméra : construite sur des cadres factices, ouverte et fermée, Lent/Moyen/Rapide.
@@ -2181,10 +2282,1081 @@ do
     nsWindow.ToggleCameraWindow()
     nsWindow.UpdateCameraBlock()
     assert(UISpecialFrames[1] == "PanoramaCameraFrame", "fenêtre caméra fermée par Échap")
-    nsWindow.SetCameraSpeed("zoomSpeed", 100)
+    nsWindow.SetCameraOption("zoomSpeed", 100)
     assert(nsWindow.db.camera.zoomSpeed == 100, "Rapide : 100 %")
     nsWindow.ToggleCameraWindow()
     CreateFrame, UISpecialFrames = savedCreateFrame, savedSpecial
 end
+
+-- Blocs dans une fonction : Lua 5.1 limite un corps à 200 variables locales.
+-- Revue générale : valeurs hors liste, Reset all et préréglage en combat, réessai repris par /pano apply.
+;(function()
+    local function Write(name, value) cvars[name] = value written[#written + 1] = name return true end
+    local refused = false
+    C_CVar.SetCVar = function(name, value)
+        if refused and name == "farclip" then return false end
+        return Write(name, value)
+    end
+    local function Farclip(ns) return FindSetting(ns.settings, "farclip") end
+    local function Set(ns, setting, value)
+        ns.Checkpoint()
+        local previous = ns.db.values[setting.cvar]
+        ns.db.values[setting.cvar] = value
+        ns.Change(setting, previous)
+    end
+    instance, mapID, now = { false }, 1429, 1000
+    local lines = {}
+    print = function(message) lines[#lines + 1] = message end
+
+    local nsOdd = Load({ schema = 2, values = {} }, { shadowTextureSize = "512" })
+    assert(nsOdd.db.values.shadowTextureSize == 512, "valeur du jeu hors liste reprise")
+    nsOdd.ApplyPreset(1)
+    assert(cvars.shadowTextureSize ~= "512", "préréglage Bas écrit sur les ombres")
+    nsOdd.Undo()
+    assert(cvars.shadowTextureSize == "512", "Annuler rend la valeur hors liste")
+
+    -- Reset all en combat : réglage gardé jusqu'à l'écriture, puis rendu au jeu.
+    local saved = { schema = 2, values = { farclip = 3000 }, touched = { farclip = true }, origin = { farclip = 1000 } }
+    local nsFight = Load(saved, { farclip = "3000" })
+    combat, lines = true, {}
+    nsFight.ResetAll()
+    assert(cvars.farclip == "3000" and nsFight.db.touched.farclip, "Reset all en combat : en attente")
+    assert(table.concat(lines, "\n"):find(nsFight.L.MSG_APPLIED_AFTER_COMBAT, 1, true), "attente annoncée")
+    combat = false
+    handler(frame, "PLAYER_REGEN_ENABLED")
+    assert(cvars.farclip == "1000" and not nsFight.db.touched.farclip, "fin de combat : écrit, rendu au jeu")
+    -- Annulé avant la fin du combat : le réglage reste à Panorama.
+    Set(nsFight, Farclip(nsFight), 2000)
+    combat = true
+    nsFight.ResetAll()
+    nsFight.Undo()
+    combat = false
+    handler(frame, "PLAYER_REGEN_ENABLED")
+    assert(cvars.farclip == "2000" and nsFight.db.touched.farclip, "Reset all annulé en combat")
+    -- Même chose quand le défaut égale la valeur du joueur : Annuler n'a rien à réécrire.
+    Set(nsFight, Farclip(nsFight), 1000)
+    combat = true
+    nsFight.ResetAll()
+    nsFight.ApplyFilters()
+    nsFight.Undo()
+    combat = false
+    handler(frame, "PLAYER_REGEN_ENABLED")
+    assert(cvars.farclip == "1000" and nsFight.db.touched.farclip, "défaut égal : réglage gardé")
+
+    -- /pano apply pendant un réessai : la valeur demandée, pas celle relue dans le jeu.
+    local nsAgain = Load({ schema = 2, values = { farclip = 1000 } })
+    refused = true
+    Set(nsAgain, Farclip(nsAgain), 2500)
+    refused = false
+    assert(nsAgain.db.values.farclip == 1000, "refus : valeur du jeu relue")
+    SlashCmdList.PANORAMA("apply")
+    assert(cvars.farclip == "2500" and nsAgain.db.values.farclip == 2500, "/pano apply : valeur demandée écrite")
+
+    -- Noms des donjons gardés par Reset all ; carte perdue non comptée en donjon.
+    nsAgain.db.ambiance.instanceNames[-33] = "Ombrecroc"
+    nsAgain.ResetAll()
+    assert(nsAgain.db.ambiance.instanceNames[-33] == "Ombrecroc", "Reset all : noms des donjons gardés")
+    assert(nsAgain.CurrentZone() == 1429, "zone connue")
+    mapID = nil
+    nsAgain.CurrentZone()
+    instance, instanceName, instanceID, now = { true, "party" }, "Ombrecroc", 33, now + 1000
+    assert(nsAgain.CurrentZone() == -33, "donjon")
+    instance = { false }
+    assert(nsAgain.CurrentZone() == 1429, "sortie de donjon, carte pas encore lisible : zone d'avant gardée")
+    mapID = 1429
+
+    -- Zone illisible, parente d'une sous-zone : pas d'erreur au chargement.
+    local nsBroken = Load({ values = {}, ambiance = { zones = { [1429] = 5, ["1429|Ferme"] = {} } } })
+    assert(nsBroken.db.ambiance.zones[1429] == nil and nsBroken.db.ambiance.zones["1429|Ferme"].tint,
+        "zone illisible oubliée, sous-zone complétée")
+    print = realPrint
+end)()
+
+-- Choix guidé : mode changé ailleurs pendant que la fenêtre est ouverte, puis Fermer.
+nsFirst.db = PanoramaDB
+nsFirst.ShowFirstLaunch()
+PanoramaDB.ambiance.enabled = true
+apply.OnClick()
+assert(PanoramaDB.ambiance.enabled, "Fermer garde le mode changé ailleurs")
+
+-- Menu ouvert redessiné : même sous-menu, défilement gardé ; menu contextuel fermé avec son bouton.
+;(function()
+    local frames = {}
+    local function Region()
+        local region = { shown = true, scripts = {}, offset = 0 }
+        function region:IsShown() return self.shown end
+        function region:Show() self.shown = true end
+        function region:Hide()
+            local was = self.shown
+            self.shown = false
+            if was and self.scripts.OnHide then self.scripts.OnHide(self) end
+        end
+        function region:SetShown(shown) self.shown = shown end
+        function region:SetScript(name, fn) self.scripts[name] = fn end
+        region.HookScript = region.SetScript
+        function region:GetParent() return UIParent end
+        function region:GetWidth() return 100 end
+        region.GetStringWidth = region.GetWidth
+        function region:IsEnabled() return true end
+        function region:SetText(text) self.text = text end
+        function region:GetVerticalScroll() return self.offset end
+        function region:SetVerticalScroll(offset) self.offset = offset end
+        function region:CreateTexture() return Region() end
+        region.CreateFontString = region.CreateTexture
+        return setmetatable(region, { __index = function(_, key)
+            if key:find("^%u") and key ~= "OnButtonStateChanged" then return function() end end
+        end })
+    end
+    local savedCreateFrame, savedTooltip, savedParent = CreateFrame, GameTooltip, UIParent
+    UIParent, GameTooltip = Region(), Region()
+    CreateFrame = function(kind)
+        local region = Region()
+        region.kind = kind
+        frames[#frames + 1] = region
+        return region
+    end
+    local nsList = {}
+    assert(loadfile("DropdownMenu.lua"))("Panorama", nsList)
+    local extra = 30
+    local dropdown = nsList.CreateDropdown(UIParent, 100)
+    dropdown:SetupMenu(function(_, root)
+        root:CreateRadio("Seul", function() return false end, function() end, 0)
+        local sub = root:CreateButton("Toutes")
+        for index = 1, extra do
+            sub:CreateCheckbox("Zone " .. index, function() return false end, function() end, index)
+        end
+    end)
+    dropdown:OpenMenu()
+    local scroll
+    local function Row(text)
+        for _, region in ipairs(frames) do
+            if region.kind == "ScrollFrame" then scroll = region end
+            if region.kind == "Button" and region.shown and region.text and region.text.text == text then return region end
+        end
+    end
+    local function Click(text) local row = Row(text) row.scripts.OnClick(row) end
+    Click("Toutes")
+    assert(Row("Zone 30") and not Row("Seul"), "sous-menu ouvert")
+    scroll.offset = 200
+    dropdown:GenerateMenu()
+    assert(Row("Zone 30") and scroll.offset == 200, "menu redessiné : sous-menu et défilement gardés")
+    Click("Zone 12")
+    assert(Row("Zone 30") and scroll.offset == 200, "case cochée : défilement gardé")
+    extra = 20
+    dropdown:GenerateMenu()
+    assert(scroll.offset == 100, "liste plus courte : défilement borné")
+    extra = 0
+    dropdown:GenerateMenu()
+    assert(Row("Seul") and scroll.offset == 0, "sous-menu disparu : niveau au-dessus")
+    dropdown:CloseMenu()
+    local button = Region()
+    nsList.OpenContextMenu(button, function(_, root) root:CreateTitle("Titre") end)
+    assert(Row("Titre").shown, "menu contextuel ouvert")
+    local list
+    for _, region in ipairs(frames) do if region.scripts.OnKeyDown then list = region end end
+    assert(list.shown)
+    button:Hide()
+    assert(not list.shown, "bouton caché : menu contextuel fermé")
+    CreateFrame, GameTooltip, UIParent = savedCreateFrame, savedTooltip, savedParent
+end)()
+
+-- Plafond hardMax dépassé dans un lieu, client qui envoie CVAR_UPDATE pendant SetCVar : valeur du lieu
+-- reposée en une écriture, réglage du joueur gardé, même si le lieu avait d'abord été refusé.
+for _, refusedFirst in ipairs({ false, true }) do
+    (function()
+        local savedSetCVar, refuseWater, writes = C_CVar.SetCVar, false, 0
+        C_CVar.SetCVar = function(name, value)
+            if refuseWater and name == "waterDetail" then return false end
+            cvars[name] = value
+            if name == "waterDetail" then
+                writes = writes + 1
+                handler(frame, "CVAR_UPDATE", name)
+            end
+            return true
+        end
+        instance, mapID, subzoneText, combat = { false }, 1429, "", false
+        local nsCap = Load({ schema = 2, values = { waterDetail = 2 }, touched = { waterDetail = true } },
+            { waterDetail = "2" })
+        local placed
+        nsCap.PlacePreset = function() return placed end
+        handler(frame, "VARIABLES_LOADED")
+        handler(frame, "PLAYER_ENTERING_WORLD")
+        handler(frame, "PLAYER_LOGIN")
+        FinishLoad()
+        placed, refuseWater = 1, refusedFirst
+        nsCap.ApplyPlacePreset()
+        assert(cvars.waterDetail == (refusedFirst and "2" or "0"), "préréglage du lieu, refusé ou non")
+        refuseWater, writes, cvars.waterDetail = false, 0, "4"
+        handler(frame, "CVAR_UPDATE", "waterDetail")
+        assert(cvars.waterDetail == "0" and writes == 1, "plafond dépassé : valeur du lieu, une écriture")
+        assert(nsCap.db.values.waterDetail == 2, "plafond dépassé : réglage du joueur gardé")
+        C_CVar.SetCVar = savedSetCVar
+    end)()
+end
+
+-- Teinte vivante : un fondu part de la teinte à l'écran, sans saut, et continue de varier.
+;(function()
+    instance, mapID, subzoneText, combat, hour, isDayTime, bands = { false }, 1429, "", false, 12, true, {}
+    local nsDrift = Load({ values = {}, filters = { tintDrift = true, autoDayNight = true,
+        tintDay = 1, tintDayStrength = 60, tintNight = 0 } })
+    nsDrift.ApplyFilters()
+    local plain = bands[1].color[3]
+    frame.onUpdate(frame, 2)
+    local before = bands[1].color[3]
+    assert(before ~= plain, "teinte vivante : varie")
+    isDayTime, hour = false, 0
+    nsDrift.UpdateAmbiance()
+    assert(math.abs(bands[1].color[3] - before) < 1e-9, "fondu vers la nuit sans teinte : pas de saut")
+end)()
+
+-- Mesure (Measure.lua, MeasureWindow.lua) sur un PC simulé : temps d'image tiré des CVars, avec bruit.
+;(function()
+    instance, mapID, subzoneText, combat, hour, placed = { false }, 1429, "Goldshire", false, 12, nil
+    local savedCreateFrame, savedSetCVar, savedPrint, savedGetTime = CreateFrame, C_CVar.SetCVar, print, GetTime
+    local clock, moving, windowUpdates, chat, seed = 100, false, 0, {}, 7
+    print = function(text) chat[#chat + 1] = text end
+    GetTime = function() return clock end
+    GetZoneText = function() return "Elwynn" end
+    IsPlayerMoving = function() return moving end
+    UnitOnTaxi = function() return false end
+    InCinematic = function() return false end
+    IsCpuBound = function() return false end
+    UpdateWindow = function() windowUpdates = windowUpdates + 1 end
+    geterrorhandler = function() return error end
+
+    -- Widget factice : toute méthode inconnue ne fait rien.
+    local function Widget()
+        local widget = { scripts = {}, shown = true }
+        function widget:SetScript(name, action) self.scripts[name] = action end
+        widget.events = {}
+        function widget:RegisterEvent(event) self.events[event] = true end
+        function widget:IsShown() return self.shown end
+        function widget:Show() self:SetShown(true) end
+        function widget:Hide() self:SetShown(false) end
+        function widget:SetShown(shown)
+            if shown == self.shown then return end
+            self.shown = shown
+            local action = self.scripts[shown and "OnShow" or "OnHide"]
+            if action then action(self) end
+        end
+        function widget:SetText(text) self.text = text end
+        function widget:SetEnabled(enabled) self.enabled = enabled end
+        function widget:GetStringWidth() return 50 end
+        function widget:CreateFontString() return Widget() end
+        function widget:CreateTexture() return Widget() end
+        function widget:GetFontString() return Widget() end
+        widget.TitleText = { SetText = function() end }
+        return setmetatable(widget, { __index = function(_, key)
+            if type(key) == "string" and key:find("^%u") then return function() end end
+        end })
+    end
+
+    local RAW = { farclip = "2000", shadowLevel = "2", SSAO = "3", sunShafts = "2", waterDetail = "2",
+        useTargetFPS = "1", targetFPS = "60", DynamicRenderScale = "0", useMaxFPS = "1", maxFPS = "60",
+        useMaxFPSBk = "1", vsync = "1" }
+    local noise, drifting, spike, slower
+    -- Coût vrai en ms : les plafonds actifs bloquent à 60 images.
+    local function FrameTime()
+        local ms = 8 + tonumber(cvars.farclip) * 0.002 + tonumber(cvars.shadowLevel) * 1.5 + tonumber(cvars.SSAO) * 0.5
+        seed = (seed * 16807) % 2147483647
+        ms = ms * (1 + (seed / 2147483647 - 0.5) * noise)
+        if drifting then ms = ms * (1 + 0.5 * math.floor(clock / 5 % 2)) end
+        -- Une secousse de 2 s, une seule fois ; puis un endroit devenu plus lourd d'un coup.
+        if spike and clock >= spike and clock < spike + 2 then ms = ms * 2 end
+        ms = ms * (slower or 1)
+        if cvars.useMaxFPS ~= "0" or cvars.vsync ~= "0" then ms = math.max(ms, 1000 / 60) end
+        return ms / 1000
+    end
+
+    local nsM, driver, frames
+    local refuse = {}
+    local function LoadMeasureFiles(ns)
+        frames = {}
+        CreateFrame = function(_, name)
+            local widget = Widget()
+            frames[#frames + 1] = widget
+            if name then frames[name] = widget end
+            return widget
+        end
+        ns.CreateDropdown = function()
+            local dropdown = Widget()
+            function dropdown:SetupMenu(generator) self.generator = generator end
+            return dropdown
+        end
+        ns.FormatValue = function(_, value) return tostring(value) end
+        ns.CommitTyping = function() end
+        assert(loadfile("Measure.lua"))("Panorama", ns)
+        driver = frames[1]
+        assert(loadfile("MeasureWindow.lua"))("Panorama", ns)
+    end
+    -- Comme le jeu : fichiers de la mesure chargés avant ADDON_LOADED, puis connexion complète. `refused` :
+    -- CVars que le jeu refuse dès le chargement. `beforeEnd` : juste avant la fin du chargement.
+    local function Session(saved, raw, refused, beforeEnd)
+        for cvar in pairs(refuse) do refuse[cvar] = nil end
+        for _, cvar in ipairs(refused or {}) do refuse[cvar] = true end
+        noise, drifting, spike, slower, moving, combat = 0.04, false, nil, nil, false, false
+        CreateFrame = savedCreateFrame
+        C_CVar.SetCVar = function(name, value)
+            if refuse[name] then return false end
+            local changed = cvars[name] ~= value
+            local result = savedSetCVar(name, value)
+            -- Le jeu prévient pendant l'écriture (CVAR_UPDATE synchrone), une fois l'événement écouté.
+            local function Updated(cvar) if frame.events.CVAR_UPDATE then handler(frame, "CVAR_UPDATE", cvar) end end
+            Updated(name)
+            -- CVar maîtresse : le jeu change aussi celles qu'elle couvre.
+            if name == "graphicsComputeEffects" and changed then
+                for cvar, covered in pairs({ SSAO = value == "0" and "0" or "4", sunShafts = value == "0" and "0" or "1" }) do
+                    savedSetCVar(cvar, covered)
+                    Updated(cvar)
+                end
+            end
+            return result
+        end
+        nsM = Load(saved, raw or RAW, LoadMeasureFiles)
+        nsM.RefreshOptions = nsM.RefreshMeasure
+        for _, event in ipairs({ "PLAYER_LOGIN", "VARIABLES_LOADED", "PLAYER_ENTERING_WORLD" }) do handler(frame, event) end
+        if beforeEnd then beforeEnd() end
+        -- Seule la passe finale est lancée ici ; les reprises restent aux tests.
+        for index, timer in ipairs(timers) do
+            if timer.delay == 4.35 then
+                table.remove(timers, index)
+                timer.callback()
+                break
+            end
+        end
+        for index = #timers, 1, -1 do if timers[index].delay == 30 then table.remove(timers, index) end end
+        assert(nsM.ready, "chargement terminé")
+        return nsM
+    end
+    -- Lance les minuteries en attente, `limit` au plus.
+    local function RunTimers(limit)
+        local count = 0
+        while #timers > 0 and count < limit do
+            table.remove(timers, 1).callback()
+            count = count + 1
+        end
+        return count
+    end
+    local function Tick(limit, stop)
+        local count = 0
+        while nsM.MeasureRunning() and count < limit and not (stop and stop()) do
+            local elapsed = FrameTime()
+            clock, count = clock + elapsed, count + 1
+            driver.scripts.OnUpdate(driver, elapsed)
+        end
+        return count
+    end
+    local function CheckRestored(raw, label)
+        for cvar, value in pairs(raw or RAW) do
+            assert(cvars[cvar] == value, label .. " : " .. cvar .. " = " .. tostring(cvars[cvar]))
+        end
+        assert(next(nsM.db.measureHeld) == nil, label .. " : rien à rendre")
+    end
+    local function Near(value, expected, tolerance, label)
+        assert(math.abs(value - expected) <= tolerance, label .. " : " .. value .. " au lieu de " .. expected)
+    end
+
+    -- Mesure complète : gains vrais retrouvés malgré le bruit, le reste nul, tout rendu.
+    Session({ values = {} })
+    nsM.ToggleMeasureWindow()
+    local valuesBefore = {}
+    for cvar, value in pairs(nsM.db.values) do valuesBefore[cvar] = value end
+    nsM.StartMeasure()
+    assert(cvars.useMaxFPS == "0" and cvars.vsync == "0" and cvars.useTargetFPS == "0", "plafonds coupés")
+    Tick(1e6)
+    assert(nsM.MeasureEnd() == "done", "fin : " .. tostring(nsM.MeasureEnd()))
+    CheckRestored(nil, "mesure complète")
+    for cvar, value in pairs(valuesBefore) do assert(nsM.db.values[cvar] == value, "réglage du joueur intact : " .. cvar) end
+    assert(not nsM.CanUndo(), "mesure : aucun pas d'annulation")
+    assert(windowUpdates == 2, "synchro verticale : fenêtre mise à jour deux fois")
+    local measure = nsM.db.measure
+    local trueMs = 8 + 4 + 3 + 1.5
+    Near(measure.ms, trueMs, 0.4, "temps de base")
+    local function Lowest(cvar, from)
+        local best
+        for _, option in ipairs((from or measure).results[cvar].options) do
+            if not best or option.ms > best.ms then best = option end
+        end
+        return best
+    end
+    Near(Lowest("farclip").ms, 1600 * 0.002, 0.5, "distance")
+    Near(Lowest("shadowLevel").ms, 3, 0.5, "ombres")
+    Near(Lowest("SSAO").ms, 1.5, 0.5, "occlusion")
+    assert(measure.results.sunShafts.state == "none" and measure.results.waterDetail.state == "none", "sans effet : nul")
+    assert(#measure.results.shadowLevel.options == 2, "valeur intermédiaire mesurée")
+    assert(nsM.MeasuredGain(FindSetting(nsM.settings, "shadowLevel")):find("Goldshire", 1, true), "infobulle")
+    assert(nsM.MeasuredGain(FindSetting(nsM.settings, "sunShafts")):find("Goldshire", 1, true), "infobulle, nul")
+
+    -- Objectif : atteint, à portée, hors de portée ; application vérifiée, annulable en un pas.
+    measure.target = 30
+    assert(nsM.MeasureProposal().state == "reached", "objectif déjà atteint")
+    measure.target = 240
+    assert(nsM.MeasureProposal().state == "short", "objectif hors de portée")
+    measure.target = 75
+    local proposal = nsM.MeasureProposal()
+    assert(proposal.state == "ok" and proposal.fps >= 75 and #proposal.changes > 0, "objectif à portée")
+    nsM.ApplyMeasureProposal()
+    assert(nsM.MeasureRunning().kind == "verify", "vérification lancée")
+    Tick(1e5)
+    local reason, fps = nsM.MeasureEnd()
+    assert(reason == "verified" and fps > 72, "vérifié : " .. tostring(fps))
+    Near(measure.scale, 1, 0.2, "correction")
+    assert(nsM.MeasureProposal().state == "reached" or nsM.MeasureFps() > 70, "après application")
+    assert(cvars.useMaxFPS == "1" and cvars.vsync == "1", "plafonds rendus après vérification")
+    nsM.Undo()
+    for _, cvar in ipairs({ "farclip", "shadowLevel", "SSAO" }) do assert(cvars[cvar] == RAW[cvar], "annulé : " .. cvar) end
+    assert(not nsM.CanUndo(), "un seul pas")
+
+    -- Objectif 75 : une seule baisse assez forte vaut mieux que plusieurs, une par famille.
+    nsM.db.measure = { place = "x", ms = 20, scale = 1, target = 60, results = {
+        shadowLevel = { from = 2, state = "gain", options = { { value = 1, ms = 2, steps = 1 }, { value = 0, ms = 4, steps = 2 } } },
+        shadowMode = nil,
+        SSAO = { from = 3, state = "gain", options = { { value = 0, ms = 3.5, steps = 3 } } },
+        sunShafts = { from = 2, state = "gain", options = { { value = 0, ms = 3.4, steps = 2 } } } } }
+    proposal = nsM.MeasureProposal()
+    assert(proposal.state == "ok" and #proposal.changes == 1 and proposal.changes[1].setting.cvar == "sunShafts", "moindre perte")
+    -- Valeur changée depuis la mesure : réglage ignoré.
+    nsM.db.values.sunShafts = 1
+    proposal = nsM.MeasureProposal()
+    assert(proposal.changes[1].setting.cvar == "SSAO", "valeur inconnue ignorée")
+
+    -- Arrêts : tout est rendu, résultats partiels gardés.
+    for event, expected in pairs({ PLAYER_REGEN_DISABLED = "combat", PLAYER_STARTED_MOVING = "moved",
+            PLAYER_STARTED_TURNING = "moved", PLAYER_STARTED_LOOKING = "moved", LOADING_SCREEN_ENABLED = "screen",
+            PLAYER_LEAVING_WORLD = "screen", CINEMATIC_START = "screen", PLAY_MOVIE = "screen",
+            DISPLAY_SIZE_CHANGED = "screen", GX_RESTARTED = "screen" }) do
+        Session({ values = {} })
+        nsM.StartMeasure()
+        Tick(1e6, function() return nsM.db.measure and nsM.db.measureHeld.shadowLevel end)
+        assert(nsM.MeasureRunning(), "arrêt en cours d'essai")
+        assert(driver.events[event], "événement écouté : " .. event)
+        driver.scripts.OnEvent(driver, event)
+        assert(nsM.MeasureEnd() == expected and not nsM.MeasureBusy(), event)
+        CheckRestored(nil, event)
+        assert(nsM.db.measure.results.farclip, "résultats partiels")
+    end
+
+    -- Changement du joueur pendant un essai : sa valeur gardée, le reste rendu.
+    Session({ values = {} })
+    nsM.StartMeasure()
+    Tick(1e6, function() return nsM.db.measureHeld.farclip end)
+    savedSetCVar("SSAO", "1")
+    handler(frame, "CVAR_UPDATE", "SSAO")
+    assert(nsM.MeasureEnd() == "changed" and cvars.SSAO == "1" and nsM.db.values.SSAO == 1, "changement du joueur")
+    assert(cvars.farclip == "2000" and cvars.vsync == "1" and next(nsM.db.measureHeld) == nil, "le reste rendu")
+    -- Le jeu repasse le brouillard à 4 tout seul : la mesure continue et rend 3.
+    local FOG = { volumeFog = "1", volumeFogLevel = "3" }
+    for cvar, value in pairs(RAW) do FOG[cvar] = value end
+    Session({ values = {} }, FOG)
+    nsM.StartMeasure()
+    savedSetCVar("volumeFogLevel", "4")
+    handler(frame, "CVAR_UPDATE", "volumeFogLevel")
+    assert(nsM.MeasureRunning(), "brouillard à 4 : la mesure continue")
+    Tick(1e6)
+    assert(nsM.MeasureEnd() == "done", "brouillard à 4 : fin")
+    CheckRestored(FOG, "brouillard à 4")
+    -- Par la fenêtre d'options, sur le réglage en cours d'essai.
+    Session({ values = {} })
+    nsM.StartMeasure()
+    Tick(1e6, function() return nsM.db.measureHeld.farclip end)
+    nsM.db.values.farclip = 3000
+    nsM.Apply(FindSetting(nsM.settings, "farclip"))
+    assert(cvars.farclip == "3000" and nsM.MeasureEnd() == "changed", "réglage en cours d'essai changé")
+
+    -- Refus de départ.
+    Session({ values = {} })
+    moving = true
+    nsM.StartMeasure()
+    assert(not nsM.MeasureRunning() and nsM.MeasureEnd() == "moved", "en mouvement")
+    moving, combat = false, true
+    nsM.StartMeasure()
+    assert(nsM.MeasureEnd() == "combat", "en combat")
+    combat, nsM.ready = false, false
+    nsM.StartMeasure()
+    assert(nsM.MeasureEnd() == "wait", "pas prêt")
+
+    -- Jeu encore lent juste après la connexion : la mesure attend une base stable, sans s'arrêter.
+    Session({ values = {} })
+    slower = 2
+    nsM.StartMeasure()
+    local steadyAt = clock + 6
+    Tick(1e6, function() return clock >= steadyAt end)
+    slower = nil
+    Tick(1e6)
+    assert(nsM.MeasureEnd() == "done", "démarrage lent : " .. tostring(nsM.MeasureEnd()))
+    Near(nsM.db.measure.ms, 8 + 4 + 3 + 1.5, 0.4, "démarrage lent : base stable seule")
+    CheckRestored(nil, "démarrage lent")
+
+    -- Endroit instable : la mesure s'arrête, l'ancienne est gardée.
+    Session({ values = {} })
+    nsM.db.measure = measure
+    drifting = true
+    nsM.StartMeasure()
+    Tick(1e6)
+    assert(nsM.MeasureEnd() == "unstable" and nsM.db.measure == measure, "instable")
+    CheckRestored(nil, "instable")
+
+    -- Instable après le calibrage : aucun résultat sûr, l'ancienne mesure est gardée.
+    Session({ values = {} })
+    nsM.db.measure = measure
+    nsM.StartMeasure()
+    Tick(1e6, function() return nsM.db.measureHeld.farclip end)
+    drifting = true
+    Tick(1e6)
+    assert(nsM.MeasureEnd() == "unstable" and nsM.db.measure == measure, "instable après le calibrage")
+    CheckRestored(nil, "instable après le calibrage")
+
+    -- Écriture d'essai refusée ; plafond impossible à couper.
+    Session({ values = {} })
+    refuse.shadowLevel, refuse.vsync = true, true
+    nsM.StartMeasure()
+    Tick(1e6)
+    assert(nsM.db.measure.results.shadowLevel.state == "refused" and nsM.db.measure.capped, "refusés")
+
+    -- Restitution refusée : reprise plus tard, rien d'autre écrit entre-temps.
+    Session({ values = {} })
+    nsM.StartMeasure()
+    Tick(1e6, function() return nsM.db.measureHeld.farclip end)
+    refuse.farclip = true
+    nsM.StopMeasure("stopped")
+    assert(nsM.MeasureBusy() and nsM.db.measureHeld.farclip == "2000", "reste à rendre")
+    nsM.StartMeasure()
+    assert(nsM.MeasureEnd() == "wait", "pas de mesure tant que tout n'est pas rendu")
+    refuse.farclip = nil
+    RunTimers(50)
+    assert(not nsM.MeasureBusy(), "restes rendus")
+    CheckRestored(nil, "reprise")
+
+    -- Coupure sans restitution, PanoramaDB gardée : la connexion suivante rend tout avant de lire les réglages.
+    Session({ values = {} })
+    nsM.StartMeasure()
+    Tick(1e6, function() return nsM.db.measureHeld.farclip end)
+    local crashed, left = nsM.db, {}
+    for cvar in pairs(RAW) do left[cvar] = cvars[cvar] end
+    assert(left.farclip ~= "2000" and left.vsync == "0", "état de la coupure")
+    windowUpdates = 0
+    -- Le client recharge une valeur d'essai après ADDON_LOADED : rendue à la fin du chargement.
+    Session(crashed, left, nil, function()
+        assert(cvars.farclip == "2000" and nsM.db.values.farclip == 2000, "rendu dès ADDON_LOADED")
+        savedSetCVar("farclip", left.farclip)
+    end)
+    CheckRestored(nil, "coupure")
+    assert(nsM.db.values.farclip == 2000 and windowUpdates == 1, "réglages du joueur et fenêtre après coupure")
+
+    -- Erreur dans la mesure : valeurs rendues.
+    Session({ values = {} })
+    nsM.StartMeasure()
+    Tick(1e6, function() return nsM.db.measureHeld.farclip end)
+    local savedRead = nsM.GetCVarValue
+    local thrown
+    geterrorhandler = function() return function(message) thrown = message end end
+    nsM.MeasureRunning().drifts = nil
+    Tick(1e6)
+    nsM.GetCVarValue = savedRead
+    assert(thrown and nsM.MeasureEnd() == "error", "erreur signalée")
+    CheckRestored(nil, "erreur")
+
+    -- Déconnexion, puis données sauvegardées abîmées.
+    Session({ values = {} })
+    nsM.StartMeasure()
+    Tick(1e6, function() return nsM.db.measureHeld.farclip end)
+    windowUpdates = 0
+    handler(frame, "PLAYER_LOGOUT")
+    CheckRestored(nil, "déconnexion")
+    assert(windowUpdates == 1, "/reload : synchro verticale rendue à la fenêtre")
+    local broken = { measureHeld = { farclip = 5, inconnue = "1", vsync = "1" }, measure = { place = "x", ms = 16,
+        scale = 1, target = 61, results = { shadowLevel = { from = "a", state = "gain", options = {} }, absent = {} } } }
+    nsM.LoadMeasure(broken)
+    assert(next(broken.measure.results) == nil and broken.measure.target == nil, "résultats abîmés écartés")
+    assert(broken.measureHeld.farclip == nil and broken.measureHeld.inconnue == nil and broken.measureHeld.vsync == "1", "repères abîmés")
+    cvars.shadowNumCascades = "3"
+    local heldCascades = { measureHeld = { shadowNumCascades = "0" } }
+    local realSet, lowest = C_CVar.SetCVar, 3
+    C_CVar.SetCVar = function(name, value, ...)
+        if name == "shadowNumCascades" then lowest = math.min(lowest, tonumber(value)) end
+        return realSet(name, value, ...)
+    end
+    nsM.LoadMeasure(heldCascades)
+    C_CVar.SetCVar = realSet
+    assert(lowest == 1 and cvars.shadowNumCascades == "1", "cascades : valeur retenue jamais rendue à 0")
+    cvars.shadowNumCascades = nil
+    broken.measure = { place = "x", ms = 0 / 0, scale = 1, results = {} }
+    nsM.LoadMeasure(broken)
+    assert(broken.measure == nil, "temps non numérique")
+
+    -- Fenêtre : fermée, la mesure s'arrête ; interface masquée, elle continue.
+    Session({ values = {} })
+    nsM.ToggleMeasureWindow()
+    local window = frames.PanoramaMeasureFrame
+    nsM.StartMeasure()
+    Tick(2000)
+    window.scripts.OnHide(window)
+    assert(nsM.MeasureRunning(), "interface masquée")
+    nsM.ToggleMeasureWindow()
+    assert(nsM.MeasureEnd() == "stopped", "fenêtre fermée")
+    CheckRestored(nil, "fenêtre fermée")
+
+    -- Liste : les IPS de chaque valeur ; valeur cliquée puis bouton Appliquer, même objectif déjà atteint.
+    Session({ values = {} })
+    nsM.ToggleMeasureWindow()
+    window = frames.PanoramaMeasureFrame
+    nsM.StartMeasure()
+    Tick(1e6)
+    assert(nsM.MeasureEnd() == "done", "liste : mesure finie")
+    nsM.SetMeasureTarget(30)
+    local function ValueRow(cvar, value)
+        for _, widget in ipairs(frames) do
+            if widget.shown and widget.setting and widget.setting.cvar == cvar and widget.value == value then return widget end
+        end
+    end
+    local function Click(widget) widget.scripts.OnClick(widget) end
+    for cvar, values in pairs({ shadowLevel = { 0, 1, 2 }, SSAO = { 0, 1, 2, 3 } }) do
+        local previous = math.huge
+        for _, value in ipairs(values) do
+            local row = assert(ValueRow(cvar, value), cvar .. " : ligne " .. value)
+            local shown = tonumber(row.fps.text:match("%d+"))
+            assert(shown <= previous, cvar .. " : IPS de " .. value)
+            previous = shown
+        end
+        Near(previous, 1000 / nsM.db.measure.ms, 0.6, cvar .. " : IPS du réglage actuel")
+    end
+    Near(tonumber(ValueRow("shadowLevel", 1).fps.text:match("%d+")), 1000 / 15, 2.5, "IPS de la valeur 1")
+    for _, widget in ipairs(frames) do
+        local entry = widget.shown and widget.result
+        assert(not entry or entry.state == "gain", "réglage sans gain listé")
+    end
+    -- Valeur intermédiaire sans gain : masquée, sauf si c'est la valeur actuelle.
+    for _, option in ipairs(nsM.db.measure.results.shadowLevel.options) do
+        if option.value == 1 then
+            local ms = option.ms
+            option.ms = 0
+            nsM.RefreshMeasure()
+            assert(not ValueRow("shadowLevel", 1) and ValueRow("shadowLevel", 0), "valeur sans gain masquée")
+            nsM.db.values.shadowLevel = 1
+            nsM.RefreshMeasure()
+            assert(ValueRow("shadowLevel", 1), "valeur actuelle sans gain listée")
+            nsM.db.values.shadowLevel, option.ms = 2, ms
+            nsM.RefreshMeasure()
+        end
+    end
+    assert(window.apply.enabled == false, "objectif atteint : rien à appliquer")
+    Click(ValueRow("shadowLevel", 1))
+    assert(window.apply.enabled == true, "valeur choisie : Appliquer actif")
+    Near(nsM.MeasureSelection().fps, 1000 / 15, 2.5, "estimation du choix")
+    Click(ValueRow("shadowLevel", 2))
+    assert(window.apply.enabled == false, "valeur actuelle choisie : rien à appliquer")
+    Click(ValueRow("shadowLevel", 1))
+    Click(window.apply)
+    assert(cvars.shadowLevel == "1" and nsM.db.values.shadowLevel == 1 and cvars.farclip == "2000", "choix appliqué, lui seul")
+    Click(ValueRow("SSAO", 0))
+    assert(cvars.SSAO == "3", "clic pendant la vérification ignoré")
+    Tick(1e5)
+    assert(nsM.MeasureEnd() == "verified" and window.apply.enabled == false, "choix vérifié, rien d'autre proposé")
+    Click(window.undo)
+    assert(cvars.shadowLevel == "2" and window.apply.enabled == true, "annulé : le choix peut être réappliqué")
+    Click(window.apply)
+    nsM.StopMeasure("stopped")
+    assert(cvars.shadowLevel == "1", "choix réappliqué")
+    nsM.ApplyValues({ { setting = FindSetting(nsM.settings, "shadowLevel"), value = 2 } })
+    nsM.ApplyValues({ { setting = FindSetting(nsM.settings, "farclip"), value = 3000 } })
+    Click(window.undo)
+    assert(cvars.farclip == "2000" and cvars.shadowLevel == "2" and #nsM.MeasureSelection().changes == 0,
+        "Annuler défait autre chose : le choix ne revient pas")
+    nsM.ApplyValues({ { setting = FindSetting(nsM.settings, "shadowLevel"), value = 1 } })
+    nsM.ApplyValues({ { setting = FindSetting(nsM.settings, "shadowLevel"), value = 0 } })
+    Click(ValueRow("SSAO", 0))
+    assert(#nsM.MeasureSelection().changes == 1, "choix déjà appliqué : ne revient pas sur un réglage changé depuis")
+    nsM.ApplyValues({ { setting = FindSetting(nsM.settings, "shadowLevel"), value = 1 } })
+    Click(ValueRow("SSAO", 3))
+    Click(ValueRow("shadowLevel", 2))
+    Click(window.apply)
+    assert(cvars.shadowLevel == "2", "valeur remontée")
+    nsM.StopMeasure("stopped")
+    -- Nouvel objectif : la proposition revient ; un clic la garde et s'y ajoute.
+    nsM.SetMeasureTarget(75)
+    local offered = #nsM.MeasureSelection().changes
+    assert(offered > 0 and window.apply.enabled, "proposition revenue")
+    nsM.PickMeasure(FindSetting(nsM.settings, "sunShafts"), 0)
+    assert(#nsM.MeasureSelection().changes == offered + 1, "choix ajouté à la proposition")
+    -- Liste vide : réglage instable, ce n'est pas « aucun gain ».
+    local results = nsM.db.measure.results
+    nsM.SetMeasureTarget(144)
+    nsM.db.measure.results = { sunShafts = { from = 2, state = "none", options = {} } }
+    nsM.RefreshMeasure()
+    assert(window.estimate.text == nsM.L.MEASURE_NO_GAIN and window.hint.shown == false, "aucun gain")
+    nsM.db.measure.results.waterDetail = { from = 2, state = "unstable", options = {} }
+    nsM.RefreshMeasure()
+    assert(window.estimate.text == nsM.L.MEASURE_END_UNSTABLE, "réglage instable")
+    nsM.db.measure.results = results
+    nsM.SetMeasureTarget(75)
+    nsM.PickMeasure(FindSetting(nsM.settings, "sunShafts"), 0)
+    -- Lieu qui tient un réglage : son choix est ignoré, son clic aussi.
+    local placeValue = nsM.PlaceValue
+    nsM.PlaceValue = function(setting) if setting.cvar == "sunShafts" then return 1 end return placeValue(setting) end
+    nsM.RefreshMeasure()
+    assert(#nsM.MeasureSelection().changes == offered, "choix tenu par le lieu ignoré")
+    nsM.PickMeasure(FindSetting(nsM.settings, "sunShafts"), 1)
+    nsM.PlaceValue = placeValue
+    assert(#nsM.MeasureSelection().changes == offered + 1, "clic sur un réglage tenu sans effet")
+    moving = true
+    nsM.StartMeasure()
+    moving = false
+    assert(nsM.MeasureEnd() == "moved" and nsM.MeasureSelection().state == "picked", "mesure non partie : choix gardés")
+    nsM.StartMeasure()
+    nsM.StopMeasure("stopped")
+    assert(nsM.MeasureSelection().state ~= "picked", "nouvelle mesure : choix oubliés")
+
+    -- Restitution refusée, puis réglage changé par le joueur : la reprise n'écrase pas son choix.
+    local function StopRefused()
+        Session({ values = {} })
+        nsM.StartMeasure()
+        Tick(1e6, function() return nsM.db.measureHeld.farclip end)
+        refuse.farclip = true
+        nsM.StopMeasure("stopped")
+        assert(nsM.db.measureHeld.farclip == "2000", "restitution refusée")
+    end
+    local farclip = FindSetting(nsM.settings, "farclip")
+    for _, when in ipairs({ "accepté", "refusé", "combat" }) do
+        StopRefused()
+        farclip = FindSetting(nsM.settings, "farclip")
+        if when == "accepté" then refuse.farclip = nil end
+        combat = when == "combat"
+        nsM.db.values.farclip = 3000
+        nsM.Apply(farclip)
+        combat, refuse.farclip = false, nil
+        if when == "combat" then
+            assert(nsM.db.measureHeld.farclip == "3000", "combat : nouveau choix retenu")
+        end
+        RunTimers(50)
+        if when == "combat" then handler(frame, "PLAYER_REGEN_ENABLED") end
+        assert(cvars.farclip == "3000" and nsM.db.values.farclip == 3000 and next(nsM.db.measureHeld) == nil,
+            "choix gardé, " .. when .. " : " .. cvars.farclip)
+    end
+    -- Le joueur choisit justement la valeur d'essai : aucune écriture, donc aucun CVAR_UPDATE.
+    StopRefused()
+    nsM.db.values.farclip = tonumber(cvars.farclip)
+    nsM.Apply(FindSetting(nsM.settings, "farclip"))
+    refuse.farclip = nil
+    RunTimers(50)
+    assert(cvars.farclip == "400" and nsM.db.values.farclip == 400, "valeur d'essai choisie : gardée")
+    Session({ values = {} })
+    nsM.StartMeasure()
+    Tick(1e6, function() return nsM.db.measureHeld.farclip end)
+    nsM.db.values.farclip = tonumber(cvars.farclip)
+    nsM.Apply(FindSetting(nsM.settings, "farclip"))
+    assert(nsM.MeasureEnd() == "changed" and cvars.farclip == "400" and cvars.vsync == "1", "valeur d'essai choisie pendant la mesure")
+    StopRefused()
+    refuse.farclip = nil
+    C_CVar.SetCVar("farclip", "3000")
+    RunTimers(50)
+    assert(cvars.farclip == "3000" and nsM.db.values.farclip == 3000, "/console gardé")
+
+    -- Reprises : rien en combat, 15 hors combat, puis les réglages sont nommés et la valeur reste retenue.
+    StopRefused()
+    combat = true
+    assert(RunTimers(40) == 40 and nsM.MeasureBusy(), "combat : reprises non comptées")
+    combat, chat = false, {}
+    RunTimers(50)
+    assert(not nsM.MeasureBusy() and nsM.db.measureHeld.farclip == "2000", "reprises épuisées")
+    assert(#chat == 1 and chat[1]:find(FindSetting(nsM.settings, "farclip").label, 1, true), "réglage nommé")
+    -- Nouvelle mesure : la valeur d'essai restée n'est pas prise pour celle du joueur.
+    nsM.StartMeasure()
+    assert(nsM.MeasureEnd() == "wait" and nsM.db.measureHeld.farclip == "2000", "mesure refusée, reprises relancées")
+    refuse.farclip = nil
+    RunTimers(50)
+    CheckRestored(nil, "reprises relancées")
+    nsM.StartMeasure()
+    assert(nsM.MeasureRunning(), "mesure possible une fois tout rendu")
+
+    -- Encore refusée à la connexion suivante : la valeur d'essai n'est pas lue comme réglage du joueur.
+    StopRefused()
+    local kept, trial = nsM.db, cvars.farclip
+    left = {}
+    for cvar in pairs(RAW) do left[cvar] = cvars[cvar] end
+    Session(kept, left, { "farclip" })
+    assert(cvars.farclip == trial and nsM.db.values.farclip == 2000 and nsM.MeasureBusy(), "toujours refusée")
+    refuse.farclip = nil
+    RunTimers(50)
+    CheckRestored(nil, "rendue après la connexion")
+    assert(nsM.db.values.farclip == 2000, "réglage du joueur")
+
+    -- Restitution refusée entre deux relevés : mesure arrêtée, base jamais relevée sur la valeur d'essai.
+    Session({ values = {} })
+    nsM.StartMeasure()
+    Tick(1e6, function() return nsM.db.measureHeld.farclip end)
+    refuse.farclip = true
+    Tick(1e6)
+    assert(nsM.MeasureEnd() == "wait" and nsM.db.measureHeld.farclip == "2000" and not nsM.db.measure, "essai non rendu")
+    refuse.farclip = nil
+    RunTimers(50)
+    CheckRestored(nil, "essai non rendu")
+
+    -- Erreur Lua pendant une reprise : signalée, la reprise suivante se fait.
+    StopRefused()
+    local savedWrite = nsM.WriteCVar
+    thrown = nil
+    nsM.WriteCVar = function() error("écriture") end
+    RunTimers(10)
+    assert(thrown and nsM.MeasureBusy() and #timers > 0, "erreur pendant une reprise")
+    nsM.WriteCVar, refuse.farclip = savedWrite, nil
+    RunTimers(50)
+    CheckRestored(nil, "reprise après erreur")
+    geterrorhandler = function() return error end
+
+    -- CVar maîtresse : celles qu'elle entraîne sont retenues pendant l'essai et rendues dans tous les cas.
+    local MASTER = { graphicsComputeEffects = "3" }
+    for cvar, value in pairs(RAW) do MASTER[cvar] = value end
+    local function MasterTrial()
+        Session({ values = {} }, MASTER)
+        nsM.StartMeasure()
+        Tick(1e6, function() return nsM.db.measureHeld.graphicsComputeEffects end)
+        assert(nsM.db.measureHeld.SSAO == "3" and nsM.db.measureHeld.sunShafts == "2", "CVars entraînées retenues")
+    end
+    MasterTrial()
+    Tick(1e6)
+    assert(nsM.MeasureEnd() == "done", "maîtresse : mesure finie")
+    CheckRestored(MASTER, "maîtresse, fin")
+    MasterTrial()
+    nsM.StopMeasure("stopped")
+    CheckRestored(MASTER, "maîtresse, arrêt")
+    MasterTrial()
+    kept, left = nsM.db, {}
+    for cvar in pairs(MASTER) do left[cvar] = cvars[cvar] end
+    Session(kept, left)
+    CheckRestored(MASTER, "maîtresse, coupure")
+    assert(nsM.db.values.SSAO == 3 and nsM.db.values.sunShafts == 2, "maîtresse, réglages du joueur")
+
+    -- Maîtresse seule refusée à l'arrêt : sa reprise n'emporte pas les CVars qu'elle couvre.
+    for _, reconnect in ipairs({ false, true }) do
+        MasterTrial()
+        refuse.graphicsComputeEffects = true
+        nsM.StopMeasure("stopped")
+        assert(nsM.db.measureHeld.SSAO == "3" and nsM.db.measureHeld.vsync == nil, "retenues avec la maîtresse")
+        if reconnect then
+            kept, left = nsM.db, {}
+            for cvar in pairs(MASTER) do left[cvar] = cvars[cvar] end
+            Session(kept, left)
+        end
+        refuse.graphicsComputeEffects = nil
+        RunTimers(50)
+        CheckRestored(MASTER, "maîtresse refusée")
+        assert(nsM.db.values.SSAO == 3 and nsM.db.values.sunShafts == 2, "maîtresse refusée, réglages du joueur")
+    end
+    -- Choix du joueur pendant l'essai d'une maîtresse : gardé quand elle est rendue.
+    MasterTrial()
+    C_CVar.SetCVar("SSAO", "1")
+    assert(nsM.MeasureEnd() == "changed" and cvars.SSAO == "1" and nsM.db.values.SSAO == 1, "choix pendant la maîtresse")
+    assert(cvars.graphicsComputeEffects == "3" and cvars.sunShafts == "2", "le reste rendu")
+    -- CVar que l'essai n'a pas changée, déjà au plus bas : rendre la maîtresse la change, elle est reprise.
+    local LOW = {}
+    for cvar, value in pairs(MASTER) do LOW[cvar] = value end
+    LOW.SSAO = "0"
+    Session({ values = {} }, LOW)
+    nsM.StartMeasure()
+    Tick(1e6, function() return nsM.db.measureHeld.graphicsComputeEffects end)
+    C_CVar.SetCVar("farclip", "3000")
+    assert(cvars.SSAO == "0" and nsM.db.values.SSAO == 0 and cvars.farclip == "3000", "déjà au plus bas")
+    -- Maîtresse en attente de reprise : un choix fait entre-temps (panneau, menu du jeu) lui survit, et seule
+    -- la maîtresse est nommée si les reprises s'épuisent.
+    for _, panel in ipairs({ true, false }) do
+        MasterTrial()
+        refuse.graphicsComputeEffects = true
+        nsM.StopMeasure("stopped")
+        if panel then
+            nsM.ApplyValues({ { setting = FindSetting(nsM.settings, "SSAO"), value = 1 } })
+        else
+            C_CVar.SetCVar("SSAO", "1")
+        end
+        chat = {}
+        RunTimers(50)
+        local name = FindSetting(nsM.settings, "graphicsComputeEffects").label
+        assert(#chat == 1 and chat[1]:find(nsM.L.MSG_MEASURE_HELD:format(name), 1, true), "maîtresse seule nommée")
+        nsM.StartMeasure()
+        refuse.graphicsComputeEffects = nil
+        RunTimers(50)
+        assert(cvars.graphicsComputeEffects == "3" and cvars.SSAO == "1" and nsM.db.values.SSAO == 1
+            and next(nsM.db.measureHeld) == nil, "choix pendant l'attente de la maîtresse")
+    end
+    -- Annulé en combat : même ordre à la sortie du combat.
+    Session({ values = {} }, MASTER)
+    nsM.ApplyValues({ { setting = FindSetting(nsM.settings, "graphicsComputeEffects"), value = 0 } })
+    combat = true
+    nsM.Undo()
+    combat = false
+    handler(frame, "PLAYER_REGEN_ENABLED")
+    CheckRestored(MASTER, "annulé en combat")
+    -- Annuler : la maîtresse d'abord, les autres ensuite.
+    Session({ values = {} }, MASTER)
+    nsM.ApplyValues({ { setting = FindSetting(nsM.settings, "graphicsComputeEffects"), value = 0 } })
+    assert(cvars.SSAO == "0", "maîtresse appliquée")
+    nsM.Undo()
+    CheckRestored(MASTER, "annuler la maîtresse")
+    assert(nsM.db.values.SSAO == 3 and nsM.db.values.sunShafts == 2, "annuler la maîtresse, réglages")
+    -- Proposition avec une maîtresse et une CVar qu'elle couvre : la baisse de celle-ci l'emporte.
+    nsM.db.measure = { place = "x", ms = 20, scale = 1, target = 240, results = {
+        graphicsComputeEffects = { from = 3, state = "gain", options = { { value = 1, ms = 2, steps = 1 } } },
+        SSAO = { from = 3, state = "gain", options = { { value = 1, ms = 2, steps = 1 } } } } }
+    nsM.ApplyMeasureProposal()
+    assert(cvars.SSAO == "1" and cvars.graphicsComputeEffects == "1", "maîtresse écrite en premier")
+    nsM.Undo()
+    CheckRestored(MASTER, "annuler la proposition")
+
+    -- Changement fait dans le panneau, refusé par le jeu, puis /reload avant la reprise : le choix est gardé.
+    StopRefused()
+    nsM.ApplyValues({ { setting = FindSetting(nsM.settings, "farclip"), value = 3000 } })
+    assert(nsM.db.values.farclip == 3000, "choix refusé : gardé dans le panneau")
+    kept, left = nsM.db, {}
+    for cvar in pairs(RAW) do left[cvar] = cvars[cvar] end
+    Session(kept, left)
+    RunTimers(50)
+    assert(cvars.farclip == "3000" and nsM.db.values.farclip == 3000, "choix refusé puis /reload")
+
+    -- Lieu : réglage tenu non essayé ; changement de lieu en cours de mesure repris à la fin.
+    Session({ values = {} })
+    local placeDistance
+    nsM.PlacePreset = function() return nil, placeDistance end
+    placeDistance = 1500
+    nsM.ApplyPlacePreset()
+    assert(cvars.farclip == "1500", "lieu posé")
+    nsM.StartMeasure()
+    for _, candidate in ipairs(nsM.MeasureRunning().candidates) do
+        assert(candidate.setting.cvar ~= "farclip", "réglage tenu par le lieu : pas essayé")
+    end
+    Tick(1e6, function() return nsM.db.measureHeld.shadowLevel end)
+    placeDistance = 1000
+    nsM.ApplyPlacePreset()
+    assert(nsM.MeasureRunning() and cvars.farclip == "1500", "lieu : rien d'écrit pendant la mesure")
+    nsM.StopMeasure("stopped")
+    assert(cvars.farclip == "1000" and nsM.db.values.farclip == 2000, "lieu repris après la mesure")
+
+    -- Réglage refusé avant la mesure : pas de reprise pendant.
+    Session({ values = {} })
+    refuse.waterDetail = true
+    nsM.db.values.waterDetail = 1
+    nsM.Apply(FindSetting(nsM.settings, "waterDetail"))
+    refuse.waterDetail = nil
+    nsM.StartMeasure()
+    RunTimers(3)
+    assert(nsM.MeasureRunning() and cvars.waterDetail == "2", "reprise repoussée")
+    nsM.StopMeasure("stopped")
+    RunTimers(50)
+    assert(cvars.waterDetail == "1", "reprise après la mesure")
+
+    -- Caméra : molette et orbite.
+    local zoom = 10
+    GetCameraZoom = function() return zoom end
+    Session({ values = {} })
+    nsM.StartMeasure()
+    Tick(50)
+    zoom = 12
+    Tick(50)
+    assert(nsM.MeasureEnd() == "moved", "molette")
+    nsM.StartMeasure()
+    Tick(50)
+    nsM.CameraOrbiting = function() return true end
+    Tick(50)
+    assert(nsM.MeasureEnd() == "moved", "orbite")
+    nsM.CameraOrbiting = nil
+    CheckRestored(nil, "caméra")
+    GetCameraZoom = nil
+
+    -- Affichage reconfiguré par la mesure elle-même : ignoré au départ seulement (fin : boucle des arrêts).
+    nsM.StartMeasure()
+    driver.scripts.OnEvent(driver, "DISPLAY_SIZE_CHANGED")
+    assert(nsM.MeasureRunning(), "affichage reconfiguré au départ")
+    nsM.StopMeasure("stopped")
+
+    -- Famille : deux réglages d'ombre se recouvrent, un seul proposé.
+    nsM.db.measure = { place = "x", ms = 20, scale = 1, target = 240, results = {
+        shadowLevel = { from = 2, state = "gain", options = { { value = 0, ms = 4, steps = 2 } } },
+        shadowTextureSize = { from = 2048, state = "gain", options = { { value = 1024, ms = 2, steps = 1 } } } } }
+    cvars.shadowTextureSize, nsM.db.values.shadowTextureSize = "2048", 2048
+    proposal = nsM.MeasureProposal()
+    assert(proposal.state == "short" and #proposal.changes == 1 and proposal.changes[1].setting.cvar == "shadowLevel", "famille")
+
+    -- Une fois prise, la famille compte pour son plus grand gain : plus rien à proposer, rien compté deux fois.
+    nsM.ApplyMeasureProposal()
+    nsM.StopMeasure("stopped")
+    assert(cvars.shadowLevel == "0" and #nsM.MeasureProposal().changes == 0, "famille : ombres coupées")
+    nsM.Undo()
+    nsM.ApplyValues({ { setting = FindSetting(nsM.settings, "shadowTextureSize"), value = 1024 } })
+    Near(nsM.MeasureFps(), 1000 / 18, 0.01, "famille : taille prise")
+    Near(nsM.MeasureProposal().fps, 1000 / 16, 0.01, "famille : ombres après la taille")
+    nsM.ApplyMeasureProposal()
+    nsM.StopMeasure("stopped")
+    assert(cvars.shadowLevel == "0" and cvars.shadowTextureSize == "1024", "famille : les deux prises")
+    Near(nsM.MeasureFps(), 1000 / 16, 0.01, "famille : gain compté une fois")
+
+    -- Appliquer ailleurs : pas de vérification. Combat pendant la vérification : réglages gardés.
+    local function Measured()
+        return { place = "Goldshire", ms = 16.5, scale = 1, target = 75, results = {
+            shadowLevel = { from = 2, state = "gain", options = { { value = 0, ms = 3, steps = 2 } } },
+            farclip = { from = 2000, state = "gain", options = { { value = 400, ms = 3.2, steps = 3 } } } } }
+    end
+    Session({ values = {} })
+    nsM.db.measure = Measured()
+    subzoneText = "Northshire"
+    nsM.ApplyMeasureProposal()
+    assert(not nsM.MeasureRunning() and nsM.MeasureEnd() == "applied" and nsM.db.measure.scale == 1, "appliqué ailleurs")
+    subzoneText = "Goldshire"
+    nsM.Undo()
+    assert(nsM.MeasureEnd() == nil, "annulé : fin périmée")
+    nsM.ApplyMeasureProposal()
+    assert(nsM.MeasureRunning().kind == "verify", "vérification")
+    local applied = cvars.shadowLevel .. cvars.farclip
+    Tick(20)
+    driver.scripts.OnEvent(driver, "PLAYER_REGEN_DISABLED")
+    assert(nsM.MeasureEnd() == "applied" and cvars.shadowLevel .. cvars.farclip == applied and cvars.vsync == "1"
+        and nsM.db.measure.scale == 1, "combat pendant la vérification")
+    -- Endroit devenu plus lourd : pas de gain constaté, l'estimation n'est pas faussée.
+    nsM.Undo()
+    slower = 1.6
+    nsM.ApplyMeasureProposal()
+    Tick(1e5)
+    assert(nsM.MeasureEnd() == "unclear" and nsM.db.measure.scale == 1, "vérification non concluante")
+
+    -- Rien à mesurer : dit, ancienne mesure gardée, plafonds intacts.
+    Session({ values = {} }, { farclip = "185", shadowLevel = "0", gxMultisample = "1", rippleDetail = "0", vsync = "1" })
+    nsM.db.measure = measure
+    nsM.StartMeasure()
+    assert(nsM.MeasureEnd() == "empty" and nsM.db.measure == measure and cvars.vsync == "1", "rien à mesurer")
+    -- Réglage dont le parent est coupé : pas essayé.
+    for parent, expected in pairs({ ["0"] = false, ["1"] = true }) do
+        Session({ values = {} }, { volumeFog = parent, volumeFogLevel = "3" })
+        nsM.StartMeasure()
+        local tried = false
+        for _, candidate in ipairs(nsM.MeasureRunning().candidates) do
+            tried = tried or candidate.setting.cvar == "volumeFogLevel"
+        end
+        assert(tried == expected, "parent coupé")
+    end
+
+    -- Bruit fort : jamais de gain inventé. Secousse isolée pendant un essai : le tour est refait.
+    for try = 1, 6 do
+        Session({ values = {} })
+        noise, seed = 0.30, 1000 + try * 7919
+        nsM.StartMeasure()
+        Tick(1e6)
+        local results = nsM.db.measure.results
+        assert(results.sunShafts.state ~= "gain" and results.waterDetail.state ~= "gain", "faux gain, essai " .. try)
+        assert(results.shadowLevel.state == "gain" and results.farclip.state == "gain", "gain manqué, essai " .. try)
+    end
+    Session({ values = {} })
+    nsM.StartMeasure()
+    Tick(1e6, function() return nsM.db.measureHeld.farclip end)
+    Tick(1e6, function() return not nsM.db.measureHeld.farclip end)
+    spike = clock
+    Tick(1e6)
+    assert(nsM.MeasureEnd() == "done", "secousse : mesure finie")
+    Near(Lowest("farclip", nsM.db.measure).ms, 3.2, 0.5, "secousse : distance")
+
+    for _, code in ipairs(LOCALES) do
+        for _, name in ipairs({ "EMPTY", "UNCLEAR", "WAIT", "APPLIED", "DONE" }) do
+            assert(nsM.locales[code]["MEASURE_END_" .. name], code .. " : " .. name)
+        end
+    end
+
+    CreateFrame, C_CVar.SetCVar, print, GetTime = savedCreateFrame, savedSetCVar, savedPrint, savedGetTime
+end)()
 
 io.write("ok\n")

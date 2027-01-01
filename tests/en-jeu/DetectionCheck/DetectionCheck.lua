@@ -103,14 +103,14 @@ end
 -- `probed` sont relevées avant et remises à la fin. Désactiver Panorama avant : il recopie dans
 -- PanoramaDB chaque CVar écrite (CVAR_UPDATE).
 local BOUND_DELAY = 0.5
--- { CVar, pas, cap }
+-- { CVar, pas, cap }. Jamais shadowNumCascades : 0 avec des ombres actives fait planter le client.
 local probed = {
     { "lodObjectCullSize", 1, 1000 }, { "lodObjectFadeScale", 1, 4000 }, { "groundEffectFade", 1, 4000 },
     { "terrainLodDist", 1, 10000 }, { "wmoLodDist", 1, 10000 }, { "entityLodDist", 1, 500 },
     { "doodadLodScale", 1, 1000 }, { "horizonStart", 1, 80000 }, { "bloomUserMult", 0.1, 10 },
     { "HDRPeakBrightness", 1, 20000 }, { "HDRBrightness", 1, 10000 }, { "HDRFactor", 0.1, 100 },
     { "graphicsComputeEffects", 1, 10 }, { "graphicsLightMode", 1, 10 }, { "graphicsSpellDensity", 1, 10 },
-    { "particleDensity", 1, 1000 }, { "shadowMode", 1, 10 }, { "shadowNumCascades", 1, 10 },
+    { "particleDensity", 1, 1000 }, { "shadowMode", 1, 10 },
     { "componentTexLoadLimit", 1, 1280 }, { "componentTexCacheSize", 1, 1280 }, { "bodyQuota", 1, 2000 },
 }
 -- Valeurs relevées avant la passe, remises à la fin.

@@ -13,7 +13,9 @@ local MODES = { { id = "off", label = "AMBIANCE_FIXED", tip = "MODE_FIXED_TIP" }
 local PRESET_TIPS = { "PRESET_LOW_DESC", "PRESET_MEDIUM_DESC", "PRESET_HIGH_DESC", "PRESET_EXTRA_DESC" }
 
 local window
-local presetChoice, modeChoice = 0, "off"
+-- modeChoice nil : mode pas choisi ici, celui en cours est montré et gardé, même changé ailleurs
+-- pendant que la fenêtre est ouverte.
+local presetChoice, modeChoice = 0, nil
 
 local function CurrentMode()
     return NS.db.ambiance.enabled and "auto" or NS.db.filters.autoDayNight and "daynight" or "off"
@@ -22,8 +24,12 @@ end
 -- Préréglage puis mode d'ambiance choisis : un seul pas d'annulation. NS.ApplyPreset pose le sien
 -- avant d'écrire, mode d'ambiance encore inchangé ; sans préréglage, posé ici.
 local function Apply()
+    local modeChanged = modeChoice ~= nil and modeChoice ~= CurrentMode()
+    if presetChoice == 0 and not modeChanged then
+        window:Hide()
+        return
+    end
     NS.CommitTyping()
-    local modeChanged = modeChoice ~= CurrentMode()
     if presetChoice > 0 then
         NS.ApplyPreset(presetChoice)
     elseif modeChanged then
@@ -40,7 +46,7 @@ end
 
 -- Rien de choisi qui change : le bouton dit Fermer, pas Appliquer.
 local function UpdateApply()
-    local unchanged = presetChoice == 0 and modeChoice == CurrentMode()
+    local unchanged = presetChoice == 0 and (modeChoice or CurrentMode()) == CurrentMode()
     window.apply:SetText(unchanged and CLOSE or L.FIRST_LAUNCH_APPLY)
 end
 
@@ -90,7 +96,7 @@ local function Build()
     Label(L.FIRST_LAUNCH_AMBIANCE, -148)
     local mode = NS.CreateDropdown(window, WIDTH - MENU_X - LABEL_X)
     mode:SetPoint("LEFT", window, "TOPLEFT", MENU_X, -148)
-    local function IsMode(id) return modeChoice == id end
+    local function IsMode(id) return (modeChoice or CurrentMode()) == id end
     local function SetMode(id) modeChoice = id; UpdateApply() end
     mode:SetupMenu(function(_, root)
         for _, entry in ipairs(MODES) do
@@ -109,7 +115,7 @@ end
 -- Ouvre la fenêtre sur l'état actuel : « Mes réglages » et le mode d'ambiance en cours.
 function NS.ShowFirstLaunch()
     if not window then Build() end
-    presetChoice, modeChoice = 0, CurrentMode()
+    presetChoice, modeChoice = 0, nil
     window.preset:GenerateMenu()
     window.mode:GenerateMenu()
     UpdateApply()

@@ -3,12 +3,20 @@
 ## 1.12.0
 
 ### New
+- **Measure my PC** (Options menu, or `/pano measure`): the real FPS cost of each setting on your PC. Stand still;
+  Panorama lowers one costly setting at a time, compares the FPS several times and puts every value back. Only the
+  settings that gain FPS are listed, each useful value (0, 1, 2…) with its FPS and its gain. Click the values you
+  want, or choose a target: Panorama suggests the changes that cost the least to the image, checks the result, and
+  one **Undo** puts everything back. Combat, moving, a loading screen or a changed setting stops the measurement and
+  restores your values. The measured gain also appears in the help of each setting.
+  A preset of yours named `measure` is renamed like those below.
 - **Camera motion** at the top of the Camera tab: rotate, tilt and zoom in either direction, each at its
   own speed (changed while moving, it applies at once); a slow orbit around your character (right-click:
   direction, tilt, zoom out); stop all; hide your character for screenshots. Key bindings for every action
   (Options > Keybindings > Panorama), `/pano orbit`, `/pano stop`, `/pano hideplayer`. Entering combat
   stops every movement; your character comes back when you log out, and after a crash at the next login.
-  **Reset** also puts camera speeds and orbit options back to their defaults. A preset of yours named
+  **Reset** also puts camera speeds and orbit options back to their defaults, and **Undo** covers them like
+  any other setting. A preset of yours named
   `orbit`, `stop`, `hideplayer` or `camera` is renamed (for example `stop 2`) so `/pano <name>` still reaches it.
 - **Camera window** (`/pano camera`, a key binding, or the Camera window button of the Camera tab): the same
   camera controls in a small window you can move, without the options panel, plus a box to type each speed
@@ -16,10 +24,31 @@
 
 ### Changed
 - **Options in a more logical order.** Image tab: volumetric fog moves to Environment; Rendering keeps
-  anti-aliasing, sharpening and bloom; contrast, brightness and gamma get their own section, **Screen
+  sharpening and bloom; contrast, brightness and gamma get their own section, **Screen
   brightness**; Experts subtitles follow the order of the sections above. Camera tab: its section, now **Camera
   and controls**, lists camera first, then raw mouse input and low latency mode (moved from Rendering), then
   screenshot quality. Ambiance tab: filter settings come before Day and night.
+
+### Fixed
+- **Changing the language** no longer raises a blocked action error: the game does not let an addon reload the
+  interface, so the language is saved and the chat asks you to type `/reload`.
+- **Shadow cascades can no longer go down to 0**: with shadows on, that value crashes the game. A saved 0 becomes 1.
+- **Undo** and presets keep a game value that Panorama's menus do not offer (shadow resolution 512 came back
+  as 2048).
+- **Reset all** in combat is written when combat ends, or at your next login if you leave before (with
+  **Apply on every login** on); the chat says so, as it does for a preset. Reset all also keeps the names of
+  the dungeons you visited.
+- `/pano apply` writes again a value the game had just refused, and `/pano <name>` finds your preset whatever
+  its capitals, accented letters included.
+- A place's settings no longer replace yours when the game goes past a limit.
+- **First steps**: closing the window no longer puts back an ambiance mode you changed while it was open.
+- An open menu keeps its submenu and its position when it is refreshed; a right-click menu closes with its button.
+- **Custom tint**: changing the color no longer undoes a strength changed while the color picker is open.
+- The button next to the presets opens the rule of your subzone when it is the one that applies.
+- **Living tint** no longer jumps at the start of a fade. `/pano status` says when filters are hidden.
+- Long tab names and camera speeds no longer overflow in some languages.
+- Hand-edited saved settings (zone, position of the FPS counter) no longer cause an error.
+- Help texts corrected: order of the place rules, where your presets apply, settings that need a restart.
 
 ## 1.11.0
 

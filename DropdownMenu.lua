@@ -104,7 +104,8 @@ local function OnRowClick(row)
     if description.kind == "checkbox" then
         -- Case : la liste reste ouverte, comme un menu Blizzard.
         if description.callback then description.callback(description.data) end
-        Render()
+        -- Le choix a pu fermer la liste (propriétaire caché).
+        if owner then Render(true) end
     else
         Close()
         if description.callback then description.callback(description.data) end
@@ -190,7 +191,8 @@ local function SetRow(index, description, back)
     return row
 end
 
-function Render()
+-- `keepScroll` : même niveau redessiné, défilement gardé. Sinon retour en haut de la liste.
+function Render(keepScroll)
     local count, width = 0, 0
     if level ~= root then
         count = count + 1
@@ -210,7 +212,8 @@ function Render()
     list.content:SetSize(width - (scrolls and SCROLLBAR_WIDTH or 0), height)
     list:SetSize(width + 2 * PADDING, math.min(height, MAX_HEIGHT) + 2 * PADDING)
     list.scroll:SetPoint("BOTTOMRIGHT", -PADDING - (scrolls and SCROLLBAR_WIDTH or 0), PADDING)
-    list.scroll:SetVerticalScroll(0)
+    list.scroll:SetVerticalScroll(keepScroll
+        and math.min(list.scroll:GetVerticalScroll(), math.max(0, height - MAX_HEIGHT)) or 0)
 end
 
 local function CreateList()
@@ -290,8 +293,24 @@ function NS.CreateDropdown(parent, width)
         end
         -- Menu ouvert (changement de zone, CVar modifiée) : liste redessinée, comme un menu Blizzard.
         if self:IsMenuOpen() then
+            -- Sous-menu ouvert retrouvé par ses textes dans la nouvelle description ; disparu : son parent.
+            local path, step = {}, level
+            while step and step ~= root do
+                tinsert(path, 1, step.text)
+                step = step.parent
+            end
             root, level = description, description
-            Render()
+            local depth = 0
+            for _, text in ipairs(path) do
+                local opened
+                for _, child in ipairs(level.children) do
+                    if child.text == text and #child.children > 0 then opened = child break end
+                end
+                if not opened then break end
+                opened.parent = level
+                level, depth = opened, depth + 1
+            end
+            Render(depth == #path)
         end
         return description
     end
@@ -309,7 +328,14 @@ function NS.CreateDropdown(parent, width)
 end
 
 -- Menu au clic droit (bouton de minimap), ouvert sous le bouton.
+local hooked = {}   -- [propriétaire] : sa disparition ferme déjà le menu
 function NS.OpenContextMenu(menuOwner, generator)
+    if not hooked[menuOwner] then
+        hooked[menuOwner] = true
+        menuOwner:HookScript("OnHide", function()
+            if owner == menuOwner then Close() end
+        end)
+    end
     local description = NS.NewMenuRoot()
     generator(menuOwner, description)
     Open(menuOwner, description, UIParent, "TOPRIGHT", "BOTTOMLEFT")

@@ -22,7 +22,7 @@ Der Minimap-Button:
 |---|---|
 | **Einfach**, **Erweitert** (neben dem Titel) | Einfach: Jeder Reiter zeigt eine kurze Liste der wichtigsten Einstellungen, ohne Abschnitte. Erweitert: alle Einstellungen, nach Abschnitten, mit den Regeln pro Ort und dem Abschnitt Experten. Bei der Erstinstallation ist es Einfach; wenn du Panorama schon benutzt hast, ist es Erweitert. Die Suche findet immer alle Einstellungen. |
 | Anleitung (oben rechts) | Öffnet diese Anleitung im Spiel. |
-| Menü **Optionen** (oben rechts) | **Sprache** (Spielsprache oder eine von zehn Sprachen; eine Änderung lädt die Oberfläche neu), **Bei jedem Einloggen anwenden**, **Minimap-Button**, **FPS-Anzeige auf dem Bildschirm** (Bilder pro Sekunde außerhalb des Fensters; zum Verschieben ziehen), **Erste Schritte…** (das Willkommensfenster), **Alles zurücksetzen…**. |
+| Menü **Optionen** (oben rechts) | **Sprache** (Spielsprache oder eine von zehn Sprachen; nach einer Änderung `/reload` eingeben), **Bei jedem Einloggen anwenden**, **Minimap-Button**, **FPS-Anzeige auf dem Bildschirm** (Bilder pro Sekunde außerhalb des Fensters; zum Verschieben ziehen), **Meinen PC messen** (die echten Kosten jeder Einstellung auf deinem PC), **Erste Schritte…** (das Willkommensfenster), **Alles zurücksetzen…**. |
 | **Aktuelles Aussehen:** (Leiste unter dem Titel) | Das Aussehen, das gerade auf der Welt liegt, und wer es vorgibt: du, Tag und Nacht oder der Ort. Ihr Button (**Bearbeiten**, **Regel bearbeiten**) öffnet die Stelle, an der du es änderst. Fahre mit der Maus über die Leiste, um zu sehen, was Vorrang hat. |
 | Reiter | **Bild** (Grafikqualität), **Kamera** (Kamera und Steuerung), **HDR**, **Stimmung** (Aussehen der Welt), **Meine Filter**. Der geöffnete Reiter wird gespeichert. Im erweiterten Modus öffnet der Reiter Bild jeweils einen Abschnitt: Klicke auf den Titel eines Abschnitts, um ihn zu öffnen. |
 | Suchfeld (rechts neben den Reitern) | Gib ein Wort ein, um die passenden Einstellungen aller Reiter aufzulisten. Leere es, um zurückzukehren. |
@@ -30,7 +30,7 @@ Der Minimap-Button:
 | Fußzeile | **Rückgängig** macht deine letzte Änderung rückgängig: Regler, Feld, Voreinstellung, Filter, Stimmung oder Alles zurücksetzen. **Wiederholen** stellt sie wieder her. Die letzten 20 Änderungen bleiben bis `/reload` erhalten. **Neu starten** startet die Grafik-Engine neu. In der Mitte steht die Bildrate (FPS). |
 
 Klicke im Modus Erweitert auf einen Abschnittstitel, um ihn ein- oder auszuklappen. Der Abschnitt **Experten** ist
-zunächst eingeklappt; ihre Einstellungen sind nach Untertiteln gruppiert: Wasser, Detailentfernungen, Partikel, Schatten, Charaktere. Ein Abschnittstitel zeigt, wie viele seiner Einstellungen du geändert hast.
+zunächst eingeklappt; ihre Einstellungen sind nach Untertiteln gruppiert: Detailentfernungen, Vegetation, Schatten, Wasser, Partikel, Charaktere. Ein Abschnittstitel zeigt, wie viele seiner Einstellungen du geändert hast.
 
 ### Eine Einstellungszeile
 
@@ -48,6 +48,24 @@ zunächst eingeklappt; ihre Einstellungen sind nach Untertiteln gruppiert: Wasse
   Eine Zeile, die von einer anderen abhängt, ist nach rechts eingerückt, direkt unter ihr.
 - Fahre mit der Maus über eine Beschriftung, um die ganze Hilfe zu lesen. Bei einer aufwendigen Einstellung endet die Hilfe mit den **geschätzten FPS-Kosten**:
   gering, mittel oder hoch. Eine Schätzung, keine Messung.
+
+### Meinen PC messen
+
+Die Schätzungen oben sind für alle gleich. Um zu wissen, was eine Einstellung auf **deinem** PC kostet, öffne
+**Optionen** > **Meinen PC messen** oder gib `/pano measure` ein.
+
+1. Bleib an dem Ort stehen, der dir wichtig ist, außerhalb des Kampfes und ohne die Kamera zu drehen.
+2. Klicke auf **Meinen PC messen**. Panorama schaltet die FPS-Grenzen aus, senkt jeweils eine aufwendige Einstellung, vergleicht
+   die FPS mehrmals und setzt dann jeden Wert zurück. Das dauert mehrere Minuten. **Abbrechen** beendet es früher: Gemessenes bleibt erhalten.
+3. Nur Einstellungen, die hier FPS bringen, werden aufgelistet. Jeder ihrer nützlichen Werte (0, 1, 2…) zeigt seine FPS und den echten Gewinn.
+4. Wähle ein **Ziel**. Panorama schlägt die Änderungen vor, die das Bild am wenigsten kosten; **Anwenden** setzt sie und prüft
+   die FPS. Ein einziges **Rückgängig** stellt alles wieder her.
+5. Oder klicke selbst auf die gewünschten Werte und dann auf **Anwenden**. Die Schätzung folgt deiner Auswahl.
+
+- Bewegen, Kamera drehen, Kampf, ein Ladebildschirm oder eine geänderte Einstellung beendet die Messung und setzt deine
+  Werte zurück. Stürzt das Spiel selbst dabei ab, prüfe beim nächsten Einloggen deine Einstellungen und FPS-Grenzen.
+- Das Ergebnis gilt nur für diesen Ort. Miss in einer belebten Stadt, wenn dir dort FPS fehlen.
+- Nicht gemessen: Einstellungen, die einen Neustart brauchen, und solche, die nur im Kampf oder in der Menge kosten (Zauber, Wetter, Anzahl der Charaktere).
 
 ## 3. Voreinstellungen
 
@@ -163,8 +181,8 @@ Im Reiter Meine Filter kannst du beliebig viele eigene Filter erstellen. Der ge�
 - **Bei jedem Einloggen anwenden** (Menü Optionen, standardmäßig an): Die Einstellungen, die du in Panorama
   geändert hast, werden bei jedem Einloggen erneut geschrieben. Die anderen folgen dem Grafikmenü des Spiels.
 - Eine Änderung im Kampf wird am Ende des Kampfes angewendet.
-- Einige Einstellungen, wie MSAA, brauchen einen Neustart der Grafik. Klicke in der Fußzeile auf
-  **Neu starten** oder gib `/pano restart` ein. Der Bildschirm flackert eine Sekunde lang.
+- Physik erfordert einen Neustart des Spiels. **Neu starten** in der Fußzeile oder `/pano restart` startet nur die
+  Grafik-Engine neu: Der Bildschirm flackert eine Sekunde lang.
 
 ## 7. HDR unter Windows
 
@@ -252,6 +270,7 @@ Jede HDR-Zeile hat einen Standard-Button, der den Wert des Spiels wiederherstell
 | `/pano stop` | Jede Kamerabewegung stoppen |
 | `/pano hideplayer` | Charakter für Screenshots aus- oder einblenden. Er erscheint beim Ausloggen wieder |
 | `/pano camera` | Kamerafenster öffnen oder schließen: dieselbe Kamerasteuerung in einem kleinen, verschiebbaren Fenster, mit einem Feld für jedes Tempo und den Knöpfen Langsam, Mittel, Schnell |
+| `/pano measure` | Fenster Meinen PC messen öffnen oder schließen |
 | `/pano blackbars 10` | Schwarze Balken mit 10 % der Bildschirmhöhe (0 bis 20). `off` entfernt sie |
 | `/pano grain 10` | Filmkorn auf 10 (0 bis 100). `off` entfernt es |
 | `/pano vignette 10` | Vignette auf 10 (0 bis 100). `off` entfernt sie |

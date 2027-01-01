@@ -22,7 +22,7 @@ El botón del minimapa:
 |---|---|
 | **Simple**, **Avanzado** (junto al título) | Simple: cada pestaña muestra una lista corta de los ajustes principales, sin secciones. Avanzado: todos los ajustes, por secciones, con las reglas por lugar y la sección Expertos. En la primera instalación es Simple; si ya usabas Panorama, es Avanzado. La búsqueda siempre encuentra todos los ajustes. |
 | Guía (arriba a la derecha) | Abre esta guía en el juego. |
-| Menú **Opciones** (arriba a la derecha) | **Idioma** (idioma del juego o uno de diez idiomas; al cambiarlo se recarga la interfaz), **Aplicar en cada conexión**, **Botón del minimapa**, **Contador de FPS en pantalla** (fotogramas por segundo fuera de la ventana; arrástralo para moverlo), **Primeros pasos…** (la ventana de bienvenida), **Restablecer todo…**. |
+| Menú **Opciones** (arriba a la derecha) | **Idioma** (idioma del juego o uno de diez idiomas; después de cambiarlo, escribe `/reload`), **Aplicar en cada conexión**, **Botón del minimapa**, **Contador de FPS en pantalla** (fotogramas por segundo fuera de la ventana; arrástralo para moverlo), **Medir mi PC** (el coste real de cada ajuste en tu PC), **Primeros pasos…** (la ventana de bienvenida), **Restablecer todo…**. |
 | **Aspecto actual:** (barra bajo el título) | El aspecto que hay ahora sobre el mundo y quién lo fija: tú, Día y noche o el lugar. Su botón (**Editar**, **Editar regla**) abre dónde cambiarlo. Pasa el ratón por la barra para ver cuál va primero. |
 | Pestañas | **Imagen** (calidad gráfica), **Cámara** (cámara y controles), **HDR**, **Ambiente** (aspecto del mundo), **Mis filtros**. Se recuerda la pestaña abierta. En modo avanzado, la pestaña Imagen abre una sección cada vez: haz clic en el título de una sección para abrirla. |
 | Cuadro de búsqueda (a la derecha de las pestañas) | Escribe una palabra para listar los ajustes que coinciden de todas las pestañas. Bórrala para volver. |
@@ -30,7 +30,7 @@ El botón del minimapa:
 | Pie | **Deshacer** anula tu último cambio: control deslizante, casilla, preajuste, filtro, ambiente o Restablecer todo. **Rehacer** lo recupera. Los últimos 20 cambios se conservan hasta `/reload`. **Reiniciar** reinicia el motor gráfico. En el centro se ven las imágenes por segundo (FPS). |
 
 En el modo Avanzado, haz clic en el título de una sección para plegarla o desplegarla. La sección **Expertos** empieza
-plegada; sus ajustes se agrupan por subtítulos: agua, distancias de detalle, partículas, sombras, personajes. El título de una sección indica cuántos de sus ajustes has cambiado.
+plegada; sus ajustes se agrupan por subtítulos: distancias de detalle, vegetación, sombras, agua, partículas, personajes. El título de una sección indica cuántos de sus ajustes has cambiado.
 
 ### Una línea de ajuste
 
@@ -48,6 +48,24 @@ plegada; sus ajustes se agrupan por subtítulos: agua, distancias de detalle, pa
   Una línea que depende de otra aparece desplazada a la derecha, justo debajo de ella.
 - Pasa el ratón por una etiqueta para leer su ayuda completa. En un ajuste costoso, la ayuda termina con su **coste estimado en FPS**:
   bajo, medio o alto. Es una estimación, no una medición.
+
+### Medir mi PC
+
+Las estimaciones de arriba son iguales para todos. Para saber lo que cuesta un ajuste en **tu** PC, abre
+**Opciones** > **Medir mi PC** o escribe `/pano measure`.
+
+1. Quédate quieto en el lugar que te importa, fuera de combate y sin girar la cámara.
+2. Haz clic en **Medir mi PC**. Panorama quita los límites de FPS, baja un ajuste costoso cada vez, compara los FPS
+   varias veces y devuelve cada valor. Cuenta varios minutos. **Parar** lo termina antes: lo ya medido se conserva.
+3. Solo aparecen los ajustes que aumentan los FPS aquí. Cada uno de sus valores útiles (0, 1, 2…) muestra sus FPS y su ganancia real.
+4. Elige un **Objetivo**. Panorama propone los cambios que menos cuestan a la imagen; **Aplicar** los pone y comprueba
+   los FPS. Un solo **Deshacer** lo devuelve todo.
+5. O haz clic tú mismo en los valores que quieras y luego en **Aplicar**. La estimación sigue tus elecciones.
+
+- Moverte, girar la cámara, un combate, una pantalla de carga o cambiar un ajuste detiene la medición y devuelve tus
+  valores. Si el propio juego se cierra de golpe mientras tanto, comprueba tus ajustes y límites de FPS en la próxima conexión.
+- El resultado solo vale para ese lugar. Mide en una ciudad concurrida si es ahí donde te faltan FPS.
+- No se miden los ajustes que piden reiniciar ni los que solo cuestan en combate o entre multitudes (hechizos, clima, número de personajes).
 
 ## 3. Preajustes
 
@@ -163,8 +181,8 @@ La pestaña Mis filtros sirve para crear tantos filtros propios como quieras. El
 - **Aplicar en cada conexión** (menú Opciones, activado por defecto): los ajustes que cambiaste en Panorama se
   escriben de nuevo en cada conexión. Los demás siguen el menú de Gráficos del juego.
 - Un cambio hecho durante el combate se aplica cuando termina el combate.
-- Algunos ajustes, como MSAA, necesitan reiniciar los gráficos. Haz clic en **Reiniciar** en el pie o
-  escribe `/pano restart`. La pantalla parpadea un segundo.
+- Física necesita reiniciar el juego. **Reiniciar** en el pie, o `/pano restart`, solo reinicia el motor
+  gráfico: la pantalla parpadea un segundo.
 
 ## 7. HDR en Windows
 
@@ -251,6 +269,7 @@ Cada línea de HDR tiene un botón Predeterminado que restaura el valor del jueg
 | `/pano stop` | Detener todo movimiento de cámara |
 | `/pano hideplayer` | Ocultar o mostrar el personaje, para capturas. Vuelve a aparecer al desconectarte |
 | `/pano camera` | Abre o cierra la ventana de cámara: los mismos controles en una pequeña ventana móvil, con una casilla para escribir cada velocidad y los botones Lento, Medio, Rápido |
+| `/pano measure` | Abre o cierra la ventana Medir mi PC |
 | `/pano blackbars 10` | Bandas negras al 10 % de la altura de la pantalla (0 a 20). `off` las quita |
 | `/pano grain 10` | Grano a 10 (0 a 100). `off` lo quita |
 | `/pano vignette 10` | Viñeta a 10 (0 a 100). `off` la quita |

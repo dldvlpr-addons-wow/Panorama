@@ -24,7 +24,7 @@ The minimap button:
 |---|---|
 | **Simple**, **Advanced** (next to the title) | Simple: each tab shows a short list of the main settings, without sections. Advanced: every setting, by section, with the rules per place and the Experts section. On first install it is Simple; if you already used Panorama, it is Advanced. The search always finds every setting. |
 | Guide (top right) | Opens this guide in the game. |
-| **Options** menu (top right) | **Language** (game language or one of ten languages; changing it reloads the interface), **Apply on every login**, **Minimap button**, **On-screen FPS counter** (frames per second outside the window; drag it to move it), **Getting started…** (the welcome window), **Reset all…**. |
+| **Options** menu (top right) | **Language** (game language or one of ten languages; after changing it, type `/reload`), **Apply on every login**, **Minimap button**, **On-screen FPS counter** (frames per second outside the window; drag it to move it), **Measure my PC** (the real cost of each setting on your PC), **Getting started…** (the welcome window), **Reset all…**. |
 | **Current look:** (bar under the title) | The look on the world now, and who sets it: you, Day and night, or the place. Its button (**Edit**, **Edit rule**) opens where to change it. Hover the bar to see which one comes first. |
 | Tabs | **Image** (graphics quality), **Camera** (camera and controls), **HDR**, **Ambiance** (look of the world), **My filters**. The open tab is remembered. In Advanced mode, the Image tab opens one section at a time: click a section title to open it. |
 | Search box (right of the tabs) | Type a word to list the matching settings of every tab. Clear it to go back. |
@@ -32,7 +32,7 @@ The minimap button:
 | Footer | **Undo** cancels your last change: slider, box, preset, filter, ambiance or Reset all. **Redo** puts it back. The last 20 changes are kept until `/reload`. **Restart** restarts the graphics engine. Its middle shows the frame rate (FPS). |
 
 In Advanced mode, click a section title to fold or unfold it. The **Experts** section starts
-folded; its settings are grouped by subtitles: water, detail distances, particles, shadows, characters. A section title shows how many of its settings you changed.
+folded; its settings are grouped by subtitles: detail distances, vegetation, shadows, water, particles, characters. A section title shows how many of its settings you changed.
 
 ### A setting line
 
@@ -48,6 +48,24 @@ folded; its settings are grouped by subtitles: water, detail distances, particle
   A line that depends on another one is shifted to the right, just under it.
 - Hover a label to read its full help. For a costly setting, the help ends with its **estimated FPS cost**:
   low, medium or high. An estimate, not a measurement.
+
+### Measure my PC
+
+The estimates above are the same for everyone. To know what a setting costs on **your** PC, open
+**Options** > **Measure my PC**, or type `/pano measure`.
+
+1. Stand still in the place that matters to you, out of combat, without turning the camera.
+2. Click **Measure my PC**. Panorama turns off the FPS limits, lowers one costly setting at a time, compares the FPS
+   several times, then puts every value back. Allow several minutes. **Stop** ends it early: what is measured is kept.
+3. Only the settings that gain FPS here are listed. Each of their useful values (0, 1, 2…) shows its FPS and its real gain.
+4. Choose a **Target**. Panorama suggests the changes that cost the least to the image; **Apply** sets them and checks
+   the FPS. One **Undo** puts everything back.
+5. Or click the values you want yourself, then **Apply**. The estimate follows your choices.
+
+- Moving, turning the camera, combat, a loading screen or changing a setting stops the measurement and puts your values
+  back. If the game itself crashes meanwhile, check your settings and FPS limits at your next login.
+- The result holds for that place only. Measure in a busy city if that is where you lack FPS.
+- Not measured: settings that need a restart, and those that only cost in a fight or a crowd (spells, weather, number of characters).
 
 ## 3. Presets
 
@@ -160,8 +178,8 @@ The My filters tab lets you create as many filters of your own as you want. The 
 - **Apply on every login** (Options menu, on by default): the settings you changed in Panorama are written again
   at each login. The others follow the game's Graphics menu.
 - A change made during combat is applied when combat ends.
-- Some settings, such as MSAA, need a graphics restart. Click **Restart** in the footer, or type
-  `/pano restart`. The screen flickers for a second.
+- Physics needs the game to be restarted. **Restart** in the footer, or `/pano restart`, only restarts the
+  graphics engine: the screen flickers for a second.
 
 ## 7. HDR on Windows
 
@@ -246,6 +264,7 @@ Each HDR line has a Default button that puts back the game's value.
 | `/pano stop` | Stop every camera movement |
 | `/pano hideplayer` | Hide or show your character, for screenshots. It comes back when you log out |
 | `/pano camera` | Open or close the camera window: the same camera controls in a small window you can move, with a box to type each speed and Slow, Medium, Fast buttons |
+| `/pano measure` | Open or close the Measure my PC window |
 | `/pano blackbars 10` | Black bars at 10% of the screen height (0 to 20). `off` removes them |
 | `/pano grain 10` | Film grain at 10 (0 to 100). `off` removes it |
 | `/pano vignette 10` | Vignette at 10 (0 to 100). `off` removes it |

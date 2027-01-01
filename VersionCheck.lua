@@ -14,7 +14,9 @@ local LOGIN_DELAY_SECONDS = 10
 -- "1.10.0" -> { 1, 10, 0, math.huge } ; bêta "1.10.0-beta2" -> { 1, 10, 0, 2 }, sous la 1.10.0.
 -- Tout autre texte (version de développement, message mal formé) : nil.
 local function Parse(version)
-    local major, minor, patch, rest = tostring(version):match("^(%d+)%.(%d+)%.(%d+)(.*)$")
+    version = tostring(version)
+    if #version > 20 then return end   -- texte reçu d'un autre joueur : nombres démesurés refusés
+    local major, minor, patch, rest = version:match("^(%d+)%.(%d+)%.(%d+)(.*)$")
     if not major then return end
     local beta = rest == "" and math.huge or tonumber(rest:match("^%-beta(%d+)$"))
     if beta then return { tonumber(major), tonumber(minor), tonumber(patch), beta } end

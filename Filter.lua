@@ -371,18 +371,21 @@ end
 -- caché si plus rien n'est actif, OnUpdate coupé si plus de grain ; nouveau fondu si le contexte a
 -- changé sans événement, intérieur ou heure).
 -- Teinte qui varie : réglage coché, filtres montrés et une teinte à l'écran ou visée.
+local function HasTint(values)
+    return values.tintR < 1 or values.tintG < 1 or values.tintB < 1
+end
 local function Drifts(values)
-    return NS.db.filters.tintDrift and not hidden and (values.tintR < 1 or values.tintG < 1 or values.tintB < 1)
+    return NS.db.filters.tintDrift and not hidden and HasTint(values)
 end
 
 local function OnUpdate(_, elapsed)
     if Drifts(shown) then
         driftTime = (driftTime + elapsed) % DRIFT_PERIOD
         driftElapsed = driftElapsed + elapsed
-        if driftElapsed >= DRIFT_STEP and not fade then
+        if driftElapsed >= DRIFT_STEP then
             driftElapsed = 0
             drift = 1 + DRIFT_AMPLITUDE * math.sin(2 * math.pi * driftTime / DRIFT_PERIOD)
-            Render()
+            if not fade then Render() end   -- le fondu dessine déjà à chaque image
         end
     end
     if fade then
@@ -469,7 +472,8 @@ function NS.ApplyFilters(smooth, quick)
     -- Bandes noires changées par le joueur : elles glissent aussi, le reste est posé tout de suite.
     local slideBars = not smooth and shown.letterbox ~= target.letterbox
     local active = not Same(target, NEUTRAL) or smooth or slideBars
-    if not Drifts(target) then drift = 1 end
+    -- Fondu vers un lieu sans teinte, ou filtres coupés : variation gardée jusqu'au bout, sans saut.
+    if not Drifts(target) and not (NS.db.filters.tintDrift and smooth and HasTint(shown)) then drift = 1 end
     if not layer then
         if not active then return end
         CreateLayer()

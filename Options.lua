@@ -27,6 +27,7 @@ local panel
 local items = {}      -- dans l'ordre d'affichage : { frame, height, tab, section | header | subtitle, ... }
 local controls = {}   -- table du réglage (ou sa copie) -> { setting, refresh }
 local inputs = {}     -- boîtes de saisie dans l'ordre d'affichage, pour Tab
+local cameraSpeedViews = {}  -- { key, slider, text (onglet), box (fenêtre) }
 local notes = {}      -- lignes note dont le texte suit l'état : fonctions relues à chaque rafraîchissement
 local collapsed       -- NS.db.collapsed : clé de locale du titre de section -> true (false : Experts ouverte)
 -- Onglet Image, mode avancé : une seule section ouverte (NS.db.openSection ; nil : la première,
@@ -187,7 +188,7 @@ function NS.CurrentPreset()
             local value = setting.cvar and NS.PresetValue(setting, index)
             if match and value ~= nil and NS.Exists(setting) then
                 compared = true
-                match = SameValue(setting, NS.db.values[setting.cvar], NS.Sanitize(setting, value))
+                match = SameValue(setting, NS.db.values[setting.cvar], NS.Sanitize(setting, value, true))
             end
         end
         if match and compared then return index end
@@ -207,7 +208,7 @@ function NS.PresetSummary()
             local value = setting.cvar and NS.PresetValue(setting, index)
             if value ~= nil and NS.Exists(setting) then
                 compared = compared + 1
-                if SameValue(setting, NS.db.values[setting.cvar], NS.Sanitize(setting, value)) then matched = matched + 1 end
+                if SameValue(setting, NS.db.values[setting.cvar], NS.Sanitize(setting, value, true)) then matched = matched + 1 end
             end
         end
         local share = compared > 0 and matched / compared or 0
@@ -223,6 +224,7 @@ local function FormatValue(setting, value)
     if setting.step and setting.step < 1 then return ("%.1f"):format(value) end
     return tostring(value)
 end
+NS.FormatValue = FormatValue
 
 local function DefaultValue(setting)
     -- Réglage jamais changé dans Panorama : sa valeur actuelle est celle du jeu, donc son défaut.
@@ -537,6 +539,7 @@ local function RefreshControls()
 end
 
 function NS.RefreshOptions()
+    if NS.RefreshMeasure then NS.RefreshMeasure() end
     if not panel or not panel:IsShown() then return end
     -- Avant les contrôles : l'aperçu repose les filtres, qui peuvent rappeler ce rafraîchissement.
     Layout()
@@ -831,6 +834,8 @@ local function CreateRowBase(setting, height)
         if setting.menu then GameTooltip:AddLine(L.ALSO_IN_MENU:format(setting.menu), HELP, HELP, HELP, true) end
         local cost = setting.cvar and NS.fpsCost[setting.cvar]
         if cost then GameTooltip:AddLine(L.OPT_FPS_COST:format(L["FPS_COST_" .. cost]), HELP, HELP, HELP, true) end
+        local measured = NS.MeasuredGain(setting)
+        if measured then GameTooltip:AddLine(measured, 1, 1, 1, true) end
         local reason = NS.UnavailableReason(setting)
         if reason then GameTooltip:AddLine(reason, 1, 0.82, 0, true) end
         GameTooltip:Show()
@@ -1111,6 +1116,7 @@ local function CreateTintRow(setting, item)
             NS.Checkpoint()
             local red0, green0, blue0, strength = custom.tintRed, custom.tintGreen, custom.tintBlue,
                 custom.tintStrength
+            local raised   -- intensité posée par le sélecteur, à reprendre si la couleur d'origine revient
             -- Intensité à 0 : remise à son défaut dès que la couleur change, pour qu'elle se voie
             -- (comme une vignette) ; couleur d'origine (ouverture, Annuler) : intensité d'origine.
             local function Write(red, green, blue)
@@ -1121,7 +1127,14 @@ local function CreateTintRow(setting, item)
                     math.floor(blue * 100 + 0.5)
                 local same = red == red0 and green == green0 and blue == blue0
                 custom.tintRed, custom.tintGreen, custom.tintBlue = red, green, blue
-                custom.tintStrength = (same or strength ~= 0) and strength or StrengthDefault()
+                -- Intensité réglée par le joueur sélecteur ouvert : gardée.
+                if same then
+                    if raised and custom.tintStrength == raised then custom.tintStrength = strength end
+                    raised = nil
+                elseif custom.tintStrength == 0 then
+                    raised = StrengthDefault()
+                    custom.tintStrength = raised
+                end
                 NS.ApplyFilters()
                 NS.RefreshOptions()
             end
@@ -1252,10 +1265,13 @@ end
 local function CommitTyping()
     -- Seulement une saisie de Panorama : le chat en cours de frappe reste ouvert.
     local focus = GetCurrentKeyBoardFocus and GetCurrentKeyBoardFocus()
-    if not focus or not panel then return end
-    if focus == panel.customFilterName then return focus:ClearFocus() end
+    if not focus then return end
+    if panel and focus == panel.customFilterName then return focus:ClearFocus() end
     for _, box in ipairs(inputs) do
         if box == focus then return focus:ClearFocus() end
+    end
+    for _, view in ipairs(cameraSpeedViews) do   -- boîtes de la fenêtre caméra
+        if view.box == focus then return focus:ClearFocus() end
     end
 end
 -- Menu de la minimap et commandes /pano : même règle que les boutons de la fenêtre.
@@ -1371,7 +1387,7 @@ local function CreateImageBlock()
         -- Intérieur ou météo sur « Mes réglages » : la zone décide (NS.PlacePreset), elle est ouverte.
         local values = ambiance.zones[target] or ambiance.contexts[target]
         if place ~= "dungeon" and values.preset == 0 and values.viewDistance == 0 then
-            local current, biome = NS.CurrentZone()
+            local current, biome = NS.RuleZone()
             target = current and ambiance.zones[current] and current or biome
         end
         OpenTab("ambiance")
@@ -1540,7 +1556,6 @@ end
 -- Commandes de caméra, dans l'onglet Caméra et dans la fenêtre caméra (/pano camera). Chaque bouton
 -- porte son action (Camera.lua) : bouton du mouvement en cours allumé, raccourci entre parenthèses.
 local cameraButtons = {}   -- { action, label, minWidth, maxWidth }
-local cameraSpeedViews = {}  -- { key, slider, text (onglet), box (fenêtre) }
 local CAMERA_ROWS = {
     { label = "CAMERA_AXIS_ROTATE", speed = 1, directions = { "left", "right" } },
     { label = "CAMERA_AXIS_PITCH", speed = 2, directions = { "up", "down" } },
@@ -1562,17 +1577,16 @@ local function CameraOrbitButton(parent, minWidth, maxWidth)
     orbit:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     orbit:SetScript("OnClick", function(self, mouseButton)
         if mouseButton ~= "RightButton" then return NS.CameraToggleOrbit() end
-        local camera = NS.db.camera
         NS.OpenContextMenu(self, function(_, root)
             root:CreateTitle(L.CAMERA_ORBIT)
             for _, side in ipairs({ "left", "right" }) do
-                root:CreateRadio(L["CAMERA_ORBIT_" .. side:upper()], function() return camera.orbitDirection == side end,
-                    function() camera.orbitDirection = side; NS.RestartOrbit() end)
+                root:CreateRadio(L["CAMERA_ORBIT_" .. side:upper()], function() return NS.db.camera.orbitDirection == side end,
+                    function() NS.SetCameraOption("orbitDirection", side) end)
             end
-            root:CreateCheckbox(L.CAMERA_UP, function() return camera.orbitPitch end,
-                function() camera.orbitPitch = not camera.orbitPitch; NS.RestartOrbit() end)
-            root:CreateCheckbox(L.CAMERA_ZOOMOUT, function() return camera.orbitZoom end,
-                function() camera.orbitZoom = not camera.orbitZoom; NS.RestartOrbit() end)
+            root:CreateCheckbox(L.CAMERA_UP, function() return NS.db.camera.orbitPitch end,
+                function() NS.SetCameraOption("orbitPitch", not NS.db.camera.orbitPitch) end)
+            root:CreateCheckbox(L.CAMERA_ZOOMOUT, function() return NS.db.camera.orbitZoom end,
+                function() NS.SetCameraOption("orbitZoom", not NS.db.camera.orbitZoom) end)
         end)
     end)
     Tooltip(orbit, L.CAMERA_ORBIT_TIP)
@@ -1644,12 +1658,15 @@ local function CreateCameraBlock()
         end
         local speed = NS.cameraSpeeds[row.speed]
         local value = block:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-        local slider = CreateSlider(block, speed, 150, function(v) NS.SetCameraSpeed(speed.key, v) end,
+        local slider = CreateSlider(block, speed, 150, function(v) NS.SetCameraOption(speed.key, v) end,
             function(v) value:SetText(L.CAMERA_SPEED:format(v)) end)
         -- Vitesse calée à droite : les boutons s'élargissent avec le raccourci affiché.
         slider:SetPoint("RIGHT", panel, "TOPRIGHT", -96, y)
         slider.PlaceMark()
         value:SetPoint("LEFT", slider, "RIGHT", 8, 0)
+        value:SetPoint("RIGHT", panel, "TOPRIGHT", -8, y)
+        value:SetJustifyH("LEFT")
+        value:SetWordWrap(false)
         local hover = CreateFrame("Frame", nil, block)
         hover:SetAllPoints(value)
         hover:EnableMouse(true)
@@ -1712,13 +1729,13 @@ local function CreateCameraWindow()
         end
         local speed = NS.cameraSpeeds[row.speed]
         local box
-        local slider = CreateSlider(window, speed, inner - 60, function(v) NS.SetCameraSpeed(speed.key, v) end,
+        local slider = CreateSlider(window, speed, inner - 60, function(v) NS.SetCameraOption(speed.key, v) end,
             function(v) box:SetText(("%.1f"):format(v)) end)
         slider:SetPoint("TOPLEFT", 14, top - 46)
         slider.PlaceMark()
         Tooltip(slider, L.CAMERA_SPEED_TIP)
         box = CreateInput(window, speed, function() return NS.db.camera[speed.key] end,
-            function(v) NS.SetCameraSpeed(speed.key, v) end)
+            function(v) NS.SetCameraOption(speed.key, v) end)
         box:SetPoint("LEFT", slider, "RIGHT", 12, 0)
         -- Tab : boîte suivante de la fenêtre (la liste `inputs` est celle du panneau d'options).
         box:SetScript("OnTabPressed", function(self)
@@ -1730,7 +1747,10 @@ local function CreateCameraWindow()
         cameraSpeedViews[#cameraSpeedViews + 1] = { key = speed.key, slider = slider, box = box }
         previous = nil
         for _, preset in ipairs(CAMERA_SPEED_PRESETS) do
-            local button = CreateButton(window, L[preset[1]], third, function() NS.SetCameraSpeed(speed.key, preset[2]) end)
+            local button = CreateButton(window, L[preset[1]], third, function()
+                CommitTyping()   -- sinon la saisie en cours écraserait ce choix à la perte du focus
+                NS.SetCameraOption(speed.key, preset[2])
+            end)
             button:SetWidth(third)
             if previous then button:SetPoint("LEFT", previous, "RIGHT", 6, 0) else button:SetPoint("TOPLEFT", 14, top - 66) end
             Tooltip(button, L.CAMERA_SPEED_PRESET_TIP:format(preset[2]))
@@ -1948,6 +1968,7 @@ local function CreateTabs()
         for _, tab in ipairs(panel.tabs) do width = width + tab:GetWidth() + TAB_GAP end
         if width > TABS_WIDTH then
             local maxWidth = math.floor(TABS_WIDTH / #panel.tabs) - TAB_GAP
+            panel.maxTabWidth = maxWidth   -- relu par le gabarit à chaque affichage de l'onglet
             for _, tab in ipairs(panel.tabs) do PanelTemplates_TabResize(tab, 0, nil, nil, maxWidth) end
         end
     end
@@ -2003,13 +2024,14 @@ local function CreateHeaderBar()
     local menu = NS.CreateDropdown(panel, 110)
     menu:SetPoint("RIGHT", panel, "TOPRIGHT", -14, -44)
     local function IsLanguage(code) return (NS.db.locale or "auto") == code end
-    -- Un choix enregistre PanoramaDB.locale puis recharge l'interface : les libellés des réglages sont
-    -- traduits une seule fois, à ADDON_LOADED.
+    -- Un choix enregistre PanoramaDB.locale, lu au prochain chargement : les libellés des réglages sont
+    -- traduits une seule fois, à ADDON_LOADED. ReloadUI est bloqué (ADDON_ACTION_BLOCKED) depuis un addon
+    -- sur WoW Forever : c'est au joueur de taper /reload.
     local function SetLanguage(code)
         if IsLanguage(code) then return end
         CommitTyping()
         NS.db.locale = code ~= "auto" and code or nil
-        ReloadUI()
+        if (NS.db.locale or GetLocale()) ~= NS.language then print(L.PREFIX .. L.MSG_LANGUAGE_SAVED) end
     end
     menu:SetupMenu(function(_, root)
         local language = root:CreateButton(L.OPT_LANGUAGE)
@@ -2038,6 +2060,11 @@ local function CreateHeaderBar()
             NS.ShowFirstLaunch()
         end)
         MenuTooltip(firstLaunch, L.FIRST_LAUNCH_OPEN, L.FIRST_LAUNCH_OPEN_TIP)
+        local measure = root:CreateButton(L.MEASURE_OPEN, function()
+            CommitTyping()
+            NS.ToggleMeasureWindow()
+        end)
+        MenuTooltip(measure, L.MEASURE_OPEN, L.MEASURE_OPEN_TIP)
         root:CreateDivider()
         -- Seule action destructive de la fenêtre : texte rouge.
         local reset = root:CreateButton("|cffff1a1a" .. L.OPT_RESET_ALL .. "|r", function()

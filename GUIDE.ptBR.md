@@ -22,14 +22,14 @@ O botão do minimapa:
 |---|---|
 | **Simples**, **Avançado** (ao lado do título) | Simples: cada aba mostra uma lista curta das configurações principais, sem seções. Avançado: todas as configurações, por seção, com as regras por lugar e a seção Especialistas. Na primeira instalação fica Simples; se você já usava o Panorama, fica Avançado. A busca sempre encontra todas as configurações. |
 | Guia (canto superior direito) | Abre este guia no jogo. |
-| Menu **Opções** (canto superior direito) | **Idioma** (idioma do jogo ou um de dez idiomas; mudá-lo recarrega a interface), **Aplicar a cada conexão**, **Botão do minimapa**, **Contador de FPS na tela** (quadros por segundo fora da janela; arraste-o para movê-lo), **Primeiros passos…** (a janela de boas-vindas), **Redefinir tudo…**. |
+| Menu **Opções** (canto superior direito) | **Idioma** (idioma do jogo ou um de dez idiomas; depois de mudá-lo, digite `/reload`), **Aplicar a cada conexão**, **Botão do minimapa**, **Contador de FPS na tela** (quadros por segundo fora da janela; arraste-o para movê-lo), **Medir meu PC** (o custo real de cada configuração no seu PC), **Primeiros passos…** (a janela de boas-vindas), **Redefinir tudo…**. |
 | **Visual atual:** (barra sob o título) | O visual no mundo agora, e quem o define: você, Dia e noite ou o lugar. O botão dela (**Editar**, **Editar regra**) abre onde mudá-lo. Passe o mouse sobre a barra para ver qual vem primeiro. |
 | Abas | **Imagem** (qualidade gráfica), **Câmera** (câmera e controles), **HDR**, **Ambiente** (visual do mundo), **Meus filtros**. A aba aberta é lembrada. No modo avançado, a aba Imagem abre uma seção por vez: clique no título de uma seção para abri-la. |
 | Caixa de busca (à direita das abas) | Digite uma palavra para listar as configurações correspondentes de todas as abas. Limpe-a para voltar. |
 | Predefinições (aba Imagem) | Baixa, Média, Alta, Extra. A predefinição que combina com suas configurações fica destacada. **Atual:** ao lado indica sua predefinição, ou a mais próxima seguida de «modificada», ou «personalizada». Enquanto um lugar aplica seus próprios gráficos, mostra **Seu:**. |
 | Rodapé | **Desfazer** cancela sua última alteração: controle deslizante, caixa, predefinição, filtro, ambiente ou Redefinir tudo. **Refazer** a recoloca. As últimas 20 alterações ficam guardadas até `/reload`. **Reiniciar** reinicia o motor gráfico. No centro, os quadros por segundo (FPS). |
 
-No modo Avançado, clique no título de uma seção para recolhê-la ou expandi-la. A seção **Especialistas** começa recolhida; suas configurações são agrupadas por subtítulos: água, distâncias de detalhe, partículas, sombras, personagens. O título de uma seção mostra quantas das suas configurações você mudou.
+No modo Avançado, clique no título de uma seção para recolhê-la ou expandi-la. A seção **Especialistas** começa recolhida; suas configurações são agrupadas por subtítulos: distâncias de detalhe, vegetação, sombras, água, partículas, personagens. O título de uma seção mostra quantas das suas configurações você mudou.
 
 ### Uma linha de configuração
 
@@ -45,6 +45,24 @@ No modo Avançado, clique no título de uma seção para recolhê-la ou expandi-
   Passe o mouse sobre o rótulo para ver o motivo. Uma linha que depende de outra fica deslocada para a direita, logo abaixo dela.
 - Passe o mouse sobre um rótulo para ler a ajuda completa. Em uma configuração custosa, a ajuda termina com seu **custo estimado em FPS**:
   baixo, médio ou alto. Uma estimativa, não uma medição.
+
+### Medir meu PC
+
+As estimativas acima são iguais para todos. Para saber quanto uma configuração custa no **seu** PC, abra
+**Opções** > **Medir meu PC** ou digite `/pano measure`.
+
+1. Fique parado no lugar que importa para você, fora de combate, sem girar a câmera.
+2. Clique em **Medir meu PC**. O Panorama desliga os limites de FPS, baixa uma configuração pesada por vez, compara os FPS
+   várias vezes e devolve cada valor. Conte com vários minutos. **Parar** encerra antes: o que já foi medido fica guardado.
+3. Só aparecem as configurações que aumentam os FPS aqui. Cada um dos seus valores úteis (0, 1, 2…) mostra seus FPS e o ganho real.
+4. Escolha um **Objetivo**. O Panorama sugere as mudanças que menos custam à imagem; **Aplicar** as define e confere
+   os FPS. Um único **Desfazer** devolve tudo.
+5. Ou clique você mesmo nos valores que quiser e depois em **Aplicar**. A estimativa acompanha suas escolhas.
+
+- Mover-se, girar a câmera, um combate, uma tela de carregamento ou uma configuração alterada interrompe a medição e devolve
+  seus valores. Se o próprio jogo fechar inesperadamente nesse meio-tempo, confira suas configurações e limites de FPS na próxima conexão.
+- O resultado vale só para esse lugar. Meça numa cidade movimentada se é lá que faltam FPS.
+- Não são medidas as configurações que exigem reiniciar nem as que só pesam em combate ou na multidão (feitiços, clima, número de personagens).
 
 ## 3. Predefinições
 
@@ -159,8 +177,8 @@ A aba Meus filtros permite criar quantos filtros seus você quiser. O filtro abe
 - **Aplicar a cada conexão** (menu Opções, ligado por padrão): as configurações que você mudou no Panorama são gravadas de novo
   a cada conexão. As outras seguem o menu Gráficos do jogo.
 - Uma mudança feita durante o combate é aplicada quando o combate termina.
-- Algumas configurações, como o MSAA, exigem a reinicialização gráfica. Clique em **Reiniciar** no rodapé, ou digite
-  `/pano restart`. A tela pisca por um segundo.
+- Física exige reiniciar o jogo. **Reiniciar** no rodapé, ou `/pano restart`, reinicia apenas o motor
+  gráfico: a tela pisca por um segundo.
 
 ## 7. HDR no Windows
 
@@ -245,6 +263,7 @@ Cada linha de HDR tem um botão Padrão que devolve o valor do jogo.
 | `/pano stop` | Para todo movimento de câmera |
 | `/pano hideplayer` | Oculta ou mostra o personagem, para capturas. Ele reaparece ao sair do jogo |
 | `/pano camera` | Abre ou fecha a janela da câmera: os mesmos controles numa janela pequena e móvel, com uma caixa para digitar cada velocidade e os botões Lento, Médio, Rápido |
+| `/pano measure` | Abre ou fecha a janela Medir meu PC |
 | `/pano blackbars 10` | Faixas pretas a 10% da altura da tela (0 a 20). `off` as remove |
 | `/pano grain 10` | Granulação em 10 (0 a 100). `off` a remove |
 | `/pano vignette 10` | Vinheta em 10 (0 a 100). `off` a remove |

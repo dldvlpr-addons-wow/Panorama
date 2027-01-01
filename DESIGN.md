@@ -270,7 +270,7 @@ inchangé). Les 5 onglets restent ; chaque onglet montre une liste plate, sans t
 | Onglet | Bloc | Lignes (`basic = true`, liste explicite) |
 |---|---|---|
 | Image | préréglages | farclip, shadowLevel, SSAO, waterDetail, gxMultisample, ResampleSharpness, Contrast, Brightness (volumeFog retiré : sans effet sur Forever) |
-| Caméra | aucun | cameraDistanceMaxZoomFactor |
+| Caméra | Mouvement | cameraDistanceMaxZoomFactor |
 | HDR | aucun | HDROutput, useHDRPeakBrightness, HDRPeakBrightness |
 | Ambiance | Mode, Ici, Filtre (hors Selon le lieu) | Teinte, Intensité de Base (hors Jour et nuit) ; note `LOOK_FROM_FILTER` si un filtre du joueur est choisi ; tintDay, tintDayStrength, tintNight, tintNightStrength (mode Jour et nuit) |
 | Mes filtres | menu, Nouveau, Nom, Supprimer | Teinte, Intensité du filtre ouvert |
@@ -291,7 +291,8 @@ Ouvert par le bouton Options de l'en-tête, menu maison (`NS.CreateDropdown`, Dr
 Blizzard ouvert par un addon est bloqué en mode manette), dans cet ordre :
 
 1. « Langue » (`OPT_LANGUAGE`) : sous-menu de radios, « Langue du jeu » (`OPT_LANGUAGE_AUTO`) puis les
-   10 langues écrites dans leur langue. Un choix enregistre `NS.db.locale` et recharge l'interface.
+   10 langues écrites dans leur langue. Un choix enregistre `NS.db.locale` ;
+   le chat demande `/reload` (`MSG_LANGUAGE_SAVED`), que le jeu interdit à un addon.
    Infobulle `OPT_LANGUAGE_TIP`.
 2. Case « Appliquer à chaque connexion » (`OPT_APPLY_ON_LOGIN`), infobulle `OPT_APPLY_ON_LOGIN_TIP`.
 3. Case « Bouton de la minimap » (`OPT_MINIMAP_BUTTON`), infobulle `OPT_MINIMAP_BUTTON_TIP`.
@@ -299,8 +300,10 @@ Blizzard ouvert par un addon est bloqué en mode manette), dans cet ordre :
    cache `FpsCounter.lua` (cadre 70 x 20 déplaçable, fond noir alpha 0.4, `GameFontHighlightOutline`).
 5. « Premiers pas… » (`FIRST_LAUNCH_OPEN`), infobulle `FIRST_LAUNCH_OPEN_TIP`, rouvre la fenêtre de
    choix guidé (§ Choix guidé).
-6. Séparateur (`CreateDivider`).
-7. « Tout réinitialiser… » (`OPT_RESET_ALL`), texte rouge destructif `|cffff1a1a` (1, 0.1, 0.1),
+6. « Mesurer mon PC » (`MEASURE_OPEN`), infobulle `MEASURE_OPEN_TIP`, ouvre ou ferme la fenêtre de mesure
+   (§ Fenêtre de mesure).
+7. Séparateur (`CreateDivider`).
+8. « Tout réinitialiser… » (`OPT_RESET_ALL`), texte rouge destructif `|cffff1a1a` (1, 0.1, 0.1),
    infobulle `OPT_RESET_ALL_TIP`, ouvre la confirmation `PANORAMA_RESET_ALL` existante.
 
 Infobulles d'élément de menu : `SetTooltip` de la description d'élément.
@@ -318,6 +321,23 @@ fermée par Échap (`UISpecialFrames`). Ouverte au premier lancement et par le m
 - Bouton `UIPanelButtonTemplate` 120 x 24 en bas à droite (-16, 14) : « Fermer » (`CLOSE`) tant que rien
   de choisi ne change, `FIRST_LAUNCH_APPLY` sinon.
 - Ouverture : Mes réglages et le mode en cours. Appliquer : un seul pas d'annulation. Fermer : rien n'est écrit.
+
+### Fenêtre de mesure (MeasureWindow.lua)
+
+Fenêtre `PanoramaMeasureFrame`, `BasicFrameTemplate` 500 x 540, centrée, strate `DIALOG`, déplaçable, fermée
+par Échap (ce qui arrête la mesure). Ouverte par le menu Options ou `/pano measure`. De haut en bas :
+- Consigne `MEASURE_INTRO` (`GameFontHighlight`), puis bouton Mesurer / Arrêter (texte + 24, min 140).
+- État (`GameFontHighlightSmall`) : avancement, raison d'arrêt ou dernier relevé ; avertissements en or dessous
+  (limite d'IPS non coupée, processeur limitant).
+- Consigne `MEASURE_PICK` (`GameFontNormalSmall`), masquée pendant la mesure et si la liste est vide.
+- Liste défilante, lignes de 20 : seulement les réglages et les valeurs qui font gagner des IPS. Par réglage, plus grand gain d'abord : un titre (`GameFontNormalSmall`) avec le
+  changement choisi à droite en or, puis une ligne par valeur, de la plus basse à celle du joueur : radio, valeur,
+  IPS (80 de large), gain à droite. Survol : blanc à 0.06. Radio coché :
+  la valeur après Appliquer (proposition de Panorama, ou valeur cliquée). Réglage tenu par le
+  lieu : `DIAG_HELD` à droite du titre, valeurs à 0.5, clic sans effet. Infobulle : réglage pendant la mesure.
+- Estimation (`GameFontHighlight`), objectif (menu de radios `NS.MEASURE_TARGETS`), Annuler en bas à gauche,
+  Appliquer en bas à droite. Annuler, Appliquer et l'objectif sont grisés pendant la mesure.
+- L'infobulle d'un réglage mesuré (fenêtre d'options) ajoute son gain en blanc.
 
 ### Pied (620-656)
 

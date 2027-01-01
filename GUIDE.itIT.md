@@ -22,14 +22,14 @@ Il pulsante della minimappa:
 |---|---|
 | **Semplice**, **Avanzato** (accanto al titolo) | Semplice: ogni scheda mostra un breve elenco delle impostazioni principali, senza sezioni. Avanzato: tutte le impostazioni, per sezione, con le regole per luogo e la sezione Esperti. Alla prima installazione è Semplice; se usavi già Panorama, è Avanzato. La ricerca trova sempre tutte le impostazioni. |
 | Guida (in alto a destra) | Apre questa guida nel gioco. |
-| Menu **Opzioni** (in alto a destra) | **Lingua** (lingua del gioco o una di dieci lingue; cambiarla ricarica l'interfaccia), **Applica a ogni accesso**, **Pulsante minimappa**, **Contatore FPS sullo schermo** (fotogrammi al secondo fuori dalla finestra; trascinalo per spostarlo), **Primi passi…** (la finestra di benvenuto), **Ripristina tutto…**. |
+| Menu **Opzioni** (in alto a destra) | **Lingua** (lingua del gioco o una di dieci lingue; dopo averla cambiata, scrivi `/reload`), **Applica a ogni accesso**, **Pulsante minimappa**, **Contatore FPS sullo schermo** (fotogrammi al secondo fuori dalla finestra; trascinalo per spostarlo), **Misura il mio PC** (il costo reale di ogni impostazione sul tuo PC), **Primi passi…** (la finestra di benvenuto), **Ripristina tutto…**. |
 | **Aspetto attuale:** (barra sotto il titolo) | L'aspetto sul mondo adesso, e chi lo imposta: tu, Giorno e notte o il luogo. Il suo pulsante (**Modifica**, **Modifica regola**) apre dove cambiarlo. Passa il mouse sulla barra per vedere quale viene prima. |
 | Schede | **Immagine** (qualità grafica), **Telecamera** (telecamera e controlli), **HDR**, **Atmosfera** (aspetto del mondo), **Miei filtri**. La scheda aperta viene ricordata. In modalità avanzata, la scheda Immagine apre una sezione alla volta: fai clic sul titolo di una sezione per aprirla. |
 | Casella di ricerca (a destra delle schede) | Digita una parola per elencare le impostazioni corrispondenti di tutte le schede. Cancellala per tornare indietro. |
 | Preset (scheda Immagine) | Bassa, Media, Alta, Extra. Il preset che corrisponde alle tue impostazioni è evidenziato. **Attuale:** accanto indica il tuo preset, o il più vicino seguito da «modificata», o «personalizzata». Finché un luogo applica la sua grafica, mostra **Tuo:**. |
 | Piè di pagina | **Annulla** cancella la tua ultima modifica: cursore, casella, preset, filtro, atmosfera o Ripristina tutto. **Ripeti** la rimette. Le ultime 20 modifiche restano fino a `/reload`. **Riavvia** riavvia il motore grafico. Al centro, le immagini al secondo (FPS). |
 
-In modalità Avanzato, fai clic sul titolo di una sezione per comprimerla o espanderla. La sezione **Esperti** parte compressa; le sue impostazioni sono raggruppate per sottotitoli: acqua, distanze di dettaglio, particelle, ombre, personaggi. Il titolo di una sezione indica quante delle sue impostazioni hai cambiato.
+In modalità Avanzato, fai clic sul titolo di una sezione per comprimerla o espanderla. La sezione **Esperti** parte compressa; le sue impostazioni sono raggruppate per sottotitoli: distanze di dettaglio, vegetazione, ombre, acqua, particelle, personaggi. Il titolo di una sezione indica quante delle sue impostazioni hai cambiato.
 
 ### Una riga di impostazione
 
@@ -47,6 +47,24 @@ In modalità Avanzato, fai clic sul titolo di una sezione per comprimerla o espa
   Passa il mouse sull'etichetta per vedere perché. Una riga che dipende da un'altra è spostata a destra, subito sotto.
 - Passa il mouse su un'etichetta per leggere la sua guida completa. Per un'impostazione costosa, la guida termina con il suo **costo stimato in FPS**:
   basso, medio o alto. Una stima, non una misurazione.
+
+### Misura il mio PC
+
+Le stime qui sopra sono uguali per tutti. Per sapere quanto costa un'impostazione sul **tuo** PC, apri
+**Opzioni** > **Misura il mio PC** oppure scrivi `/pano measure`.
+
+1. Resta fermo nel luogo che ti interessa, fuori dal combattimento, senza girare la telecamera.
+2. Fai clic su **Misura il mio PC**. Panorama toglie i limiti di FPS, abbassa un'impostazione costosa alla volta, confronta gli FPS
+   più volte, poi rimette ogni valore. Servono diversi minuti. **Interrompi** la chiude prima: ciò che è già misurato resta.
+3. Sono elencate solo le impostazioni che qui fanno guadagnare FPS. Ogni loro valore utile (0, 1, 2…) mostra i suoi FPS e il guadagno reale.
+4. Scegli un **Obiettivo**. Panorama propone le modifiche che costano meno all'immagine; **Applica** le imposta e controlla
+   gli FPS. Un solo **Annulla** rimette tutto.
+5. Oppure fai clic tu stesso sui valori che vuoi, poi su **Applica**. La stima segue le tue scelte.
+
+- Muoversi, girare la telecamera, un combattimento, una schermata di caricamento o un'impostazione cambiata ferma la misura e
+  rimette i tuoi valori. Se nel frattempo il gioco stesso si blocca, controlla le impostazioni e i limiti di FPS all'accesso successivo.
+- Il risultato vale solo per quel luogo. Misura in una città affollata se è lì che ti mancano FPS.
+- Non misurate: le impostazioni che richiedono un riavvio e quelle che costano solo in combattimento o nella folla (incantesimi, meteo, numero di personaggi).
 
 ## 3. Preset
 
@@ -162,8 +180,8 @@ La scheda Miei filtri ti permette di creare tutti i filtri tuoi che vuoi. Il fil
   hai cambiato in Panorama vengono scritte di nuovo a ogni accesso. Le altre seguono il menu Grafica
   del gioco.
 - Una modifica fatta durante il combattimento viene applicata quando il combattimento finisce.
-- Alcune impostazioni, come MSAA, richiedono un riavvio della grafica. Fai clic su **Riavvia** nel
-  piè di pagina o digita `/pano restart`. Lo schermo sfarfalla per un secondo.
+- Fisica richiede il riavvio del gioco. **Riavvia** nel piè di pagina, o `/pano restart`, riavvia solo il
+  motore grafico: lo schermo sfarfalla per un secondo.
 
 ## 7. HDR su Windows
 
@@ -249,6 +267,7 @@ Ogni riga HDR ha un pulsante Predefinito che ripristina il valore del gioco.
 | `/pano stop` | Ferma ogni movimento della telecamera |
 | `/pano hideplayer` | Nasconde o mostra il personaggio, per gli screenshot. Riappare alla disconnessione |
 | `/pano camera` | Apre o chiude la finestra telecamera: gli stessi comandi in una piccola finestra spostabile, con una casella per scrivere ogni velocità e i pulsanti Lento, Medio, Veloce |
+| `/pano measure` | Apre o chiude la finestra Misura il mio PC |
 | `/pano blackbars 10` | Bande nere al 10% dell'altezza dello schermo (da 0 a 20). `off` le toglie |
 | `/pano grain 10` | Grana a 10 (da 0 a 100). `off` la toglie |
 | `/pano vignette 10` | Vignettatura a 10 (da 0 a 100). `off` la toglie |

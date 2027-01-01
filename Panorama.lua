@@ -138,7 +138,7 @@ NS.settings = {
     { title = "SECTION_EXPERT", tab = "image" },
     -- Sous-titres par thème. Bornes de lodObjectCullSize, lodObjectFadeScale, horizonStart, groundEffectFade
     -- et DepthBasedOpacity : absentes du source UI, défauts relevés en jeu (1.60.1.70790), curseurs choisis
-    -- par Panorama. particleDensity, shadowMode, shadowNumCascades, component*, bodyQuota, M2UseThreads :
+    -- par Panorama. particleDensity, shadowMode, component*, bodyQuota, M2UseThreads :
     -- bornes reprises de l'addon GraphicsTweaks, à relever en jeu (/detectcheck bounds), redémarrage non relevé.
     { subtitle = "SUBTITLE_DETAIL" },
     { cvar = "terrainLodDist", menu = "MENU_ENVIRONMENT", advanced = true, min = 50, max = 1000, step = 10, default = 200 },
@@ -152,7 +152,9 @@ NS.settings = {
     { cvar = "groundEffectFade", advanced = true, min = 0, max = 310, step = 5, default = 70 },
     { subtitle = "SUBTITLE_SHADOWS" },
     { cvar = "shadowMode", advanced = true, min = 0, max = 4, step = 1, default = 0 },
-    { cvar = "shadowNumCascades", advanced = true, min = 0, max = 4, step = 1, default = 1 },
+    -- 0 avec des ombres actives (shadowMode 3) fait planter le client (ERROR #132, 1.60.1.71619, 2027-01-01) :
+    -- minimum 1, imposé même à une valeur sauvegardée (`hardMin`).
+    { cvar = "shadowNumCascades", advanced = true, min = 1, hardMin = true, max = 4, step = 1, default = 1 },
     { subtitle = "SUBTITLE_WATER" },
     { cvar = "reflectionMode", menu = "MENU_LIQUID", advanced = true, min = 0, max = 3, step = 1, default = 0 },
     { cvar = "rippleDetail", menu = "MENU_LIQUID", advanced = true, min = 0, max = 2, step = 1, default = 0 },
@@ -267,9 +269,9 @@ end
 
 -- Presets du joueur lus dans PanoramaDB : entrée invalide, doublon de nom (casse ignorée) ou au-delà
 -- de USER_PRESET_MAX oubliés ; valeur d'un réglage inconnu ou de mauvais type retirée.
--- Mots de /pano ajoutés en 1.12 (mouvement de caméra) : un preset du joueur déjà nommé ainsi
+-- Mots de /pano ajoutés en 1.12 (mouvement de caméra, mesure) : un preset du joueur déjà nommé ainsi
 -- n'est plus joignable par /pano <nom>, il est renommé « <nom> 2 » (ou 3, 4… si pris).
-local CAMERA_COMMAND_WORDS = { orbit = true, stop = true, hideplayer = true, camera = true }
+local NEW_COMMAND_WORDS = { orbit = true, stop = true, hideplayer = true, camera = true, measure = true }
 
 function NS.LoadPresets(db)
     local saved = type(db.userPresets) == "table" and db.userPresets or {}
@@ -278,7 +280,7 @@ function NS.LoadPresets(db)
         if type(user) == "table" and type(user.name) == "string" then names[FoldName(user.name)] = true end
     end
     for _, user in ipairs(saved) do
-        if type(user) == "table" and type(user.name) == "string" and CAMERA_COMMAND_WORDS[strtrim(user.name):lower()] then
+        if type(user) == "table" and type(user.name) == "string" and NEW_COMMAND_WORDS[strtrim(user.name):lower()] then
             local number = 2
             while names[FoldName(strtrim(user.name) .. " " .. number)] do number = number + 1 end
             user.name = strtrim(user.name) .. " " .. number
@@ -343,13 +345,14 @@ local function ReadCVar(setting)
 end
 
 -- Valide le type d'une valeur lue dans PanoramaDB ou dans le jeu (pas de borne min/max).
-function NS.Sanitize(setting, value)
+-- `anyChoice` : valeur déjà portée par le jeu ou par un preset, gardée même hors `choices`.
+function NS.Sanitize(setting, value, anyChoice)
     if type(setting.default) == "boolean" then
         if type(value) ~= "boolean" then return setting.default end
         return value
     end
     if type(value) ~= "number" or value ~= value or math.abs(value) == math.huge then return setting.default end
-    if setting.choices then
+    if setting.choices and not anyChoice then
         for _, choice in ipairs(setting.choices) do
             if choice == value then return value end
         end
@@ -358,8 +361,9 @@ function NS.Sanitize(setting, value)
         return setting.default
     end
     -- Pas de borne min/max : une valeur posée par /console au-delà du curseur est gardée.
-    -- Le moteur borne lui-même ce qu'il accepte. Sauf `hardMax` : valeur au-delà refusée.
+    -- Le moteur borne lui-même ce qu'il accepte. Sauf `hardMax` et `hardMin` : valeur au-delà refusée.
     if setting.hardMax then return math.min(value, setting.max) end
+    if setting.hardMin then return math.max(value, setting.min) end
     return value
 end
 
@@ -465,9 +469,13 @@ local function PlaceValue(setting)
     if setting.place and placeImage[setting.place] ~= nil then return placeImage[setting.place] end
     if placePreset and IsPlacePresetSetting(setting) then
         local value = NS.PresetValue(setting, placePreset)
-        if value ~= nil then return NS.Sanitize(setting, value) end
+        if value ~= nil then return NS.Sanitize(setting, value, true) end
     end
 end
+
+-- Pour la mesure (Measure.lua), qui écrit dans le jeu sans passer par les réglages du joueur.
+NS.GetCVarValue, NS.ReadCVar, NS.WriteCVar = GetCVarValue, ReadCVar, WriteIfChanged
+NS.SameCVarValue, NS.PlaceValue = SameCVarValue, PlaceValue
 
 -- Écriture d'un réglage refusée hors combat (client occupé, CVar verrouillée un instant) : la valeur
 -- demandée est reprise APPLY_RETRY_SECONDS plus tard, APPLY_RETRIES fois au plus par réglage, puis
@@ -501,8 +509,8 @@ local function ForgetWanted(setting, refusal)
 end
 
 function NS.RetryRefused()
-    -- En combat : rien n'est tenté ni compté, reprise au prochain tour.
-    if InCombatLockdown() then ScheduleRetry() return end
+    -- En combat, ou pendant une mesure (Measure.lua) : rien n'est tenté ni compté, reprise au prochain tour.
+    if InCombatLockdown() or NS.MeasureBusy and NS.MeasureBusy() then ScheduleRetry() return end
     local exhausted = {}
     for setting, refusal in pairs(applyRefused) do
         local cvar = setting.cvar
@@ -545,22 +553,32 @@ end
 
 function NS.Apply(setting)
     if not NS.Exists(setting) then return end
+    -- Mesure en cours : arrêtée et ses valeurs rendues avant l'écriture, qui fait foi ensuite.
+    if NS.MeasureYield then NS.MeasureYield() end
+    -- Réglage tenu par le lieu : sa valeur reste dans le jeu, celle du joueur attend dans NS.db.values.
+    local value = PlaceValue(setting)
+    local held = value ~= nil
+    if not held then value = NS.db.values[setting.cvar] end
+    if type(value) == "boolean" then value = BooleanText(setting.cvar, value) end
     -- Certaines CVars refusent l'écriture en combat : écrites à la sortie du combat.
     if InCombatLockdown() then
+        if NS.MeasureSettle then NS.MeasureSettle(setting.cvar, tostring(value)) end
         pending[setting] = true
         events:RegisterEvent("PLAYER_REGEN_ENABLED")
         return
     end
-    -- Réglage tenu par le lieu : sa valeur reste dans le jeu, celle du joueur attend dans NS.db.values.
-    local value = PlaceValue(setting)
-    if value == nil then value = NS.db.values[setting.cvar] else placeOverridden[setting.cvar] = nil end
-    if type(value) == "boolean" then value = BooleanText(setting.cvar, value) end
+    local wasRefused = placeRefused[setting.cvar]
+    -- Avant l'écriture : son CVAR_UPDATE immédiat reconnaît la valeur du lieu.
+    if held then placeOverridden[setting.cvar], placeRefused[setting.cvar] = nil, nil end
     if WriteIfChanged(setting.cvar, tostring(value)) then
         lastRefused[setting.cvar], applyRefused[setting] = nil, nil
+        if NS.MeasureSettle then NS.MeasureSettle(setting.cvar) end
         FollowCameraOffset(setting, value)
         return
     end
+    if NS.MeasureSettle then NS.MeasureSettle(setting.cvar, tostring(value)) end
     lastRefused[setting.cvar] = true
+    placeRefused[setting.cvar] = wasRefused
     -- Nouvelle valeur refusée : tous ses essais. Les états qui retenaient la valeur d'avant restent
     -- suivis : à l'abandon, ils prendront eux aussi la valeur du jeu.
     local replaced = applyRefused[setting]
@@ -603,6 +621,8 @@ end
 
 function NS.ApplyPlacePreset()
     if not placePresetReady or not NS.PlacePreset then return end
+    -- Mesure en cours : le jeu porte des valeurs d'essai. Repris par Measure.lua dès qu'elles sont rendues.
+    if NS.MeasureBusy and NS.MeasureBusy() then return end
     local index, viewDistance, contrast, brightness, gamma = NS.PlacePreset()
     local changed = index ~= placePreset or viewDistance ~= placeViewDistance or contrast ~= placeImage.contrast
         or brightness ~= placeImage.brightness or gamma ~= placeImage.gamma
@@ -654,14 +674,22 @@ local function IsPlacePresetValue(setting)
 end
 
 -- Seuls les réglages modifiés dans Panorama sont réécrits : les autres suivent le jeu et son menu
--- Graphismes. Exception : une valeur du jeu au-delà de `hardMax` est toujours ramenée au maximum.
--- `capOnly` : seulement le plafond `hardMax` (premier lancement, réapplication coupée).
+-- Graphismes. Exception : une valeur du jeu hors de `hardMax` ou `hardMin` est toujours ramenée à la borne,
+-- avant le reste : rallumer les ombres sur des cascades à 0 ferait planter le client.
+-- `capOnly` : seulement ces bornes (premier lancement, réapplication coupée).
+local function OutOfHardBounds(setting)
+    if not (setting.hardMax or setting.hardMin) then return false end
+    local value = ReadCVar(setting)
+    if type(value) ~= "number" then return false end
+    return (setting.hardMax and value > setting.max) or (setting.hardMin and value < setting.min) or false
+end
 function NS.ApplyAll(capOnly)
     for _, setting in ipairs(NS.settings) do
-        if setting.cvar and ((not capOnly and NS.db.touched[setting.cvar])
-                or (setting.hardMax and NS.Exists(setting) and (ReadCVar(setting) or 0) > setting.max)) then
-            NS.Apply(setting)
-        end
+        if setting.cvar and OutOfHardBounds(setting) then NS.Apply(setting) end
+    end
+    if capOnly then return end
+    for _, setting in ipairs(NS.settings) do
+        if setting.cvar and NS.db.touched[setting.cvar] then NS.Apply(setting) end
     end
 end
 
@@ -670,7 +698,7 @@ end
 -- détection du matériel : il ne sert qu'aux réglages touchés avant que l'origine soit gardée.
 function NS.GameDefault(setting)
     local origin = NS.db and NS.db.origin[setting.cvar]
-    if origin ~= nil then return origin end
+    if origin ~= nil then return setting.hardMin and NS.Sanitize(setting, origin) or origin end
     local raw = GetCVarDefault(setting.cvar)
     if raw == nil or raw == "" then return setting.default end
     -- Même lecture que ReadCVar : tout sauf "0" vaut vrai (spellClutter "4").
@@ -707,7 +735,9 @@ local function ReadBack(setting, wanted)
     -- Réglage tenu par le lieu : le jeu porte la valeur du lieu, pas celle que le joueur vient de choisir.
     if NS.Exists(setting) and PlaceValue(setting) == nil then
         local read = ReadCVar(setting)
-        if read == nil then
+        -- Écriture refusée alors que le jeu porte encore une valeur d'essai de la mesure : Measure.lua reprend
+        -- la valeur demandée, aussi à la prochaine connexion.
+        if read == nil or NS.db.measureHeld and NS.db.measureHeld[setting.cvar] ~= nil then
             NS.db.values[setting.cvar] = wanted
             return false
         end
@@ -790,7 +820,7 @@ local function Snapshot()
     local db = NS.db
     local state = { values = Copy(db.values), touched = Copy(db.touched), origin = Copy(db.origin), filters = Copy(db.filters),
                     ambiance = Copy(db.ambiance), customFilters = Copy(db.customFilters),
-                    userPresets = Copy(db.userPresets),
+                    userPresets = Copy(db.userPresets), camera = Copy(db.camera),
                     hwDetect = GetCVarValue("hwDetect") }
     -- Écriture refusée en attente de réessai : l'historique retient la valeur demandée, pas celle du
     -- jeu recopiée au refus (ReadBack). Sinon le pas refusé paraît sans effet et Annuler saute au pas d'avant.
@@ -808,6 +838,8 @@ local function Snapshot()
     end
     -- Cache des noms de donjon : ni un choix du joueur ni un pas d'historique.
     state.ambiance.instanceNames = nil
+    -- Personnage masqué : état de la session, pas un réglage.
+    if state.camera then state.camera.playerHidden = nil end
     return state
 end
 
@@ -856,22 +888,31 @@ end
 -- marque « touché » d'origine ; un réglage rendu au jeu le redevient.
 local function Restore(state)
     local deferred = false   -- CVar rendue en combat : écrite à la sortie du combat
-    Batch(function()
+    local function RestoreSettings(masters)
         for _, setting in ipairs(NS.settings) do
             local cvar = setting.cvar
+            local master = cvar ~= nil and cvar:find("^graphics") ~= nil
+            if master ~= masters then cvar = nil end
             -- Réessai en attente d'une autre valeur que celle de l'état remis : abandonné.
-            local refusal = applyRefused[setting]
+            local refusal = cvar and applyRefused[setting]
             if refusal and state.values[cvar] ~= nil and not NS.SameValue(setting, state.values[cvar], refusal.wanted) then
                 applyRefused[setting], lastRefused[cvar], returnToGame[setting] = nil, nil, nil
             end
             if cvar and state.values[cvar] ~= nil and NS.Exists(setting)
                     and (not NS.SameValue(setting, state.values[cvar], NS.db.values[cvar])
                          or state.touched[cvar] ~= NS.db.touched[cvar]) then
-                SetValue(setting, NS.Sanitize(setting, state.values[cvar]))
+                SetValue(setting, NS.Sanitize(setting, state.values[cvar], true))
                 NS.db.touched[cvar] = state.touched[cvar]
                 if InCombatLockdown() then deferred = true end
             end
+            -- Remis à Panorama : il n'est plus rendu au jeu quand l'écriture en attente passe.
+            if cvar and state.touched[cvar] then returnToGame[setting] = nil end
         end
+    end
+    -- CVars maîtresses d'abord : en écrire une peut changer les autres, comparées et réécrites ensuite.
+    Batch(function()
+        RestoreSettings(true)
+        RestoreSettings(false)
     end)
     NS.db.origin = Copy(state.origin)
     -- Reset all annulé : la détection du matériel demandée pour le prochain lancement est retirée.
@@ -886,6 +927,7 @@ local function Restore(state)
     NS.db.filters, NS.db.ambiance, NS.db.customFilters = state.filters, state.ambiance, state.customFilters
     NS.db.ambiance.instanceNames = instanceNames
     NS.db.userPresets = state.userPresets
+    if state.camera and NS.RestoreCamera then NS.RestoreCamera(state.camera) end
     NS.PresetsChanged()
     NS.LoadFilters(NS.db)   -- relève le nombre de filtres du joueur (choix `customFilter`)
     NS.ApplyFilters()
@@ -939,15 +981,30 @@ function NS.ApplyPreset(index)
         for _, setting in ipairs(NS.settings) do
             local value = NS.PresetValue(setting, index)
             if value ~= nil and NS.Exists(setting) then
-                SetValue(setting, NS.Sanitize(setting, value))
+                SetValue(setting, NS.Sanitize(setting, value, true))
             end
         end
     end)
     if NS.RefreshOptions then NS.RefreshOptions() end
     print(L.PREFIX .. L.MSG_PRESET:format(NS.presets[index].label))
+    if InCombatLockdown() then print(L.PREFIX .. L.MSG_APPLIED_AFTER_COMBAT) end
     ReportAdjustedCount()
     -- Le lieu tient ses réglages : le jeu ne bouge pas avant que le joueur le quitte.
     if placePreset or placeViewDistance then print(L.PREFIX .. L.MSG_PRESET_HELD) end
+end
+
+-- Applique plusieurs valeurs en un seul pas d'annulation (proposition de la mesure, Measure.lua) :
+-- `changes` = { { setting, value }, … }.
+function NS.ApplyValues(changes)
+    NS.Checkpoint()
+    Batch(function()
+        for _, change in ipairs(changes) do
+            SetValue(change.setting, NS.Sanitize(change.setting, change.value, true))
+        end
+    end)
+    if NS.RefreshOptions then NS.RefreshOptions() end
+    if InCombatLockdown() then print(L.PREFIX .. L.MSG_APPLIED_AFTER_COMBAT) end
+    ReportAdjustedCount()
 end
 
 -- Liste des presets du joueur changée (enregistrement, suppression, annulation) : NS.presets et le
@@ -971,7 +1028,7 @@ end
 -- de /pano (le preset ne serait pas appliqué par /pano <nom>) : refusé. Annulable.
 local COMMAND_WORDS = { apply = true, restart = true, undo = true, redo = true, reset = true, status = true,
                         diag = true, filters = true, minimap = true, orbit = true, stop = true,
-                        hideplayer = true, camera = true }
+                        hideplayer = true, camera = true, measure = true }
 -- Commandes de filtre : le mot suivi d'un seul argument (« grain 10 ») part vers le filtre.
 local FILTER_WORDS = { blackbars = true, grain = true, vignette = true }
 function NS.SaveUserPreset(name)
@@ -1051,8 +1108,13 @@ function NS.ResetAll()
                     end
                 end
                 SetValue(setting, default)
-                NS.db.touched[setting.cvar] = nil
-                NS.db.origin[setting.cvar] = nil
+                -- Écriture en attente : même règle que NS.ResetSetting.
+                if InCombatLockdown() or applyRefused[setting] then
+                    returnToGame[setting] = true
+                else
+                    NS.db.touched[setting.cvar] = nil
+                    NS.db.origin[setting.cvar] = nil
+                end
             end
         end
     end)
@@ -1061,7 +1123,8 @@ function NS.ResetAll()
     end
     NS.db.customFilters = nil
     NS.LoadFilters(NS.db)
-    NS.db.ambiance = nil
+    -- Noms des donjons visités gardés : le jeu ne les redonne qu'à la prochaine visite.
+    NS.db.ambiance = { instanceNames = NS.db.ambiance and NS.db.ambiance.instanceNames }
     NS.LoadAmbiance(NS.db)
     -- Caméra : vitesses et orbite à leurs défauts, mouvement arrêté ; le personnage masqué le reste.
     if NS.LoadCamera then
@@ -1087,6 +1150,7 @@ function NS.ResetAll()
     else
         print(L.PREFIX .. L.MSG_RESET_DONE .. restartNote)
     end
+    if next(returnToGame) and InCombatLockdown() then print(L.PREFIX .. L.MSG_APPLIED_AFTER_COMBAT) end
     ReportAdjustedCount()
 end
 
@@ -1158,8 +1222,10 @@ function NS.RestartGraphics()
     if NS.OnGraphicsRestarted then NS.OnGraphicsRestarted() end
 end
 
--- Réglage qui suit le jeu : jamais touché dans Panorama, ou réapplication coupée.
+-- Réglage qui suit le jeu : jamais touché dans Panorama, ou réapplication coupée. Sauf valeur d'essai de la
+-- mesure que le jeu refuse encore de rendre (Measure.lua) : celle enregistrée fait foi.
 local function FollowsGame(db, setting)
+    if db.measureHeld and db.measureHeld[setting.cvar] ~= nil then return false end
     return not db.applyOnLogin or not db.touched[setting.cvar]
 end
 
@@ -1202,6 +1268,8 @@ local filtersReset = 0
 -- Écouté plus tôt, il enregistrerait dans PanoramaDB les valeurs chargées par le client.
 local function FinishLoading()
     loadingFinished = true
+    -- Avant la relecture du jeu : valeurs d'essai d'une mesure coupée net, rendues au joueur.
+    if NS.RestoreMeasure then NS.RestoreMeasure(NS.db, true) end
     events:UnregisterEvent("VARIABLES_LOADED")
     events:UnregisterEvent("PLAYER_ENTERING_WORLD")
     -- Préréglage de lieu resté dans le jeu (session finie en combat) : le jeu n'est pas relu pour
@@ -1217,7 +1285,7 @@ local function FinishLoading()
     end
     NS.ApplyAll(not NS.db.applyOnLogin or firstRun)
     events:RegisterEvent("CVAR_UPDATE")
-    placePresetReady = true
+    placePresetReady, NS.ready = true, true
     NS.ApplyPlacePreset()
     if NS.RefreshOptions then NS.RefreshOptions() end
 end
@@ -1273,6 +1341,8 @@ events:SetScript("OnEvent", function(self, event, arg1)
         if type(db.fpsCounter.show) ~= "boolean" then db.fpsCounter.show = false end
         -- Valeur de CameraKeepCharacterCentered d'avant le décalage de caméra (FollowCameraOffset).
         if type(db.keepCentered) ~= "string" then db.keepCentered = nil end
+        -- Mesure coupée net à la session d'avant : valeurs du joueur rendues avant que le jeu soit relu.
+        if NS.LoadMeasure then NS.LoadMeasure(db) end
         for _, setting in ipairs(NS.settings) do
             if setting.cvar then
                 local value = db.values[setting.cvar]
@@ -1302,14 +1372,15 @@ events:SetScript("OnEvent", function(self, event, arg1)
                     if value == nil and NS.Exists(setting) then
                         local held = NS.PresetValue(setting, db.placePreset)
                         value = ReadCVar(setting)
-                        if held ~= nil and value == NS.Sanitize(setting, held) then
+                        if held ~= nil and value == NS.Sanitize(setting, held, true) then
                             value = NS.GameDefault(setting)
                         end
                     end
                 elseif NS.Exists(setting) and (value == nil or FollowsGame(db, setting)) then
                     value = ReadCVar(setting)
                 end
-                db.values[setting.cvar] = NS.Sanitize(setting, value)
+                -- Lieu resté dans le jeu : la CVar porte sa valeur, elle ne dit rien de celle enregistrée.
+                db.values[setting.cvar] = NS.Sanitize(setting, value, db.placePreset ~= nil)
             end
         end
         -- Posé avant les modules : une erreur de chargement des filtres ne laisse pas NS.db vide.
@@ -1325,7 +1396,7 @@ events:SetScript("OnEvent", function(self, event, arg1)
     elseif event == "PLAYER_LOGIN" then
         -- Réécrit les réglages modifiés dans Panorama, au cas où le jeu les aurait changés entre-temps
         -- (Config.wtf, détection automatique). Premier lancement : les valeurs viennent du jeu, rien à écrire.
-        -- Le plafond `hardMax` est écrit dans tous les cas.
+        -- Les bornes `hardMax` et `hardMin` sont écrites dans tous les cas.
         -- Minuteur armé avant ApplyAll : une erreur d'écriture ne coupe ni l'ambiance ni la passe finale.
         -- Fenêtres d'accueil, armées avant tout le reste : une erreur plus bas dans la connexion ne les
         -- empêche pas. Nouveautés après une mise à jour (WhatsNew.lua) ; au premier lancement, choix
@@ -1368,17 +1439,26 @@ events:SetScript("OnEvent", function(self, event, arg1)
         if event == "VARIABLES_LOADED" then variablesLoaded = true else enteredWorld = true end
         if variablesLoaded and enteredWorld and loginSettled and NS.db then FinishLoading() end
     elseif event == "CVAR_UPDATE" then
+        -- Valeur d'essai de la mesure : pas un choix du joueur. Un autre changement arrête la mesure.
+        if NS.MeasureCVarUpdate and type(arg1) == "string" and NS.MeasureCVarUpdate(arg1) then return end
         -- Changement venu du menu Graphismes ou de /console : le panneau suit la vraie valeur.
         local setting = NS.db and type(arg1) == "string" and settingsByCVar[arg1:lower()]
         if setting and not IsPlacePresetValue(setting) then
-            if PlaceValue(setting) ~= nil then placeOverridden[setting.cvar] = true end
+            if PlaceValue(setting) ~= nil then
+                -- Hors des bornes, tenu par le lieu : valeur du lieu reposée, celle du joueur attend.
+                if OutOfHardBounds(setting) then
+                    NS.Apply(setting)
+                    return
+                end
+                placeOverridden[setting.cvar] = true
+            end
             local previous = NS.db.values[setting.cvar]
             NS.db.values[setting.cvar] = NS.Sanitize(setting, ReadCVar(setting))
             if not batching then FollowExternalChange(setting, previous, NS.db.values[setting.cvar]) end
             -- Décalage de caméra changé par /console : le centrage du personnage suit aussi.
             FollowCameraOffset(setting, GetCVarValue(setting.cvar))
-            -- Au-delà du plafond `hardMax` (menu du jeu, /console) : ramenée au maximum.
-            if setting.hardMax and (ReadCVar(setting) or 0) > setting.max then NS.Apply(setting) end
+            -- Hors de `hardMax` ou `hardMin` (menu du jeu, /console) : ramenée à la borne.
+            if OutOfHardBounds(setting) then NS.Apply(setting) end
             -- Valeur inchangée (réglages rendus en sortant d'un lieu) : le fondu en cours n'est pas coupé.
             if NS.db.values[setting.cvar] ~= previous then RefreshWeatherAmbiance(setting) end
             if NS.RefreshOptions and not batching then NS.RefreshOptions() end
@@ -1387,9 +1467,21 @@ events:SetScript("OnEvent", function(self, event, arg1)
         self:UnregisterEvent("PLAYER_REGEN_ENABLED")
         local settings = pending
         pending = {}
+        -- CVars maîtresses d'abord : en écrire une peut changer les autres, jusque dans NS.db.values.
+        local chosen = {}
+        for setting in pairs(settings) do chosen[setting] = NS.db.values[setting.cvar] end
+        -- Bornes dures avant tout, comme NS.ApplyAll : cascades relevées avant de rallumer les ombres.
         for setting in pairs(settings) do
-            NS.Apply(setting)
-            if returnToGame[setting] and not applyRefused[setting] then NS.ReturnToGame(setting) end
+            if OutOfHardBounds(setting) then NS.Apply(setting) end
+        end
+        for _, masters in ipairs({ true, false }) do
+            for setting in pairs(settings) do
+                if (setting.cvar:find("^graphics") ~= nil) == masters then
+                    NS.db.values[setting.cvar] = chosen[setting]
+                    NS.Apply(setting)
+                    if returnToGame[setting] and not applyRefused[setting] then NS.ReturnToGame(setting) end
+                end
+            end
         end
         local readBack = readBackAfterCombat
         readBackAfterCombat = {}
@@ -1401,6 +1493,8 @@ events:SetScript("OnEvent", function(self, event, arg1)
         NS.ApplyPlacePreset()
         if NS.RefreshOptions then NS.RefreshOptions() end
     elseif event == "PLAYER_LOGOUT" then
+        -- Valeurs d'essai rendues d'abord : ce sont celles du lieu, rendues au joueur juste après.
+        if NS.StopMeasure then NS.StopMeasure("logout") end
         if placePreset or placeViewDistance or NS.db.placePreset ~= nil then
             placePreset, placeViewDistance = nil, nil
             placeImage.contrast, placeImage.brightness, placeImage.gamma = nil, nil, nil
@@ -1447,6 +1541,13 @@ SlashCmdList.PANORAMA = function(message)
     if FILTER_COMMANDS[filterName] then
         SetFilterByCommand(filterName, filterArgument)
     elseif command == "apply" then
+        -- Réessai en attente : NS.db.values montre la valeur du jeu, la valeur demandée est dans le refus.
+        for setting, refusal in pairs(applyRefused) do
+            if refusal.place == nil and NS.db.touched[setting.cvar]
+                    and SameCVarValue(GetCVarValue(setting.cvar), refusal.base) then
+                NS.db.values[setting.cvar] = refusal.wanted
+            end
+        end
         local wantedValues = {}
         for _, setting in ipairs(NS.settings) do
             if setting.cvar and NS.db.touched[setting.cvar] then wantedValues[setting] = NS.db.values[setting.cvar] end
@@ -1460,6 +1561,7 @@ SlashCmdList.PANORAMA = function(message)
             adjustedCount = 0
             for setting, wanted in pairs(wantedValues) do
                 if ReadBack(setting, wanted) then CountAdjusted(setting) end
+                if returnToGame[setting] and not applyRefused[setting] then NS.ReturnToGame(setting) end
             end
             if NS.RefreshOptions then NS.RefreshOptions() end
             print(L.PREFIX .. L.MSG_APPLIED)
@@ -1490,6 +1592,8 @@ SlashCmdList.PANORAMA = function(message)
         NS.TogglePlayerHidden()
     elseif command == "camera" then
         NS.ToggleCameraWindow()
+    elseif command == "measure" then
+        NS.ToggleMeasureWindow()
     elseif command == "minimap" then
         NS.db.minimap.show = not NS.db.minimap.show
         if NS.UpdateMinimapButton then NS.UpdateMinimapButton() end
@@ -1498,7 +1602,7 @@ SlashCmdList.PANORAMA = function(message)
     elseif command ~= "" then
         for index, preset in ipairs(NS.presets) do
             -- Preset livré par son id (low…), preset du joueur par son nom, casse ignorée.
-            if preset.id == command or not preset.id and preset.label:lower() == command then
+            if preset.id == command or not preset.id and FoldName(preset.label) == FoldName(command) then
                 if NS.CommitTyping then NS.CommitTyping() end
                 return NS.ApplyPreset(index)
             end

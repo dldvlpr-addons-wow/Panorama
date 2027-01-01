@@ -36,12 +36,17 @@ Guide button in the panel opens the same guide in the game.
 - **Graphics restart button**: it restarts the graphics engine without leaving the game.
 - **Gamepad UI**: Panorama's menus open without the "blocked from an action" message.
 - **My presets**: save your settings of the Image and Camera tabs under a name, apply it from the My presets
-  menu, the minimap button or `/pano <name>`, or for a place in By place mode.
+  menu, the minimap button or `/pano <name>`, or for a place or a zone of the
+  Ambiance tab, whatever the ambiance mode.
 - **Presets**: Low, Medium, High and Extra set the main graphics settings at once. They do not change
   camera, mouse, comfort, sharpening or low latency settings. Next to the preset buttons, **Current**
   names your preset, or the closest one followed by "modified", or "custom".
 - **Estimated FPS cost**: the help of each costly setting says low, medium or high. An estimate, not
   a measurement.
+- **Measure my PC** (Options menu, or `/pano measure`): stand still and Panorama measures how many FPS each
+  costly setting really costs on your PC, in that place, and puts every value back. The settings that gain
+  FPS are listed, each useful value (0, 1, 2…) with its FPS: click the ones you want, or choose a target, for example 60 FPS: it suggests the
+  changes that cost the least to the image, applied and undone in one click.
 - **On-screen FPS counter** (Options menu): frames per second outside the window. Drag it to move it.
 - **Default button on every line**: it puts that setting back to the value it had in the game
   before you first changed it in Panorama. Settings changed before version 1.9.1 go back to the
@@ -117,6 +122,7 @@ Guide button in the panel opens the same guide in the game.
 | `/pano stop` | Stop every camera movement |
 | `/pano hideplayer` | Hide or show your character, for screenshots |
 | `/pano camera` | Open or close the camera window |
+| `/pano measure` | Open or close the Measure my PC window |
 | `/pano blackbars 10` | Black bars at 10% of the screen height (0 to 20). `off` removes them |
 | `/pano grain 10` | Film grain at 10 (0 to 100). `off` removes it |
 | `/pano vignette 10` | Vignette at 10 (0 to 100). `off` removes it |
@@ -132,7 +138,7 @@ WoW Forever 1.60.1 (interface 16001).
 
 - The in-game interface is available in English, French, German, Spanish, Italian, Portuguese,
   Russian, Korean, Simplified Chinese and Traditional Chinese. It follows the game client language
-  by default; Language, in the Options menu, picks another one and reloads the interface.
+  by default; Language, in the Options menu, picks another one, applied after `/reload`.
 - When a game menu also sets a setting, the help of its label names that menu. That menu does not
   read the value back, so it may show a level that no longer matches.
 - The Defaults button in the game's Graphics menu resets only the settings that menu manages, and

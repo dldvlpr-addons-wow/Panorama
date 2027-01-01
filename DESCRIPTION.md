@@ -52,7 +52,9 @@ Choose **Low**, **Medium**, **High** or **Extra**, or save your own preset.
 - **Combat** — Reduce spell effects and check the FPS counter during a busy fight.
 - **Camera** — Turn, tilt and zoom on their own, or orbit slowly around your character for a screenshot. You can hide your character too, and drive it all from a small movable window with exact speeds. Each move has a key binding, and every move stops when combat starts.
 
-Tooltips estimate the performance cost of demanding settings. You can undo and redo up to **20 changes** while you experiment.
+**Measure your own PC.** Stand still, type `/pano measure`, and Panorama finds how many FPS each demanding setting really costs you there, then puts everything back. Pick a target such as 60 FPS and it suggests the changes that hurt the image least.
+
+Tooltips also estimate the performance cost of demanding settings. You can undo and redo up to **20 changes** while you experiment.
 
 ## Your first steps
 

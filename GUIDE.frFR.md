@@ -22,7 +22,7 @@ Le bouton de la minimap :
 |---|---|
 | **Simple**, **Avancé** (à côté du titre) | Simple : chaque onglet montre une courte liste des réglages principaux, sans sections. Avancé : tous les réglages, par section, avec les règles par lieu et la section Experts. À la première installation, c'est Simple ; si vous utilisiez déjà Panorama, c'est Avancé. La recherche trouve toujours tous les réglages. |
 | Guide (en haut à droite) | Ouvre ce guide dans le jeu. |
-| Menu **Options** (en haut à droite) | **Langue** (langue du jeu ou l'une des dix langues ; changer de langue recharge l'interface), **Appliquer à chaque connexion**, **Bouton de la minimap**, **Compteur d'IPS à l'écran** (images par seconde hors de la fenêtre ; glissez-le pour le déplacer), **Premiers pas…** (la fenêtre de bienvenue), **Tout réinitialiser…**. |
+| Menu **Options** (en haut à droite) | **Langue** (langue du jeu ou l'une des dix langues ; après un changement, tapez `/reload`), **Appliquer à chaque connexion**, **Bouton de la minimap**, **Compteur d'IPS à l'écran** (images par seconde hors de la fenêtre ; glissez-le pour le déplacer), **Mesurer mon PC** (le coût réel de chaque réglage sur votre PC), **Premiers pas…** (la fenêtre de bienvenue), **Tout réinitialiser…**. |
 | **Look actuel :** (bandeau sous le titre) | Le look posé sur le monde, et qui l'impose : vous, Jour et nuit, ou le lieu. Son bouton (**Modifier**, **Modifier la règle**) ouvre l'endroit où le changer. Survolez le bandeau pour voir lequel passe en premier. |
 | Onglets | **Image** (qualité graphique), **Caméra** (caméra et contrôles), **HDR**, **Ambiance** (look du monde), **Mes filtres**. L'onglet ouvert est mémorisé. En mode Avancé, l'onglet Image ouvre une section à la fois : cliquez sur le titre d'une section pour l'ouvrir. |
 | Champ de recherche (à droite des onglets) | Tapez un mot pour lister les réglages correspondants de tous les onglets. Videz-le pour revenir. |
@@ -30,7 +30,7 @@ Le bouton de la minimap :
 | Pied de fenêtre | **Annuler** défait votre dernière modification : curseur, champ, préréglage, filtre, ambiance ou Tout réinitialiser. **Rétablir** la remet. Les 20 dernières modifications sont conservées jusqu'à `/reload`. **Redémarrer** redémarre le moteur graphique. Au centre, les images par seconde (IPS). |
 
 En mode Avancé, cliquez sur un titre de section pour la replier ou la déplier. La section **Experts**
-est repliée au départ ; ses réglages sont groupés par sous-titres : eau, distances de détail, particules, ombres, personnages. Un titre de section indique combien de ses réglages vous avez modifiés.
+est repliée au départ ; ses réglages sont groupés par sous-titres : distances de détail, végétation, ombres, eau, particules, personnages. Un titre de section indique combien de ses réglages vous avez modifiés.
 
 ### Une ligne de réglage
 
@@ -46,6 +46,24 @@ est repliée au départ ; ses réglages sont groupés par sous-titres : eau, dis
   Une ligne qui dépend d'une autre est décalée vers la droite, juste en dessous.
 - Survolez un libellé pour lire son aide complète. Pour un réglage coûteux, l'aide se termine par son **coût estimé en IPS** :
   faible, moyen ou élevé. Une estimation, pas une mesure.
+
+### Mesurer mon PC
+
+Les estimations ci-dessus sont les mêmes pour tous. Pour savoir ce qu'un réglage coûte sur **votre** PC, ouvrez
+**Options** > **Mesurer mon PC**, ou tapez `/pano measure`.
+
+1. Restez immobile à l'endroit qui compte pour vous, hors combat, sans tourner la caméra.
+2. Cliquez sur **Mesurer mon PC**. Panorama coupe les limites d'IPS, baisse un réglage coûteux à la fois, compare les IPS
+   plusieurs fois, puis remet chaque valeur. Comptez plusieurs minutes. **Arrêter** y met fin avant : ce qui est mesuré est gardé.
+3. Seuls les réglages qui font gagner des IPS ici sont listés. Chacune de leurs valeurs utiles (0, 1, 2…) affiche ses IPS et son vrai gain.
+4. Choisissez un **Objectif**. Panorama propose les baisses qui coûtent le moins à l'image ; **Appliquer** les règle et vérifie
+   les IPS. Un seul **Annuler** remet tout.
+5. Ou cliquez vous-même sur les valeurs voulues, puis sur **Appliquer**. L'estimation suit vos choix.
+
+- Se déplacer, tourner la caméra, un combat, un écran de chargement ou un réglage changé arrête la mesure et remet vos
+  valeurs. Si le jeu lui-même plante pendant ce temps, vérifiez vos réglages et vos limites d'IPS à la connexion suivante.
+- Le résultat ne vaut que pour cet endroit. Mesurez dans une ville peuplée si c'est là que les IPS manquent.
+- Non mesurés : les réglages qui demandent un redémarrage, et ceux qui ne coûtent qu'en combat ou dans la foule (sorts, météo, nombre de personnages).
 
 ## 3. Préréglages
 
@@ -160,8 +178,8 @@ L'onglet Mes filtres sert à créer autant de filtres à vous que vous voulez. L
 - **Appliquer à chaque connexion** (menu Options, activé par défaut) : les réglages que vous avez modifiés dans Panorama sont réécrits
   à chaque connexion. Les autres suivent le menu Graphismes du jeu.
 - Une modification faite en combat est appliquée à la fin du combat.
-- Certains réglages, comme le MSAA, demandent un redémarrage graphique. Cliquez sur **Redémarrer** dans le pied de fenêtre, ou tapez
-  `/pano restart`. L'écran clignote une seconde.
+- Le réglage Physique demande de relancer le jeu. **Redémarrer** dans le pied de fenêtre, ou `/pano restart`, ne
+  redémarre que le moteur graphique : l'écran clignote une seconde.
 
 ## 7. HDR sous Windows
 
@@ -246,6 +264,7 @@ Chaque ligne HDR a un bouton Défaut qui remet la valeur du jeu.
 | `/pano stop` | Arrête tout mouvement de caméra |
 | `/pano hideplayer` | Masque ou montre le personnage, pour les captures. Il réapparaît à la déconnexion |
 | `/pano camera` | Ouvre ou ferme la fenêtre caméra : les mêmes commandes dans une petite fenêtre déplaçable, avec une case pour taper chaque vitesse et les boutons Lent, Moyen, Rapide |
+| `/pano measure` | Ouvre ou ferme la fenêtre Mesurer mon PC |
 | `/pano blackbars 10` | Bandes noires à 10 % de la hauteur de l'écran (0 à 20). `off` les retire |
 | `/pano grain 10` | Grain à 10 (0 à 100). `off` le retire |
 | `/pano vignette 10` | Vignette à 10 (0 à 100). `off` la retire |

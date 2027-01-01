@@ -78,14 +78,6 @@ end
 
 -- Orbite : rotation dans le sens choisi, plus inclinaison vers le haut et zoom arrière si cochés,
 -- aux vitesses réglées. Rappelée en cours : tout s'arrête.
--- Réglage d'orbite changé en cours : l'orbite repart avec lui.
-function NS.RestartOrbit()
-    if orbiting then
-        orbiting = false
-        NS.CameraToggleOrbit()
-    end
-end
-
 function NS.CameraToggleOrbit()
     if orbiting then return NS.CameraStopAll() end
     NS.CameraStopAll()
@@ -97,11 +89,36 @@ function NS.CameraToggleOrbit()
     Changed()
 end
 
--- Vitesse changée en plein mouvement : l'axe repart tout de suite à la nouvelle vitesse.
-function NS.SetCameraSpeed(key, value)
+-- Changée en plein mouvement : l'axe repart tout de suite à la nouvelle vitesse, l'orbite avec son
+-- nouveau réglage.
+local function WriteOption(key, value)
     NS.db.camera[key] = value
     for axis, speedKey in pairs(SPEED_KEY) do
-        if speedKey == key and moving[axis] then StartDirection(moving[axis]) end
+        if speedKey == key then
+            if moving[axis] then StartDirection(moving[axis]) end
+            return
+        end
+    end
+    if orbiting then
+        orbiting = false
+        NS.CameraToggleOrbit()
+    end
+end
+
+-- Vitesse ou réglage d'orbite choisi par le joueur : un pas d'historique.
+function NS.SetCameraOption(key, value)
+    if NS.db.camera[key] == value then return Changed() end
+    NS.Checkpoint()
+    WriteOption(key, value)
+    Changed()
+    if NS.RefreshOptions then NS.RefreshOptions() end   -- bouton Annuler
+end
+
+-- Annuler, Rétablir : seules les options différentes sont réécrites, un mouvement en cours continue.
+-- `camera` vient de l'historique, sans playerHidden : le personnage masqué le reste.
+function NS.RestoreCamera(camera)
+    for key, value in pairs(camera) do
+        if NS.db.camera[key] ~= value then WriteOption(key, value) end
     end
     Changed()
 end
@@ -139,6 +156,7 @@ events:SetScript("OnEvent", function(_, event)
     if event == "PLAYER_REGEN_DISABLED" then
         NS.CameraStopAll()
     elseif event == "PLAYER_LOGOUT" then
+        NS.CameraStopAll()
         -- Personnage remontré en partant : il ne reste pas invisible à la prochaine session.
         if NS.db.camera.playerHidden then ShowPlayer(true) end
         NS.db.camera.playerHidden = false
