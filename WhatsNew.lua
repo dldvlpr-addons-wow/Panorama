@@ -5,15 +5,12 @@
 local _, NS = ...
 local L = NS.L
 
-local NEWS_VERSION = "1.12.0"
+local NEWS_VERSION = "1.13.0"
 
 local function Blocks()
     return {
         { "h1", L.NEWS_TITLE:format(NEWS_VERSION) },
-        { "h2", L.MEASURE_OPEN }, { "p", L.MEASURE_OPEN_TIP },
-        { "h2", L.NEWS_CAMERA }, { "p", L.NEWS_CAMERA_TEXT }, { "p", L.CAMERA_ORBIT_TIP }, { "p", L.CAMERA_HIDEPLAYER_TIP },
-        { "h2", L.CAMERA_WINDOW }, { "p", L.CAMERA_WINDOW_TIP }, { "p", L.NEWS_CAMERA_WINDOW_TEXT },
-        { "h2", L.NEWS_ORDER }, { "p", L.NEWS_ORDER_TEXT },
+        { "h2", L.MEASURE_OPEN }, { "p", L.MEASURE_OPEN_TIP }, { "p", L.MEASURE_INTRO },
     }
 end
 

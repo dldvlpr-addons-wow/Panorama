@@ -483,13 +483,6 @@ L.zoneBarsHeight_tip = "도착 띠의 높이(화면의 %)입니다. 더 높은 �
 L.zoneBarsDuration = "도착 띠 지속 시간"
 L.zoneBarsDuration_tip = "도착 띠가 사라지기 전 화면에 머무는 시간(초)입니다."
 
--- Fenêtre des nouveautés 1.12.0 (WhatsNew.lua).
-L.NEWS_CAMERA = "카메라 움직임"
-L.NEWS_CAMERA_TEXT = "카메라 탭 위쪽: 회전, 기울기, 확대/축소를 양방향으로, 각각 고유 속도로. 모든 동작에 단축키가 있으며(설정 > 단축키 > Panorama), 전투에 들어가면 모든 움직임이 멈춥니다."
-L.NEWS_CAMERA_WINDOW_TEXT = "속도마다 칸에 입력하거나 느리게, 보통, 빠르게(1, 50, 100%)를 고르세요. 창은 놓은 자리에 남고, Esc로 닫힙니다."
-L.NEWS_ORDER = "더 논리적인 옵션 순서"
-L.NEWS_ORDER_TEXT = "볼륨 안개는 환경으로 옮겼고, 대비·밝기·감마는 화면 밝기 섹션을 따로 가집니다. 원시 마우스 입력과 저지연 모드는 카메라 탭의 카메라 및 조작으로 옮겼습니다. 분위기에서는 필터 설정이 낮과 밤보다 먼저 옵니다."
-
 -- 1.11.0, clarté de la fenêtre
 L.SUBTITLE_PHASES = "새벽과 황금 시간대"
 L.SUBTITLE_WATER = "물"

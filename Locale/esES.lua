@@ -483,13 +483,6 @@ L.zoneBarsHeight_tip = "Altura de las barras al llegar, en % de la pantalla. Una
 L.zoneBarsDuration = "Duración de las barras al llegar"
 L.zoneBarsDuration_tip = "Segundos que las barras al llegar permanecen en pantalla antes de salir."
 
--- Fenêtre des nouveautés 1.12.0 (WhatsNew.lua).
-L.NEWS_CAMERA = "Movimiento de cámara"
-L.NEWS_CAMERA_TEXT = "Arriba en la pestaña Cámara: girar, inclinar y hacer zoom en ambos sentidos, cada uno a su velocidad. Cada acción tiene un atajo (Opciones > Atajos > Panorama), y entrar en combate detiene todo movimiento."
-L.NEWS_CAMERA_WINDOW_TEXT = "Escribe cada velocidad en su casilla o elige Lento, Medio o Rápido (1, 50, 100 %). La ventana se queda donde la pones; Escape la cierra."
-L.NEWS_ORDER = "Opciones en un orden más lógico"
-L.NEWS_ORDER_TEXT = "La niebla volumétrica pasa a Entorno; contraste, brillo y gamma tienen su propia sección, Brillo de pantalla. La entrada de ratón directa y la baja latencia pasan a la pestaña Cámara, en Cámara y controles. En Ambiente, los ajustes de filtros van antes de Día y noche."
-
 -- 1.11.0, clarté de la fenêtre
 L.SUBTITLE_PHASES = "Amanecer y hora dorada"
 L.SUBTITLE_WATER = "Agua"

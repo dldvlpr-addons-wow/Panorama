@@ -482,13 +482,6 @@ L.zoneBarsHeight_tip = "Höhe der Ankunftsbalken, in % des Bildschirms. Höhere 
 L.zoneBarsDuration = "Dauer der Ankunftsbalken"
 L.zoneBarsDuration_tip = "Sekunden, die die Ankunftsbalken sichtbar bleiben, bevor sie hinausgleiten."
 
--- Fenêtre des nouveautés 1.12.0 (WhatsNew.lua).
-L.NEWS_CAMERA = "Kamerabewegung"
-L.NEWS_CAMERA_TEXT = "Oben im Kamera-Reiter: Drehen, Neigen und Zoomen in beide Richtungen, jeweils mit eigenem Tempo. Jede Aktion hat eine Tastenbelegung (Optionen > Tastenbelegung > Panorama), und Kampfbeginn stoppt jede Bewegung."
-L.NEWS_CAMERA_WINDOW_TEXT = "Tippe jedes Tempo in sein Feld oder wähle Langsam, Mittel oder Schnell (1, 50, 100 %). Das Fenster bleibt, wo du es hinstellst; Esc schließt es."
-L.NEWS_ORDER = "Optionen in logischerer Reihenfolge"
-L.NEWS_ORDER_TEXT = "Volumetrischer Nebel wandert zu Umgebung; Kontrast, Helligkeit und Gamma bekommen einen eigenen Abschnitt, Bildschirmhelligkeit. Rohe Mauseingabe und niedrige Latenz wandern in den Kamera-Reiter, unter Kamera und Steuerung. In Stimmung stehen die Filtereinstellungen vor Tag und Nacht."
-
 -- 1.11.0, clarté de la fenêtre
 L.SUBTITLE_PHASES = "Morgenröte und goldene Stunde"
 L.SUBTITLE_WATER = "Wasser"

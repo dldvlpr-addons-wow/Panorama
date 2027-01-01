@@ -482,13 +482,6 @@ L.zoneBarsHeight_tip = "抵達黑邊的高度，佔螢幕的 %。更高的固定
 L.zoneBarsDuration = "抵達黑邊持續時間"
 L.zoneBarsDuration_tip = "抵達黑邊滑出前在螢幕上停留的秒數。"
 
--- Fenêtre des nouveautés 1.12.0 (WhatsNew.lua).
-L.NEWS_CAMERA = "鏡頭移動"
-L.NEWS_CAMERA_TEXT = "鏡頭分頁頂部：雙向旋轉、傾斜和縮放，各有獨立速度。每個動作都有快捷鍵（選項 > 按鍵設定 > Panorama），進入戰鬥會停止所有移動。"
-L.NEWS_CAMERA_WINDOW_TEXT = "在輸入框中輸入每個速度，或選擇慢、中、快（1、50、100%）。視窗停留在你放置的位置，按 Esc 關閉。"
-L.NEWS_ORDER = "選項順序更合理"
-L.NEWS_ORDER_TEXT = "體積霧移到環境；對比、亮度和伽瑪有了自己的分區「螢幕亮度」。原始滑鼠輸入和低延遲移到鏡頭分頁的「鏡頭與控制」。在氛圍中，濾鏡設定排在晝夜之前。"
-
 -- 1.11.0, clarté de la fenêtre
 L.SUBTITLE_PHASES = "黎明與黃金時刻"
 L.SUBTITLE_WATER = "水"

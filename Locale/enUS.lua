@@ -484,13 +484,6 @@ L.zoneBarsHeight_tip = "Height of the arrival bars, in % of the screen. Taller f
 L.zoneBarsDuration = "Arrival bar duration"
 L.zoneBarsDuration_tip = "Seconds the arrival bars stay on screen before sliding out."
 
--- Fenêtre des nouveautés 1.12.0 (WhatsNew.lua).
-L.NEWS_CAMERA = "Camera motion"
-L.NEWS_CAMERA_TEXT = "At the top of the Camera tab: rotate, tilt and zoom in either direction, each at its own speed. Every action has a key binding (Options > Keybindings > Panorama), and entering combat stops every movement."
-L.NEWS_CAMERA_WINDOW_TEXT = "Type each speed in its box, or pick Slow, Medium or Fast (1, 50, 100 %). The window stays where you put it; Escape closes it."
-L.NEWS_ORDER = "Options in a more logical order"
-L.NEWS_ORDER_TEXT = "Volumetric fog moves to Environment; contrast, brightness and gamma get their own section, Screen brightness. Raw mouse input and low latency mode move to the Camera tab, under Camera and controls. In Ambiance, filter settings come before Day and night."
-
 -- 1.11.0, clarté de la fenêtre
 L.SUBTITLE_PHASES = "Dawn and golden hour"
 L.SUBTITLE_WATER = "Water"

@@ -482,13 +482,6 @@ L.zoneBarsHeight_tip = "Altezza delle barre all'arrivo, in % dello schermo. Barr
 L.zoneBarsDuration = "Durata delle barre all'arrivo"
 L.zoneBarsDuration_tip = "Secondi in cui le barre all'arrivo restano sullo schermo prima di uscire."
 
--- Fenêtre des nouveautés 1.12.0 (WhatsNew.lua).
-L.NEWS_CAMERA = "Movimento della telecamera"
-L.NEWS_CAMERA_TEXT = "In cima alla scheda Telecamera: ruota, inclina e zooma in entrambi i sensi, ognuno con la sua velocità. Ogni azione ha un tasto (Opzioni > Tasti > Panorama), ed entrare in combattimento ferma ogni movimento."
-L.NEWS_CAMERA_WINDOW_TEXT = "Scrivi ogni velocità nella sua casella o scegli Lento, Medio o Veloce (1, 50, 100 %). La finestra resta dove la metti; Esc la chiude."
-L.NEWS_ORDER = "Opzioni in un ordine più logico"
-L.NEWS_ORDER_TEXT = "La nebbia volumetrica passa in Ambiente; contrasto, luminosità e gamma hanno la loro sezione, Luminosità dello schermo. Input mouse diretto e bassa latenza passano nella scheda Telecamera, sotto Telecamera e controlli. In Atmosfera, le impostazioni dei filtri vengono prima di Giorno e notte."
-
 -- 1.11.0, clarté de la fenêtre
 L.SUBTITLE_PHASES = "Alba e ora d'oro"
 L.SUBTITLE_WATER = "Acqua"

@@ -482,13 +482,6 @@ L.zoneBarsHeight_tip = "Hauteur des bandes à l'arrivée, en % de l'écran. Des 
 L.zoneBarsDuration = "Durée des bandes à l'arrivée"
 L.zoneBarsDuration_tip = "Secondes pendant lesquelles les bandes à l'arrivée restent à l'écran avant de repartir."
 
--- Fenêtre des nouveautés 1.12.0 (WhatsNew.lua).
-L.NEWS_CAMERA = "Mouvement de caméra"
-L.NEWS_CAMERA_TEXT = "En haut de l'onglet Caméra : rotation, inclinaison et zoom dans les deux sens, chacun à sa vitesse. Chaque action a un raccourci (Options > Raccourcis > Panorama), et l'entrée en combat arrête tout mouvement."
-L.NEWS_CAMERA_WINDOW_TEXT = "Tapez chaque vitesse dans sa case, ou choisissez Lent, Moyen ou Rapide (1, 50, 100 %). La fenêtre reste où vous la placez ; Échap la ferme."
-L.NEWS_ORDER = "Options dans un ordre plus logique"
-L.NEWS_ORDER_TEXT = "Le brouillard volumétrique passe dans Environnement ; contraste, luminosité et gamma ont leur section, Luminosité de l'écran. Souris brute et faible latence passent dans l'onglet Caméra, sous Caméra et contrôles. Dans Ambiance, les réglages des filtres viennent avant Jour et nuit."
-
 -- 1.11.0, clarté de la fenêtre
 L.SUBTITLE_PHASES = "Aube et heure dorée"
 L.SUBTITLE_WATER = "Eau"

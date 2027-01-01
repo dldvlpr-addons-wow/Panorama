@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.12.0
+## 1.13.0
 
 ### New
 - **Measure my PC** (Options menu, or `/pano measure`): the real FPS cost of each setting on your PC. Stand still;
@@ -9,30 +9,13 @@
   want, or choose a target: Panorama suggests the changes that cost the least to the image, checks the result, and
   one **Undo** puts everything back. Combat, moving, a loading screen or a changed setting stops the measurement and
   restores your values. The measured gain also appears in the help of each setting.
-  A preset of yours named `measure` is renamed like those below.
-- **Camera motion** at the top of the Camera tab: rotate, tilt and zoom in either direction, each at its
-  own speed (changed while moving, it applies at once); a slow orbit around your character (right-click:
-  direction, tilt, zoom out); stop all; hide your character for screenshots. Key bindings for every action
-  (Options > Keybindings > Panorama), `/pano orbit`, `/pano stop`, `/pano hideplayer`. Entering combat
-  stops every movement; your character comes back when you log out, and after a crash at the next login.
-  **Reset** also puts camera speeds and orbit options back to their defaults, and **Undo** covers them like
-  any other setting. A preset of yours named
-  `orbit`, `stop`, `hideplayer` or `camera` is renamed (for example `stop 2`) so `/pano <name>` still reaches it.
-- **Camera window** (`/pano camera`, a key binding, or the Camera window button of the Camera tab): the same
-  camera controls in a small window you can move, without the options panel, plus a box to type each speed
-  and Slow, Medium, Fast buttons (1, 50, 100 %). The game keeps its position; Escape closes it.
-
-### Changed
-- **Options in a more logical order.** Image tab: volumetric fog moves to Environment; Rendering keeps
-  sharpening and bloom; contrast, brightness and gamma get their own section, **Screen
-  brightness**; Experts subtitles follow the order of the sections above. Camera tab: its section, now **Camera
-  and controls**, lists camera first, then raw mouse input and low latency mode (moved from Rendering), then
-  screenshot quality. Ambiance tab: filter settings come before Day and night.
+  A preset of yours named `measure` is renamed (for example `measure 2`) so `/pano <name>` still reaches it.
 
 ### Fixed
 - **Changing the language** no longer raises a blocked action error: the game does not let an addon reload the
   interface, so the language is saved and the chat asks you to type `/reload`.
 - **Shadow cascades can no longer go down to 0**: with shadows on, that value crashes the game. A saved 0 becomes 1.
+- **Undo** now covers camera speeds and orbit options like any other setting.
 - **Undo** and presets keep a game value that Panorama's menus do not offer (shadow resolution 512 came back
   as 2048).
 - **Reset all** in combat is written when combat ends, or at your next login if you leave before (with
@@ -49,6 +32,27 @@
 - Long tab names and camera speeds no longer overflow in some languages.
 - Hand-edited saved settings (zone, position of the FPS counter) no longer cause an error.
 - Help texts corrected: order of the place rules, where your presets apply, settings that need a restart.
+
+## 1.12.0
+
+### New
+- **Camera motion** at the top of the Camera tab: rotate, tilt and zoom in either direction, each at its
+  own speed (changed while moving, it applies at once); a slow orbit around your character (right-click:
+  direction, tilt, zoom out); stop all; hide your character for screenshots. Key bindings for every action
+  (Options > Keybindings > Panorama), `/pano orbit`, `/pano stop`, `/pano hideplayer`. Entering combat
+  stops every movement; your character comes back when you log out, and after a crash at the next login.
+  **Reset** also puts camera speeds and orbit options back to their defaults. A preset of yours named
+  `orbit`, `stop`, `hideplayer` or `camera` is renamed (for example `stop 2`) so `/pano <name>` still reaches it.
+- **Camera window** (`/pano camera`, a key binding, or the Camera window button of the Camera tab): the same
+  camera controls in a small window you can move, without the options panel, plus a box to type each speed
+  and Slow, Medium, Fast buttons (1, 50, 100 %). The game keeps its position; Escape closes it.
+
+### Changed
+- **Options in a more logical order.** Image tab: volumetric fog moves to Environment; Rendering keeps
+  anti-aliasing, sharpening and bloom; contrast, brightness and gamma get their own section, **Screen
+  brightness**; Experts subtitles follow the order of the sections above. Camera tab: its section, now **Camera
+  and controls**, lists camera first, then raw mouse input and low latency mode (moved from Rendering), then
+  screenshot quality. Ambiance tab: filter settings come before Day and night.
 
 ## 1.11.0
 

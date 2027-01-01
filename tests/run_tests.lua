@@ -1801,16 +1801,16 @@ local nsNews = { L = setmetatable({ NEWS_TITLE = "%s" }, { __index = function(_,
 assert(loadfile("WhatsNew.lua"))("Panorama", nsNews)
 nsNews.db = {}
 nsNews.ShowNewsOnce(true)
-assert(opened == 0 and nsNews.db.newsSeen == "1.12.0", "premier lancement : rien montré, nouveautés vues")
+assert(opened == 0 and nsNews.db.newsSeen == "1.13.0", "premier lancement : rien montré, nouveautés vues")
 nsNews.db = {}
 nsNews.ShowNewsOnce(false)
 nsNews.ShowNewsOnce(false)
 assert(opened == 1 and window.height == 150, "mise à jour : montrée une fois, à la taille du texte")
-local hasWindow = false
+local hasMeasure = false
 for _, block in ipairs(window.blocks) do
-    if block[2] == "CAMERA_WINDOW" then hasWindow = true end
+    if block[2] == "MEASURE_OPEN" then hasMeasure = true end
 end
-assert(hasWindow, "nouveautés 1.12.0 : fenêtre caméra annoncée")
+assert(hasMeasure, "nouveautés 1.13.0 : mesure annoncée")
 for _, block in ipairs(window.blocks) do
     assert(type(block[2]) == "string" and block[2] ~= "", "bloc de nouveautés sans texte")
 end
